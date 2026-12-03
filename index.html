@@ -45,7 +45,7 @@ textarea{min-height:90px}.filelabel{font-size:16px;color:var(--fg);font-weight:6
 .component-entry-sticky .component-choices{margin-top:4px}
 .component-entry-sticky [data-component-row]{margin:8px 0 0}
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.5.0 · BUILD 200 · LABORATORY</div><nav id="nav"></nav>
+<div id="version">1.5.0 · BUILD 201 · LABORATORY</div><nav id="nav"></nav>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','grinders','scales','brewers'];
 const T={
@@ -405,7 +405,7 @@ function equipmentDrinkTypeSelector(collection,item){
 }
 function equipmentDrinkNames(collection,item){
  const ids=new Set(equipmentDrinkTypeIds(collection,item));
- return db.drinkTypes.filter(x=>ids.has(String(x.id))).map(x=>x.name);
+ return db.drinkTypes.filter(x=>ids.has(String(x.id))).map(x=>x.name==='Filterkaffee'?'Filterkaffee (Pour Over)':x.name);
 }
 function equipmentSupportsDrink(collection,item,drinkName){
  const drink=drinkTypeByName(drinkName);
