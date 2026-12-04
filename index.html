@@ -1060,10 +1060,10 @@ document.addEventListener('change',e=>{const select=e.target.closest?.('#recipeG
 
 
 function prepareAutoFillMarkup(markup){
-  return String(markup).replace(/<(form|input|select|textarea)\\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi,(tag,element,attributes)=>{
+  return String(markup).replace(/<(form|input|select|textarea)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi,(tag,element,attributes)=>{
     let attrs=attributes;
     const force=(name,value)=>{
-      const pattern=new RegExp('(^|\\\\s)'+name+'(?:\\\\s*=\\\\s*(?:"[^"]*"|\\'[^\\']*\\'|[^\\\\s>]+))?','i');
+      const pattern=new RegExp('(^|\\s)'+name+'(?:\\s*=\\s*(?:"[^"]*"|[^\\s>]+))?','i');
       attrs=pattern.test(attrs)?attrs.replace(pattern,'$1'+name+'="'+value+'"'):attrs+' '+name+'="'+value+'"';
     };
     if(element.toLowerCase()==='form')force('autocomplete','off');
