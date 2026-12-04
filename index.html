@@ -45,7 +45,7 @@ textarea{min-height:90px}.filelabel{font-size:16px;color:var(--fg);font-weight:6
 .component-entry-sticky .component-choices{margin-top:4px}
 .component-entry-sticky [data-component-row]{margin:8px 0 0}
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.5.0 · BUILD 203 · LABORATORY</div><nav id="nav"></nav>
+<div id="version">1.5.0 · BUILD 204 · LABORATORY</div><nav id="nav"></nav>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','grinders','scales','brewers'];
 const T={
@@ -225,7 +225,15 @@ function shotForm(){const s=edit?find('shots',edit):{date:today(),method:'Siebtr
  <div id="espressoEquipment" class="g">${sel('machines')}${sel('portafilters')}${sel('baskets')}</div>
  <div id="brewerEquipment" class="g"><label>Gerät<select name="brewers"><option value="">–</option>${brewerList.map(o=>`<option value="${o.id}"${o.id==s.brewers?' selected':''}>${esc(lbl('brewers',o))}</option>`).join('')}</select></label><label id="filterTypeField">Filtertyp<select name="filterType"><option value="">–</option>${['Papier','Metall','Stoff','Ohne Filter','Sonstiger'].map(x=>`<option${s.filterType==x?' selected':''}>${x}</option>`).join('')}</select></label></div><div id="brewerInfo" class="m"></div>
  <div class="g">${sel('grinders')}${sel('scales')}</div>
- 
+ <div class="c" id="shotGrindAdapt">
+  <button type="button" data-a="adapt-grind" style="background:#e8edf3;color:#263445;border:1px solid #c8d1dc">Mühleneinstellung adaptieren</button>
+  <div id="shotGrindAdaptPicker" hidden style="margin-top:10px">
+   <label>Mühleneinstellung aus welchem Extraktions-Rezept adaptieren?
+    <select id="shotGrindAdaptRecipe"><option value="">– Rezept auswählen –</option></select>
+   </label>
+  </div>
+  <div id="shotGrindAdaptFeedback" class="m" role="status" aria-live="polite"></div>
+ </div>
  <div class="c shot-values-card" id="shotActualSection"><b>Extraktionswerte – Soll und Ist</b><div class="m">Die Sollwerte stammen aus dem ausgewählten Rezept. Trage rechts nur die tatsächlich gemessenen Ist-Werte ein.</div><div id="shotTargetInfo"></div></div>
  <div class="c shot-comparison-card" id="shotCompare"><b>Soll-Ist-Vergleich</b><div id="shotComparisonTable" class="m">Wähle ein Rezept, um die Abweichungen zu sehen.</div></div>
  <div class="c" id="calc"></div>
@@ -331,6 +339,70 @@ const gcal=g=>{if(!g)return null;const type=g.system||'Mehrteilige Klickverstell
 const gidx=(c,s)=>{if(c.type==='Mehrteilige Klickverstellung'){let p=String(s).trim().split(/[.,:\s]+/).map(x=>/^\d+$/.test(x)?+x:NaN);if(p.length==2)p=[0,...p];if(p.length!=3||p.some(isNaN)||p[1]>=c.S||p[2]>=c.U||p[0]>c.T)return NaN;return p[0]*c.S*c.U+p[1]*c.U+p[2]}const v=Number(String(s).trim().replace(',','.'));return Number.isFinite(v)&&v>=c.lo&&v<=c.hi?v-c.lo:NaN};
 const gfmt=(c,i)=>c.type==='Mehrteilige Klickverstellung'?`${Math.floor(i/(c.S*c.U))}.${Math.floor(i%(c.S*c.U)/c.U)}.${Math.round(i%c.U)}`:(c.lo+i).toFixed(c.precision);
 function grindMechanicalOffset(grinderId,setting){const c=gcal(find('grinders',grinderId));if(!c||setting==null||String(setting).trim()==='')return null;const i=gidx(c,setting);return Number.isFinite(i)?+(c.z+i*c.m).toFixed(4):null}
+function shotGrindAdaptReady(grinder){
+ if(!grinder)return false;
+ const c=gcal(grinder);
+ return !!c && grinder.mm!=='' && grinder.mm!=null &&
+  grinder.zero!=='' && grinder.zero!=null &&
+  ['Größere Position = gröber','Größere Position = feiner'].includes(grinder.direction) &&
+  ['Hersteller-Referenzpunkt','Selbst ermittelter Referenzpunkt','Skalen-Nullpunkt'].includes(grinder.zeroReference) &&
+  ['Herstellerangabe','Selbst kalibriert'].includes(grinder.calibration);
+}
+function shotGrindAdaptOptions(form){
+ const select=form?.querySelector('#shotGrindAdaptRecipe');
+ if(!select)return;
+ const method=canonicalMethod(form.elements.method.value);
+ const options=rec().filter(r=>{
+  if(canonicalMethod(r.method||'Siebträgermaschine')!==method)return false;
+  const t=recipeTargetData(r);
+  return !!(t.grinderId && t.grind!=='' && t.grind!=null);
+ });
+ select.innerHTML='<option value="">– Rezept auswählen –</option>'+options.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.name||'Unbenanntes Rezept')+'</option>').join('');
+}
+function adaptShotGrindFromRecipe(form,recipeId){
+ const feedback=form?.querySelector('#shotGrindAdaptFeedback');
+ const fail=()=>{
+  if(feedback){
+   feedback.textContent='Übernahme technisch nicht möglich. Bitte Werte manuell eintragen.';
+   feedback.hidden=false;
+   window.setTimeout(()=>{if(feedback.textContent==='Übernahme technisch nicht möglich. Bitte Werte manuell eintragen.')feedback.textContent=''},5000);
+  }
+ };
+ const recipe=rec().find(r=>String(r.id)===String(recipeId||''));
+ const targetId=form?.elements.grinders?.value||'';
+ if(!recipe||!targetId){fail();return false}
+ const source=recipeTargetData(recipe);
+ const sourceGrinder=find('grinders',source.grinderId);
+ const targetGrinder=find('grinders',targetId);
+ if(!shotGrindAdaptReady(sourceGrinder)||!shotGrindAdaptReady(targetGrinder)){fail();return false}
+ if(sourceGrinder.zeroReference!==targetGrinder.zeroReference){fail();return false}
+ const sourceCfg=gcal(sourceGrinder),targetCfg=gcal(targetGrinder);
+ const sourceIndex=gidx(sourceCfg,source.grind);
+ if(!Number.isFinite(sourceIndex)){fail();return false}
+ const sourceDirection=sourceGrinder.direction==='Größere Position = feiner'?-1:1;
+ const targetDirection=targetGrinder.direction==='Größere Position = feiner'?-1:1;
+ const mechanicalPosition=(Number(sourceGrinder.zero)||0)+sourceDirection*sourceIndex*sourceCfg.m;
+ let targetIndex=(mechanicalPosition-(Number(targetGrinder.zero)||0))/(targetDirection*targetCfg.m);
+ if(!Number.isFinite(targetIndex)||targetIndex<0||targetIndex>targetCfg.max){fail();return false}
+ if(targetCfg.type==='Mehrteilige Klickverstellung')targetIndex=Math.round(targetIndex);
+ else targetIndex=Number(targetIndex.toFixed(targetCfg.precision));
+ if(targetIndex<0||targetIndex>targetCfg.max){fail();return false}
+ const setting=gfmt(targetCfg,targetIndex);
+ if(!Number.isFinite(gidx(targetCfg,setting))){fail();return false}
+ form.elements.grind.value=setting;
+ gsync('grind');
+ updateShotRecipeComparison(form);
+ const button=form.querySelector('[data-a="adapt-grind"]');
+ if(button){
+  button.textContent='Mühleneinstellung adaptiert ✓';
+  button.style.background='#d9f0df';
+  button.style.color='#174b2b';
+  button.style.borderColor='#8fc7a0';
+ }
+ if(feedback){feedback.textContent='Startwert aus „'+(recipe.name||'Extraktions-Rezept')+'“ adaptiert. Bitte beim Brühen überprüfen.';feedback.hidden=false;}
+ return true;
+}
+
 function gInfo(){const f=document.getElementById('sf'),el=document.getElementById('gi');if(!f||!el)return;const grinderId=f.querySelector('[name="grinders"]')?.value,c=gcal(find('grinders',grinderId));if(!c||!f.grind){el.textContent='Mahlwerk auswählen, um den Verstellweg zu berechnen.';return}const i=gidx(c,f.grind.value);el.textContent=isNaN(i)?(c.type==='Mehrteilige Klickverstellung'?`Format X.Y.Z: X = 0–${c.T}, Y = 0–${c.S-1}, Z = 0–${c.U-1}`:`Wert muss zwischen ${c.lo} und ${c.hi} liegen.`):grindOffsetInfo(grinderId,f.grind.value); }
 function gridUI(){const f=document.getElementById('sf'),w=document.getElementById('gw');if(!f||!w)return;const c=gcal(find('grinders',f.querySelector('[name="grinders"]').value)),cg=f.grind?f.grind.value:w.dataset.v,cm=f.gmm?f.gmm.value:w.dataset.m;if(!c){w.innerHTML=`<input name='grind' aria-label='Mahlgrad-Einstellung' value='${esc(cg)}' placeholder='Hier eintragen'><input type='hidden' name='gmm' value=''><div class='m' id='gi'>Mahlwerk auswählen, um den Verstellweg zu berechnen.</div>`;updateShotRecipeComparison(f);return}const multi=c.type==='Mehrteilige Klickverstellung';w.innerHTML=`<input name='grind' aria-label='Mahlgrad-Einstellung' value='${esc(cg)}' placeholder='Hier eintragen'><input type='hidden' name='gmm' value='${esc(cm)}'>${multi?'<div class="row">'+[-10,-1,1,10].map(d=>`<button type='button' data-a='gstep' data-v='${d}'>${d>0?'+':'−'}${Math.abs(d)}</button>`).join('')+'</div>':''}<div class='m' id='gi'></div>`;gsync('grind');updateShotRecipeComparison(f)}
 function gsync(src){const f=document.getElementById('sf'),c=gcal(find('grinders',f.grinders.value));if(!c||!f.gmm||!f.grind)return;
@@ -1004,6 +1076,29 @@ document.addEventListener('touchcancel',e=>{
 },{passive:false});
 
 document.addEventListener('input',e=>{if(e.target.id==='prepRecipeName'&&e.target.form?.id==='pf')updatePrepNameRequirement(e.target.form)});
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-a="adapt-grind"]');
+ if(!button)return;
+ const form=button.closest('#sf');
+ if(!form)return;
+ const picker=form.querySelector('#shotGrindAdaptPicker');
+ if(!picker)return;
+ const opening=picker.hidden;
+ shotGrindAdaptOptions(form);
+ picker.hidden=!opening;
+});
+document.addEventListener('change',e=>{
+ if(e.target.matches('#shotGrindAdaptRecipe')){
+  const form=e.target.closest('#sf');
+  if(form&&e.target.value)adaptShotGrindFromRecipe(form,e.target.value);
+ }
+ if(e.target.matches('#sf select[name="grinders"]')){
+  const form=e.target.closest('#sf'),button=form?.querySelector('[data-a="adapt-grind"]'),picker=form?.querySelector('#shotGrindAdaptPicker'),feedback=form?.querySelector('#shotGrindAdaptFeedback');
+  if(button){button.textContent='Mühleneinstellung adaptieren';button.style.background='#e8edf3';button.style.color='#263445';button.style.borderColor='#c8d1dc';}
+  if(picker)picker.hidden=true;
+  if(feedback)feedback.textContent='';
+ }
+});
 render();
 </script>
 <script>
