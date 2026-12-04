@@ -45,7 +45,7 @@ textarea{min-height:90px}.filelabel{font-size:16px;color:var(--fg);font-weight:6
 .component-entry-sticky .component-choices{margin-top:4px}
 .component-entry-sticky [data-component-row]{margin:8px 0 0}
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.5.0 · BUILD 214 · LABORATORY</div><nav id="nav"></nav>
+<div id="version">1.5.0 · BUILD 215 · LABORATORY</div><nav id="nav"></nav>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','grinders','scales','brewers'];
 const T={
@@ -1059,11 +1059,42 @@ document.addEventListener('change',e=>{
 document.addEventListener('change',e=>{const select=e.target.closest?.('#recipeGrindAdaptRecipe');if(!select)return;const form=select.closest('form#rf'),feedback=form?.querySelector('#recipeGrindAdaptFeedback');if(!form)return;if(!select.value){if(feedback)feedback.textContent='Bitte ein Quellrezept auswählen.';return}try{const ok=adaptRecipeGrindFromRecipe(form,select.value);if(!ok&&feedback&&!feedback.textContent)feedback.textContent='Die Übernahme konnte nicht durchgeführt werden. Bitte Werte manuell eintragen.'}catch(error){console.error('Fehler bei der Übernahme der Mühleneinstellung:',error);if(feedback)feedback.textContent='Bei der Übernahme ist ein Fehler aufgetreten. Bitte Werte manuell eintragen.'}});
 
 
+function prepareAutoFillMarkup(markup){
+  return String(markup).replace(/<(form|input|select|textarea)\\b((?:"[^"]*"|'[^']*'|[^'">])*)>/gi,(tag,element,attributes)=>{
+    let attrs=attributes;
+    const force=(name,value)=>{
+      const pattern=new RegExp('(^|\\\\s)'+name+'(?:\\\\s*=\\\\s*(?:"[^"]*"|\\'[^\\']*\\'|[^\\\\s>]+))?','i');
+      attrs=pattern.test(attrs)?attrs.replace(pattern,'$1'+name+'="'+value+'"'):attrs+' '+name+'="'+value+'"';
+    };
+    if(element.toLowerCase()==='form')force('autocomplete','off');
+    else{
+      force('autocomplete','off');
+      force('autocorrect','off');
+      force('autocapitalize','off');
+      force('spellcheck','false');
+      force('data-lpignore','true');
+      force('data-form-type','other');
+    }
+    return '<'+element+attrs+'>';
+  });
+}
+function installAutoFillMarkupGuard(){
+  const descriptor=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+  if(descriptor?.set&&descriptor.configurable){
+    Object.defineProperty(Element.prototype,'innerHTML',{...descriptor,set(value){
+      descriptor.set.call(this,typeof value==='string'?prepareAutoFillMarkup(value):value);
+    }});
+  }
+  const nativeInsertAdjacentHTML=Element.prototype.insertAdjacentHTML;
+  if(nativeInsertAdjacentHTML){
+    Element.prototype.insertAdjacentHTML=function(position,markup){
+      return nativeInsertAdjacentHTML.call(this,position,typeof markup==='string'?prepareAutoFillMarkup(markup):markup);
+    };
+  }
+}
 function disableBrowserAutofill(root=document){
   root.querySelectorAll?.('form').forEach(form=>form.setAttribute('autocomplete','off'));
   root.querySelectorAll?.('input,select,textarea').forEach(field=>{
-    const type=(field.getAttribute('type')||'').toLowerCase();
-    if(['hidden','button','submit','reset','image','checkbox','radio','file','range','color'].includes(type))return;
     field.setAttribute('autocomplete','off');
     field.setAttribute('autocorrect','off');
     field.setAttribute('autocapitalize','off');
@@ -1072,6 +1103,7 @@ function disableBrowserAutofill(root=document){
     field.setAttribute('data-form-type','other');
   });
 }
+installAutoFillMarkupGuard();
 disableBrowserAutofill();
 const autofillObserver=new MutationObserver(records=>{
   for(const record of records){
