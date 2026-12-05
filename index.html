@@ -263,7 +263,7 @@ function recordView(k,id){
   add('Kaffeekomponenten',prepCoffeeSource(o)==='capsule'?'Kapsel-/Soft-Pad-Kaffee':'Bohnenextraktion');
   add('Gerätetyp',deviceTypeLabel(o.deviceType||o.method||''));
   add('Gerät',o.deviceNameSnapshot||o.automaticMachineNameSnapshot||o.coffeeMachineNameSnapshot||'');
-  add('Zugehörige Extraktion',o.shotNameSnapshot||'');
+  add('Zugehörige Extraktion',o.shotNameSnapshot||'');if(o.shotSnapshot&&o.shotSnapshot.waterSnapshot){const w=o.shotSnapshot.waterSnapshot;add('Verwendetes Wasser',w.name);add('Gesamthärte (°dH)',w.gh);add('Hydrogencarbonat (mg/l)',w.hco3);add('Calcium (mg/l)',w.calcium);add('Magnesium (mg/l)',w.magnesium)}
   add('Datum',o.date?String(o.date).split('-').reverse().join('.'):'' );add('Uhrzeit',o.performedTime||'');
   add('Kaffeemenge / Dosis (g)',o.dose);add('Getränkeausbeute (g/ml)',o.output);add('Wassermenge (ml)',o.water);add('Zubereitungszeit (s)',o.time);add('Temperatur (°C)',o.temp);
   add('Milchmenge (ml)',o.milk);add('Milchtemperatur (°C)',o.mt);add('Schaumanteil (%)',o.foam);add('Getränkemenge gesamt (ml)',o.totalDrinkVolume);
