@@ -207,6 +207,8 @@ function shotReadOnlyTable(s){
   if(key==='grind'&&s.gmm!==''&&s.gmm!=null)actualCell+='<div class="m grind-offset">'+esc(nf(Number(s.gmm)*1000,1)+' µm mechanischer Verstellweg')+'</div>';
   html+='<tr><th scope="row">'+label+'</th><td class="shot-target-value">'+sv+'</td><td class="shot-actual-value">'+actualCell+'</td></tr>';
  }
+ const phases=shotPhaseDefinitions(s),targets=Array.isArray(t.phases)?t.phases:[],actualPhases=shotPhaseValues(s);
+ phases.forEach((p,i)=>{const target=targets.find(x=>x.id===p.id)||targets[i]||{},actual=actualPhases.find(x=>x.id===p.id)||actualPhases[i]||{};html+='<tr><th scope="row">'+esc(p.name||('Phase '+(i+1)))+(p.postBrew?' <span class="m">(nach dem Brühen)</span>':'')+'</th><td class="shot-target-value">'+esc(target.target===''||target.target==null?'–':String(target.target)+(target.unit||p.unit?' '+(target.unit||p.unit):''))+'</td><td class="shot-actual-value">'+esc(actual.actual===''||actual.actual==null?'–':String(actual.actual)+(p.unit?' '+p.unit:''))+'</td></tr>';});
  return html+'</tbody></table>';
 }
 function recordView(k,id){
@@ -240,6 +242,7 @@ function recordView(k,id){
    pours:'Anzahl der Aufgüsse',pourPlan:'Aufgussfolge / Gießweise',brewNote:'Hinweis zur Zubereitung'
   };
   Object.entries(labels).forEach(([key,label])=>add(label,t[key]));
+  (t.phases||[]).forEach((p,i)=>add('Brühphase '+(i+1)+' · '+(p.name||'Phase'),p.target===''||p.target==null?'':String(p.target)+(p.unit?' '+p.unit:'')));
   if(t.grinderId){const grinder=find('grinders',t.grinderId);add('Mühle',grinder?lbl('grinders',grinder):'')}
   if(t.machineId){const machine=find('machines',t.machineId);add('Siebträgermaschine',machine?lbl('machines',machine):'')}
   if(o.preferredWaterId){const water=find('waters',o.preferredWaterId);add('Bevorzugtes Wasser',water?.name||'')}
