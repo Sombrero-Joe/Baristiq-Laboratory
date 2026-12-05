@@ -46,7 +46,7 @@ textarea{min-height:90px}.filelabel{font-size:16px;color:var(--fg);font-weight:6
 .component-entry-sticky [data-component-row]{margin:8px 0 0}
  .record-view-row{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1.2fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.record-view-row b{color:var(--mut);font-weight:600}.record-view-row span{white-space:pre-wrap;overflow-wrap:anywhere}.record-view .row{margin-top:14px;flex-wrap:wrap}
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.5.0 · BUILD 254 · LABORATORY</div><nav id="nav"></nav>
+<div id="version">1.5.0 · BUILD 255 · LABORATORY</div><nav id="nav"></nav>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','grinders','scales','brewers'];
 const T={
@@ -1045,7 +1045,7 @@ function appendRecipePhase(form){
  const i=list.querySelectorAll('[data-phase-row]').length,id='phase-'+Date.now()+'-'+i,row=document.createElement('div');
  row.className='g';row.dataset.phaseRow='';row.dataset.phaseId=id;row.style.cssText='grid-template-columns:minmax(0,2fr) minmax(0,1fr);column-gap:12px;row-gap:4px;align-items:end';
  row.innerHTML='<label>Phase<input data-phase-name type="text" value="Weitere Phase"></label><label>Sollwert<input data-phase-target type="number" step="any" inputmode="decimal"></label><label>Einheit<input data-phase-unit type="text" value="s"></label><button type="button" data-a="recipe-phase-remove" aria-label="Phase entfernen">×</button>';
- list.appendChild(row);row.querySelector('[data-phase-name]')?.focus();
+ const method=canonicalMethod(form.elements.method.value),lastPhase=method==='Handfilter'?[...list.querySelectorAll('[data-phase-row]')].find(existing=>existing.dataset.phaseId==='drawdown'||/^(restdurchlauf|ende des durchlaufs)$/i.test(existing.querySelector('[data-phase-name]')?.value.trim()||'')):null;if(lastPhase)list.insertBefore(row,lastPhase);else list.appendChild(row);row.querySelector('[data-phase-name]')?.focus();
 }
 function shotPhaseValues(shot){return Array.isArray(shot?.phaseValues)?shot.phaseValues:[]}
 function shotPhaseDefinitions(shot){if(Array.isArray(shot?.phaseDefinitions)&&shot.phaseDefinitions.length)return shot.phaseDefinitions;const saved=shot?.recipeSnapshot?.targets?.phases;if(Array.isArray(saved)&&saved.length)return saved;return brewPhaseDefaults(shot?.method||'Handfilter')}
