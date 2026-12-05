@@ -46,7 +46,7 @@ textarea{min-height:90px}.filelabel{font-size:16px;color:var(--fg);font-weight:6
 .component-entry-sticky [data-component-row]{margin:8px 0 0}
  .record-view-row{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1.2fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.record-view-row b{color:var(--mut);font-weight:600}.record-view-row span{white-space:pre-wrap;overflow-wrap:anywhere}.record-view .row{margin-top:14px;flex-wrap:wrap}
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.5.0 · BUILD 239 · LABORATORY</div><nav id="nav"></nav>
+<div id="version">1.5.0 · BUILD 240 · LABORATORY</div><nav id="nav"></nav>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','grinders','scales','brewers'];
 const T={
@@ -271,7 +271,7 @@ let v='brew',edit=null,filt='',ftype='',delArm=null,xk='temp',prepNew=false,prep
   if(k==='machines'&&o.tempMode)add('Temperatur-Eingabeart',o.tempMode==='ranges'?'Benannte Temperaturbereiche':'Einzelwerte / feste Schrittweite');
  }
  ov.dataset.dirty='0';ov.hidden=false;
- ov.innerHTML='<div class="c record-view"><b>'+esc(title)+' anzeigen</b><h2>'+esc(k==='recipes'?o.name||'Ohne Namen':k==='preps'?prepDisplayName(o):k==='shots'?shotIdentifier(o):lbl(k,o))+'</h2>'+rows.join('')+'<div class="row"><button type="button" data-a="close">Zurück</button><button type="button" data-a="'+(k==='recipes'?'redit':k==='preps'?'prepedit':k==='shots'?'sedit':'edit')+'" data-k="'+k+'" data-id="'+esc(o.id)+'">Bearbeiten</button>'+(k==='preps'?'':'<button type="button" data-a="record-copy" data-k="'+k+'" data-id="'+esc(o.id)+'">Kopieren</button>')+'</div></div>';
+ ov.innerHTML='<div class="c record-view"><b>'+esc(title)+' anzeigen</b><h2>'+esc(k==='recipes'?o.name||'Ohne Namen':k==='preps'?prepDisplayName(o):k==='shots'?shotIdentifier(o):lbl(k,o))+'</h2>'+rows.join('')+'<div class="row"><button type="button" data-a="close">Zurück</button><button type="button" data-a="'+(k==='shots'?'':'<button type="button" data-a="'+(k==='recipes'?'redit':k==='preps'?'prepedit':'edit')+'" data-k="'+k+'" data-id="'+esc(o.id)+'">Bearbeiten</button>')+(k==='preps'?'':'<button type="button" data-a="record-copy" data-k="'+k+'" data-id="'+esc(o.id)+'">Kopieren</button>')+'</div></div>';
 }
  function uniqueName(list,name,id){const key=String(name||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('de-DE');return !!key&&list.some(x=>String(x.id)!==String(id||'')&&String(x.name||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('de-DE')===key)}function nameFieldClear(f){f.elements.name?.removeAttribute('aria-invalid');f.querySelector('[data-name-feedback]')?.remove()}
 function closeOverlay(){const ov=document.getElementById('ov');ov.hidden=true;ov.dataset.dirty='0';syncOverlayHead()}
@@ -353,7 +353,7 @@ function shotCard(s){const d=+s.dose,y=+s.yield,t=+s.time,bean=find('beans',s.be
  <div>${extractionInfoLine(s)}</div>
  <div class="m">${s.grind?'Mahlgrad '+esc(s.grind)+(s.gmm?' ('+nf(s.gmm*1000,1)+' µm)':'')+' · ':''}${s.temp?(s.tempLabel?esc(s.tempLabel):nf(s.temp)+' °C')+' · ':''}${s.bar?nf(s.bar)+' bar · ':''}${b==0?'ausgewogen':b<0?'sauer '+(-b):'bitter '+b}</div>
  ${rd?`<div class="m">Röstdatum: ${esc(rd)}</div>`:''}${s.filterType?`<div class="m">Filter: ${esc(s.filterType)}</div>`:''}${s.pours?`<div class="m">Aufgüsse: ${esc(s.pours)}</div>`:''}${s.pourPlan?`<div class="m">Aufgussfolge: ${esc(s.pourPlan)}</div>`:''}${s.steepTime?`<div class="m">Ziehzeit: ${esc(s.steepTime)} s</div>`:''}${s.pressTime?`<div class="m">Pressdauer: ${esc(s.pressTime)} s</div>`:''}${s.brewNote?`<div class="m">${esc(s.brewNote)}</div>`:''}${eq?`<div class="m">${esc(eq)}</div>`:''}${s.recipeNameSnapshot?`<div class="m">Rezept-Sollwerte: ${esc(s.recipeNameSnapshot)} · Sollwerte zum Extraktionszeitpunkt gespeichert</div>`:''}${s.note?`<div>${esc(s.note)}</div>`:''}
- <div class="row"><button data-a="record-view" data-k="shots" data-id="${s.id}">Anzeigen</button><button data-a="record-copy" data-k="shots" data-id="${s.id}">Kopieren</button><button data-a="sedit" data-id="${s.id}">Bearbeiten</button><button data-a="sdel" data-id="${s.id}">${delArm==s.id?'Sicher löschen?':'Löschen'}</button></div></div>`}
+ <div class="row"><button data-a="record-view" data-k="shots" data-id="${s.id}">Anzeigen</button><button data-a="record-copy" data-k="shots" data-id="${s.id}">Kopieren</button><button data-a="sdel" data-id="${s.id}">${delArm==s.id?'Sicher löschen?':'Löschen'}</button></div></div>`}
 
 function tempUI(){
  const f=document.getElementById('sf'),w=document.getElementById('tw');if(!f||!w)return;
@@ -988,7 +988,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  
  else if(a=='gstep'){const f=document.getElementById('sf'),c=gcal(find('grinders',f.grinders.value));if(c){let i=gidx(c,f.grind.value);if(isNaN(i))i=0;i=Math.max(0,Math.min(c.max,i+ +b.dataset.v));f.grind.value=gfmt(c,i);gsync('grind')}}
  else if(a=='del'){safeDeleteRecord(k,id)}
- else if(a=='sedit'){closeOverlay();shotClipboardDraft=null;edit=id;v='new';render();scrollTo(0,0)}
+ 
  else if(a=='sdel'){safeDeleteRecord('shots',id)}
  else if(a=='file')saveFile();else if(a=='copy')copyTxt();
  else if(a=='exp'){document.getElementById('io').value=JSON.stringify(db);pend=null;const d=new Date(),p=n=>String(n).padStart(2,'0'),stamp=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+'-'+p(d.getMinutes())+'-'+p(d.getSeconds());document.getElementById('ic').innerHTML='Stand: '+fd(db.mod)+' · '+cnt(db)+'<br>Dateiname-Vorschlag: baristiq-LABORATORY-'+stamp+'.txt'}
