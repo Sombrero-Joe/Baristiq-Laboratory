@@ -1399,7 +1399,7 @@ function readEspressoPhaseRow(row,i,base={}){const value=sel=>row?.querySelector
 function readEspressoRecipePhases(form){
  return [...(form?.querySelectorAll('[data-espresso-phase-list] [data-espresso-phase-row]')||[])].map((row,i)=>readEspressoPhaseRow(row,i));
 }
-function renderEspressoPhaseList(form,phases){const list=form?.querySelector('[data-espresso-phase-list]');if(!list)return;list.innerHTML=renderEspressoPhaseRows(phases||readEspressoRecipePhases(form),{includeTargets:form.dataset.phaseStructureOnly!=='1'});}
+function renderEspressoPhaseList(form,phases){const list=form?.querySelector('[data-espresso-phase-list]');if(!list)return;list.innerHTML=renderEspressoPhaseRows(phases||readEspressoRecipePhases(form),{includeTargets:true,includeConditionValues:true});}
 function syncEspressoProfileMode(form){
  if(!form)return;const extended=form.querySelector('#targetEspressoProfileMode')?.value==='phases';
  ['targetTime','targetTemp','targetBar','targetPreinfusion'].forEach(name=>{const field=form.elements[name];if(field?.closest('label'))field.closest('label').hidden=extended;});
