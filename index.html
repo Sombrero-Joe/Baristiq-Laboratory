@@ -46,7 +46,7 @@ textarea{min-height:90px}.filelabel{font-size:16px;color:var(--fg);font-weight:6
 .component-entry-sticky [data-component-row]{margin:8px 0 0}
  .record-view-row{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1.2fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.record-view-row b{color:var(--mut);font-weight:600}.record-view-row span{white-space:pre-wrap;overflow-wrap:anywhere}.record-view .row{margin-top:14px;flex-wrap:wrap}
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.5.0 · BUILD 271 · LABORATORY</div><nav id="nav"></nav>
+<div id="version">1.5.0 · BUILD 272 · LABORATORY</div><nav id="nav"></nav>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','grinders','scales','brewers'];
 const T={
@@ -146,7 +146,7 @@ function safeDeleteRecord(k,id){
  const shotLabel=x=>'Extraktion „'+shotIdentifier(x)+'“'+(x.personalLabel?' – '+x.personalLabel:'');
  if(k==='shots'){
   (db.recipes||[]).filter(r=>same(r.legacyShotId)).forEach(r=>add('Extraktions-Rezept „'+(r.name||'ohne Bezeichnung')+'“',()=>{r.legacyShotId=''}));
-  (db.preps||[]).forEach(p=>{const clearers=[];if(same(p.shotId))clearers.push(()=>{p.shotId=''});(Array.isArray(p.components)?p.components:[]).forEach(c=>{if(same(c.shotId))clearers.push(()=>{c.shotId=''})});if(clearers.length){links.push(prepLabel(p));actions.push(()=>clearers.forEach(clear=>clear()))}});
+  (db.preps||[]).forEach(p=>{const clearers=[];if(same(p.shotId))clearers.push(()=>{p.foundationPreviousShotId=id;p.shotId='';p.shotNameSnapshot='';p.shotSnapshot=null;p.foundationChanged=true});(Array.isArray(p.components)?p.components:[]).forEach(c=>{if(same(c.shotId))clearers.push(()=>{c.shotId=''})});if(clearers.length){links.push(prepLabel(p));actions.push(()=>clearers.forEach(clear=>clear()))}});
  }else if(k==='recipes'){
   (db.preps||[]).filter(p=>same(p.recipeId)||same(p.template)).forEach(p=>links.push(prepLabel(p)));
  }else if(k==='beans'){
@@ -180,7 +180,7 @@ function safeDeleteRecord(k,id){
  showDeleteDialog('Löschen',description,refs,()=>{
   if(k==='recipes')(db.preps||[]).forEach(p=>{if(same(p.recipeId))p.recipeId='';if(same(p.template))p.template=''});
   actions.forEach(clear=>clear());if(db.last&&typeof db.last==='object'&&same(db.last[k]))db.last[k]='';
-  db[k]=list.filter(o=>String(o.id)!==String(id));delArm=null;save();
+  db[k]=list.filter(o=>String(o.id)!==String(id));if(k==='shots'){(db.shotSeries||[]).forEach(series=>{series.shotIds=(series.shotIds||[]).filter(shotId=>!same(shotId));if(same(series.referenceShotId)){series.referenceShotId='';(db.preps||[]).filter(p=>String(p.shotSeriesId||'')===String(series.id)).forEach(p=>{p.foundationPreviousShotId=id;p.shotId='';p.shotNameSnapshot='';p.shotSnapshot=null;p.foundationChanged=true;});}});db.shotSeries=db.shotSeries.filter(series=>series.shotIds.length>0);}delArm=null;save();
  });return true;
 }
 
