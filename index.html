@@ -46,7 +46,7 @@ textarea{min-height:90px}.filelabel{font-size:16px;color:var(--fg);font-weight:6
 .component-entry-sticky [data-component-row]{margin:8px 0 0}
  .record-view-row{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1.2fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.record-view-row b{color:var(--mut);font-weight:600}.record-view-row span{white-space:pre-wrap;overflow-wrap:anywhere}.record-view .row{margin-top:14px;flex-wrap:wrap}
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.5.0 · BUILD 324 · LABORATORY</div><nav id="nav"></nav>
+<div id="version">1.5.0 · BUILD 325 · LABORATORY</div><nav id="nav"></nav>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','grinders','scales','brewers'];
 const T={
@@ -523,7 +523,7 @@ function renderShotValueTable(form){
  const espressoProfileMode=espresso&&(form.dataset.espressoProfileMode?form.dataset.espressoProfileMode==='phases':t.espressoProfileMode==='phases');
  let espressoPhaseDefs=espressoProfileMode?(()=>{try{const own=JSON.parse(form.dataset.espressoPhaseDefinitions||'[]');return own.length?own:(Array.isArray(t.espressoPhases)?JSON.parse(JSON.stringify(t.espressoPhases)):[])}catch(e){return Array.isArray(t.espressoPhases)?JSON.parse(JSON.stringify(t.espressoPhases)):[]}})():[];
  if(espressoProfileMode&&!espressoPhaseDefs.length)espressoPhaseDefs=espressoPhaseDefaults();
- const rows=shotMethodRows(method).filter(([,key])=>!(espressoProfileMode&&['time','temp','preinfusion','bar'].includes(key)));
+ const rows=shotMethodRows(method).filter(([,key])=>!(espressoProfileMode&&['time','preinfusion','bar'].includes(key)));
  if(espresso){form.dataset.espressoProfileMode=espressoProfileMode?'phases':'standard';form.dataset.espressoPhaseDefinitions=JSON.stringify(espressoPhaseDefs);}
  const savedPhaseDefs=(()=>{try{return JSON.parse(form.dataset.phaseDefinitions||'[]')}catch(e){return []}})();
  const phases=form.dataset.phaseCustom==='1'&&savedPhaseDefs.length?savedPhaseDefs:(Array.isArray(t.phases)&&t.phases.length?t.phases:(form.dataset.phaseMethod===method&&savedPhaseDefs.length?savedPhaseDefs:brewPhaseDefaults(method)));
@@ -533,7 +533,7 @@ function renderShotValueTable(form){
  const val=k=>form.elements[k]?.value??(()=>{try{return JSON.parse(form.dataset.shotValues||'{}')[k]??''}catch(e){return ''}})();
  const target=k=>t[k]===undefined||t[k]===null||String(t[k]).trim()===''?'–':String(t[k]);
  const actual=key=>{if(key==='ratio')return '<span id="shotActualRatio">–</span>';if(key==='water'&&!espresso)return '<span id="shotWaterActualTotal">–</span>';if(key==='grind')return '<div id="gw" data-v="'+esc(val('grind'))+'" data-m="'+esc(val('gmm'))+'"></div>';if(key==='temp')return '<div id="tw" data-v="'+esc(val('temp'))+'"></div>';if(key==='pourPlan')return '<textarea name="pourPlan" placeholder="Hier eintragen">'+esc(val(key))+'</textarea>';return '<input name="'+key+'" type="number" step="any" inputmode="decimal" value="'+esc(val(key))+'" placeholder="Hier eintragen">';};
- let html=espresso?renderShotEspressoProfileEditor(espressoProfileMode,espressoPhaseDefs):'';html+='<table class="shot-actual-table"><thead><tr><th>Parameter</th><th>'+(source?'Rezept-SOLL':'Referenz')+'</th><th>IST</th></tr></thead><tbody>';
+ let html=espresso?renderShotEspressoProfileEditor(espressoProfileMode):'';html+='<table class="shot-actual-table"><thead><tr><th>Parameter</th><th>'+(source?'Rezept-SOLL':'Referenz')+'</th><th>IST</th></tr></thead><tbody>';
  for(const [label,key,unit] of rows){
   let sv=key==='ratio'?(Number.isFinite(ratioSoll)?'1 : '+nf(ratioSoll,2):'–'):key==='water'&&!espresso?(waterSoll.sum===null?'–':nf(waterSoll.sum,1)+' ml'):target(key);
   if(key==='temp'&&sv!=='–')sv=String(sv).replace(/^Temperatur\s*:?\s*/i,'').trim();
@@ -543,6 +543,7 @@ function renderShotValueTable(form){
   if(key==='grind'&&sv!=='–'){const c=gcal(find('grinders',targetGrinderId)),i=gidx(c,t.grind),setting=Number.isFinite(i)?gfmt(c,i):String(t.grind);sollCell='<div class="shot-grind-setting" aria-label="Einstellposition Soll">'+esc(setting)+'</div><div class="m grind-offset">'+esc(shotTargetMechanical(t,targetGrinderId)===null?'Mechanischer Verstellweg nicht hinterlegt':grindOffsetInfo(targetGrinderId,t.grind))+'</div>';}
   html+='<tr><th scope="row">'+label+'</th><td class="shot-target-value">'+sollCell+'</td><td class="shot-actual-value">'+actual(key)+'</td></tr>';
  }
+ if(espressoProfileMode)html+=renderShotEspressoPhasePanel(espressoPhaseDefs);
  phases.forEach((p,i)=>{
   const a=phaseActual.find(x=>x.id===p.id)||phaseActual[i]||{},pour=method==='Handfilter'&&String(p.unit||'').toLowerCase()==='ml'&&/Aufguss\s+\d+.*Wassermenge/i.test(String(p.name||''));
   const remove=pour?'<button type="button" data-a="shot-phase-remove" data-phase-id="'+esc(p.id)+'" style="margin-top:5px;padding:4px 7px;font-size:11px">Aufguss entfernen</button>':'';
@@ -1417,7 +1418,10 @@ function readEspressoPhaseActuals(form,defs){
  return (defs||[]).map((p,i)=>{const prior=old.find(x=>String(x.id)===String(p.id))||{},get=k=>form?.elements?.['espressoPhaseIst_'+i+'_'+k]?.value??prior[k]??'',num=x=>x===''?'':Number(String(x).replace(',','.'));return {id:p.id,duration:num(get('duration')),temperature:num(get('temperature')),pressure:num(get('pressure')),flow:num(get('flow')),power:num(get('power'))};});
 }
 
-function renderShotEspressoProfileEditor(mode,phases){
+function renderShotEspressoProfileEditor(mode){
+ return '<section class="c espresso-profile-editor" data-shot-espresso-profile-editor style="grid-column:1/-1;width:100%;min-width:0"><b>Profilart</b><label>Extraktionsprofil<select id="shotEspressoProfileMode"><option value="standard"'+(mode!=='phases'?' selected':'')+'>Standardprofil</option><option value="phases"'+(mode==='phases'?' selected':'')+'>Phasenprofil</option></select></label><div class="m">Hier werden die tatsächlich verwendete Profilart und die IST-Werte der Extraktion dokumentiert.</div><div class="m" data-shot-espresso-mode-warning hidden></div></section>';
+}
+function renderShotEspressoPhasePanel(phases){
  const list=Array.isArray(phases)&&phases.length?phases:espressoPhaseDefaults();
  let phaseHtml=renderEspressoPhaseRows(list)
   .replace(/data-espresso-phase-row/g,'data-shot-espresso-phase-row')
@@ -1426,12 +1430,12 @@ function renderShotEspressoProfileEditor(mode,phases){
   .replace(/data-a="espresso-phase-remove"/g,'data-a="shot-espresso-phase-remove"')
   .replace(/data-a="espresso-condition-add"/g,'data-a="shot-espresso-condition-add"')
   .replace(/data-a="espresso-condition-remove"/g,'data-a="shot-espresso-condition-remove"')
-  .replace(/<label>Maximale Phasendauer \(s\)<input[^>]*><\/label>/g,'')
-  .replace(/<label>Temperatur \(°C\)<input[^>]*><\/label>/g,'')
-  .replace(/<label data-ep-(?:pressure|flow|power)-field[^>]*>[^<]*<input[^>]*><\/label>/g,'');
+  .replace(/<label>Maximale Phasendauer \\(s\\)<input[^>]*><\\/label>/g,'')
+  .replace(/<label>Temperatur \\(°C\\)<input[^>]*><\\/label>/g,'')
+  .replace(/<label data-ep-(?:pressure|flow|power)-field[^>]*>[^<]*<input[^>]*><\\/label>/g,'');
  let index=0;
  phaseHtml=phaseHtml.replace(/data-shot-espresso-phase-row data-ep-id=/g,()=> 'data-shot-espresso-phase-row data-index="'+(index++)+'" data-ep-id=');
- return '<section class="c espresso-profile-editor" data-shot-espresso-profile-editor style="grid-column:1/-1;width:100%;min-width:0"><b>Profilart</b><label>Extraktionsprofil<select id="shotEspressoProfileMode"><option value="standard"'+(mode!=='phases'?' selected':'')+'>Standardprofil</option><option value="phases"'+(mode==='phases'?' selected':'')+'>Phasenprofil</option></select></label><div class="m">Hier werden die tatsächlich verwendete Profilart und die IST-Werte der Extraktion dokumentiert.</div><div class="m" data-shot-espresso-mode-warning hidden></div><div data-shot-espresso-profile-phases'+(mode==='phases'?'':' hidden')+'><div data-shot-espresso-phase-list>'+phaseHtml+'</div><button type="button" data-a="shot-espresso-phase-add">+ Phase hinzufügen</button></div></section>';
+ return '<section class="c espresso-profile-editor" data-shot-espresso-profile-phases style="grid-column:1/-1;width:100%;min-width:0"><div data-shot-espresso-phase-list>'+phaseHtml+'</div><button type="button" data-a="shot-espresso-phase-add">+ Phase hinzufügen</button></section>';
 }
 function readShotEspressoPhaseDefinitions(form){
  const defs=(()=>{try{return JSON.parse(form?.dataset?.espressoPhaseDefinitions||'[]')}catch(e){return []}})();
