@@ -171,6 +171,7 @@ function updateShotSeriesMembership(shot,nextId){
  if(String(shot.seriesId||'')===String(nextId||''))return true;
  if(nextId&&!shotSeriesCompatible(next,shot)){showPrepValidationDialog('Die gewählte Versuchsreihe passt nicht zu Gerätetyp, Getränkeart oder Bohne dieser Extraktion. Bitte prüfe die Zuordnung.','#shotSeries');return false;}
  if(previous?.closed){showPrepValidationDialog('Eine abgeschlossene Versuchsreihe kann nicht mehr verändert werden.');return false;}
+ const wasStandaloneFoundation=!previous&&!!shot.isFoundation;
  if(previous&&String(previous.referenceShotId||'')===String(shot.id)){
   showPrepValidationDialog('Diese Extraktion ist die Referenz der bisherigen Versuchsreihe. Bitte lege zuerst eine andere Extraktion dieser Reihe als Referenz fest. Danach kannst du diese Extraktion entfernen oder einer anderen Reihe zuordnen.');return false;
  }
@@ -179,7 +180,7 @@ function updateShotSeriesMembership(shot,nextId){
  shot.isFoundation=false;
  if(next){
   const ids=new Set((next.shotIds||[]).map(String));ids.add(String(shot.id));next.shotIds=[...ids];
-  if(!next.referenceShotId&&shot.isFoundation){next.referenceShotId=shot.id;}
+  if(!next.referenceShotId&&wasStandaloneFoundation){next.referenceShotId=shot.id;}
   db.shots.filter(x=>String(x.seriesId||'')===String(next.id)).forEach(x=>{x.isFoundation=String(x.id)===String(next.referenceShotId||'')});
   if(String(next.referenceShotId||'')===String(shot.id))shot.isFoundation=true;
   (db.preps||[]).filter(p=>String(p.shotId||'')===String(shot.id)&&!p.shotSeriesId).forEach(p=>{p.shotSeriesId=next.id;p.foundationChanged=false;p.foundationPreviousShotId='';});
