@@ -1429,13 +1429,10 @@ function renderShotEspressoPhasePanel(phases){
   .replace(/data-a="espresso-phase-down"/g,'data-a="shot-espresso-phase-down"')
   .replace(/data-a="espresso-phase-remove"/g,'data-a="shot-espresso-phase-remove"')
   .replace(/data-a="espresso-condition-add"/g,'data-a="shot-espresso-condition-add"')
-  .replace(/data-a="espresso-condition-remove"/g,'data-a="shot-espresso-condition-remove"')
-  .replace(/<label>Maximale Phasendauer \\(s\\)<input[^>]*><\\/label>/g,'')
-  .replace(/<label>Temperatur \\(°C\\)<input[^>]*><\\/label>/g,'')
-  .replace(/<label data-ep-(?:pressure|flow|power)-field[^>]*>[^<]*<input[^>]*><\\/label>/g,'');
+  .replace(/data-a="espresso-condition-remove"/g,'data-a="shot-espresso-condition-remove"');
  let index=0;
  phaseHtml=phaseHtml.replace(/data-shot-espresso-phase-row data-ep-id=/g,()=> 'data-shot-espresso-phase-row data-index="'+(index++)+'" data-ep-id=');
- return '<section class="c espresso-profile-editor" data-shot-espresso-profile-phases style="grid-column:1/-1;width:100%;min-width:0"><div data-shot-espresso-phase-list>'+phaseHtml+'</div><button type="button" data-a="shot-espresso-phase-add">+ Phase hinzufügen</button></section>';
+ return '<tr class="shot-espresso-phase-panel-row"><td colspan="3"><section class="c espresso-profile-editor" data-shot-espresso-profile-phases style="width:100%;min-width:0"><div data-shot-espresso-phase-list>'+phaseHtml+'</div><button type="button" data-a="shot-espresso-phase-add">+ Phase hinzufügen</button></section></td></tr>';
 }
 function readShotEspressoPhaseDefinitions(form){
  const defs=(()=>{try{return JSON.parse(form?.dataset?.espressoPhaseDefinitions||'[]')}catch(e){return []}})();
