@@ -46,7 +46,7 @@ textarea{min-height:90px}.filelabel{font-size:16px;color:var(--fg);font-weight:6
 .component-entry-sticky [data-component-row]{margin:8px 0 0}
  .record-view-row{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1.2fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.record-view-row b{color:var(--mut);font-weight:600}.record-view-row span{white-space:pre-wrap;overflow-wrap:anywhere}.record-view .row{margin-top:14px;flex-wrap:wrap}
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.5.0 · BUILD 313 · LABORATORY</div><nav id="nav"></nav>
+<div id="version">1.5.0 · BUILD 314 · LABORATORY</div><nav id="nav"></nav>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','grinders','scales','brewers'];
 const T={
@@ -1439,7 +1439,7 @@ function syncRecipeFields(form){
  ['ratio','dose','yield','water','time','temp','tds','bar','grind','grinderId','machineId','preinfusion','steepTime','pressTime','pours','waterPerPour','pourPlan'].forEach(k=>{const el=form.elements['target'+k[0].toUpperCase()+k.slice(1)];if(el)old[k]=el.value});
  if(container){
   const saved=recipeTargetData({targets:JSON.parse(form.dataset.targets||'{}')}),v={...saved,...old};
-  const number=(k,l)=>'<label'+(k==='preinfusion'?' style="grid-column:1/-1"':'')+'>'+l+'<input name="target'+k[0].toUpperCase()+k.slice(1)+'" type="'+(k==='dose'?'text':'number')+'" step="any" inputmode="decimal" value="'+esc(v[k]??'')+'"></label>';
+  const number=(k,l)=>'<label>'+l+'<input name="target'+k[0].toUpperCase()+k.slice(1)+'" type="'+(k==='dose'?'text':'number')+'" step="any" inputmode="decimal" value="'+esc(v[k]??'')+'"></label>';
   const text=(k,l)=>'<label style="grid-column:1/-1">'+l+'<textarea name="target'+k[0].toUpperCase()+k.slice(1)+'">'+esc(v[k]??'')+'</textarea></label>';
   const machineField=espresso?'<label>Siebträgermaschine<select id="targetMachineId" name="targetMachineId"><option value="">– Maschine wählen –</option>'+db.machines.map(m=>'<option value="'+esc(m.id)+'"'+(String(v.machineId||'')===String(m.id)?' selected':'')+'>'+esc(lbl('machines',m))+'</option>').join('')+'</select></label>':'';
   const grinderField='<div class="recipe-grind-pair"><label class="recipe-grinder-field">Mühle<select id="targetGrinderId" name="targetGrinderId"><option value="">– Mühle wählen –</option>'+db.grinders.map(g=>'<option value="'+esc(g.id)+'"'+(String(v.grinderId||'')===String(g.id)?' selected':'')+'>'+esc(lbl('grinders',g))+'</option>').join('')+'</select></label><div class="recipe-grind-field"><label>Mahlgradeinstellung<input id="targetGrind" name="targetGrind" type="text" inputmode="decimal" pattern="'+(gcal(find('grinders',v.grinderId))?.type==='Mehrteilige Klickverstellung'?'[0-9]+\\.[0-9]+\\.[0-9]+' : '[0-9]+\\.[0-9]+')+'" value="'+esc(v.grind??'')+'" placeholder="'+esc(grindSettingPlaceholder(v.grinderId))+'"></label></div></div>';
