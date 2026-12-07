@@ -285,12 +285,12 @@
     form.insertBefore(heading, form.querySelector('.row'));
   }
 
-  document.addEventListener('click', event => {
+  document.addEventListener('click', async event => {
     const target = event.target;
     if (target.closest('[data-a="bean-import-open"]')) { openDialog(); return; }
     if (target.closest('[data-bi-close]')) { closeDialog(); return; }
     if (target.id === 'beanImportBarcodeLookup') { lookupBarcode(); return; }
-    if (target.id === 'beanImportManualBarcodeToggle') { const entry=$('#beanImportManualBarcodeEntry'); if(entry){ entry.hidden=!entry.hidden; if(!entry.hidden) $('#beanImportBarcode')?.focus(); } return; }
+    if (target.id === 'beanImportManualBarcodeToggle') { const entry=$('#beanImportManualBarcodeEntry'); if(entry){ await stopCamera(); entry.hidden=!entry.hidden; if(!entry.hidden) $('#beanImportBarcode')?.focus(); } return; }
     if (target.id === 'beanImportScan') { startCameraScan(); return; }
     if (target.id === 'beanImportFetch') { fetchWebsite(); return; }
     if (target.id === 'beanImportOcr') { runOcr(); return; }
