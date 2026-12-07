@@ -47,7 +47,7 @@ textarea{min-height:90px}.filelabel{font-size:16px;color:var(--fg);font-weight:6
 .component-entry-sticky [data-component-row]{margin:8px 0 0}
  .record-view-row{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1.2fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.record-view-row b{color:var(--mut);font-weight:600}.record-view-row span{white-space:pre-wrap;overflow-wrap:anywhere}.record-view .row{margin-top:14px;flex-wrap:wrap}
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.5.0 · BUILD 363 · LABORATORY</div><nav id="nav"></nav>
+<div id="version">1.5.0 · BUILD 364 · LABORATORY</div><nav id="nav"></nav>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','grinders','scales','brewers'];
 const T={
@@ -655,7 +655,7 @@ function anaRecipes(){
  total=recipes.reduce((n,x)=>n+x.used.length,0),usedCount=recipes.filter(x=>x.used.length).length;
  const sortByBase=(a,b)=>a.base.localeCompare(b.base,'de',{sensitivity:'base'})||String(a.r.name||'').localeCompare(String(b.r.name||''),'de',{sensitivity:'base'})||String(a.r.type||'').localeCompare(String(b.r.type||''),'de',{sensitivity:'base'});
  let h='<h1>Auswertung</h1>'+anaTabs()+'<h2>Rezeptanalyse</h2>'+improvementCard(recipeImprovementHint(recipes))+
- '<div class="row"><button data-a="ana-recipe-mode" data-v="overview" class="'+(anaRecipeAnalysis==='overview'?'p':'')+'">Rezeptübersicht</button><button data-a="ana-recipe-mode" data-v="compare" class="'+(anaRecipeAnalysis==='compare'?'p':'')+'">Rezeptvergleich</button><button data-a="ana-recipe-mode" data-v="results" class="'+(anaRecipeAnalysis==='results'?'p':'')+'">Ergebnisanalyse</button><button data-a="ana-recipe-mode" data-v="findings" class="'+(anaRecipeAnalysis==='findings'?'p':'')+'">Auffälligkeiten</button></div>';
+ '<div class="row"><button data-a="ana-recipe-mode" data-v="overview" class="'+(anaRecipeAnalysis==='overview'?'p':'')+'">Rezeptübersicht</button>'+(anaDepth==='detail'?'<button data-a="ana-recipe-mode" data-v="compare" class="'+(anaRecipeAnalysis==='compare'?'p':'')+'">Rezeptvergleich</button><button data-a="ana-recipe-mode" data-v="results" class="'+(anaRecipeAnalysis==='results'?'p':'')+'">Ergebnisanalyse</button><button data-a="ana-recipe-mode" data-v="findings" class="'+(anaRecipeAnalysis==='findings'?'p':'')+'">Auffälligkeiten</button>':'')+'</div>';;
  h+='<div class="g"><div class="c"><div class="m">Rezepte angelegt</div><div class="k">'+recipes.length+'</div></div><div class="c"><div class="m">Zubereitungen mit Rezept</div><div class="k">'+total+'</div></div><div class="c"><div class="m">Bereits verwendet</div><div class="k">'+usedCount+'</div></div></div>';
  if(!recipes.length)return h+'<div class="c m">Noch keine Rezepte angelegt. Lege zuerst unter „Extraktions-Rezepte“ ein Rezept an. Sobald es verwendet wird, kann Baristiq die praktischen Ergebnisse untersuchen.</div>';
  if(anaRecipeAnalysis==='overview'){
