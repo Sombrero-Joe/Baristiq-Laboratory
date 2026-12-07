@@ -355,7 +355,19 @@
       $('#beanImportText').value = [title, description, bodyText].filter(Boolean).join('\n');
       analyzeText('website');
     } catch (error) {
-      status('Die Webseite lässt sich aus Baristiq nicht direkt auslesen (häufig durch Browser-Sicherheitsregeln/CORS). Bitte einen Screenshot erstellen oder den Produkttext kopieren und unten einfügen.', 'website');
+      const node = $('#beanImportStatusWebsite');
+      if (node) {
+        node.textContent = 'Die Webseite lässt sich aus Baristiq nicht direkt auslesen (häufig durch Browser-Sicherheitsregeln/CORS). Bitte einen Screenshot erstellen oder den Produkttext kopieren und unten einfügen.';
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;justify-content:flex-start;margin-top:9px';
+        const back = document.createElement('button');
+        back.type = 'button';
+        back.id = 'beanImportWebsiteBack';
+        back.textContent = 'Zurück';
+        back.style.cssText = 'font-size:13px;padding:6px 10px';
+        actions.appendChild(back);
+        node.appendChild(actions);
+      }
     }
   }
 
@@ -473,6 +485,26 @@
     if (target.id === 'beanImportManualBarcodeToggle') { const entry=$('#beanImportManualBarcodeEntry'); if(entry){ await stopCamera(); entry.hidden=!entry.hidden; if(!entry.hidden) $('#beanImportBarcode')?.focus(); } return; }
     if (target.id === 'beanImportScan') { startCameraScan(); return; }
     if (target.id === 'beanImportFetch') { fetchWebsite(); return; }
+    if (target.id === 'beanImportWebsiteBack') {
+      const url = $('#beanImportUrl');
+      const pasted = $('#beanImportPastedText');
+      const text = $('#beanImportText');
+      const preview = $('#beanImportPreview');
+      const apply = $('#beanImportApply');
+      if (url) url.value = '';
+      if (pasted) pasted.value = '';
+      if (text) text.value = '';
+      recognized = {};
+      sourceInfo = {};
+      sourceProductMeta = {};
+      importValidation = {state:'uncertain',message:'Noch keine Produktprüfung durchgeführt.'};
+      if (preview) { preview.innerHTML = ''; preview.hidden = true; }
+      if (apply) apply.disabled = true;
+      const warning = $('#beanImportWarningWebsite');
+      if (warning) warning.innerHTML = '';
+      status('Bereit – Webadresse eingeben und auslesen.', 'website');
+      return;
+    }
     if (target.id === 'beanImportPastedAnalyze') {
       const pasted = ($('#beanImportPastedText')?.value || '').trim();
       if (!pasted) { status('Bitte zuerst den Produkttext in das Textfeld einfügen.', 'website'); return; }
