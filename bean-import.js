@@ -10,8 +10,7 @@
   let importValidation = {state:'uncertain',message:'Noch keine Produktprüfung durchgeführt.'};
 
   function status(message) {
-    const node = $('#beanImportStatus');
-    if (node) node.textContent = message;
+    document.querySelectorAll('[data-bean-import-status]').forEach(node => { node.textContent = message; });
   }
   async function stopCamera() {
     const scanner = cameraScanner;
@@ -45,19 +44,21 @@
       '<div class="row bean-import-code-actions"><button type="button" id="beanImportScan" class="p">Code mit Kamera scannen</button><button type="button" id="beanImportManualBarcodeToggle">Barcode manuell eingeben</button></div>' +
       '<div id="beanImportManualBarcodeEntry" hidden><label>Barcode (EAN/GTIN)<input id="beanImportBarcode" inputmode="numeric" autocomplete="off" placeholder="Barcode-Ziffern eingeben"></label><div class="row"><button type="button" id="beanImportBarcodeLookup">Produktdaten suchen</button></div></div>' +
       '<div id="beanImportReader" style="display:none;width:100%;max-width:520px;margin:12px auto;overflow:hidden;border-radius:8px"></div>' +
-      '<div id="beanImportStatus" role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px"></div>' +
+      '<div id="beanImportStatus" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px"></div>' +
       '<div class="m">Die Kamera erkennt automatisch, ob es sich um einen QR-Code oder einen Strichcode handelt. QR-Codes werden ausschließlich mit der Kamera gelesen.</div></div>' +
       '<div id="beanImportPreview" class="c" hidden></div>' +
       '<div class="c"><b>2. Webseite oder kopierter Webseitentext</b>' +
       '<label>Produkt-Webseite<input id="beanImportUrl" type="url" inputmode="url" placeholder="https://..."></label>' +
       '<div class="row"><button type="button" id="beanImportFetch">Webseite auslesen</button></div>' +
+      '<div id="beanImportStatusWebsite" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px">Bereit – Webadresse eingeben und auslesen.</div>' +
       '<label>Alternativ: Text von der Webseite hier einfügen<textarea id="beanImportPastedText" rows="4" placeholder="Produktbeschreibung kopieren und hier einfügen"></textarea></label>' +
       '<button type="button" id="beanImportPastedAnalyze">Eingefügten Webseitentext prüfen</button>' +
       '</div>' +
       '<div class="c"><b>3. Verpackungsfoto oder Screenshot</b>' +
       '<label>Ein oder mehrere Bilder auswählen<input id="beanImportImages" type="file" accept="image/*" capture="environment" multiple></label>' +
       '<div class="m">Die Texterkennung läuft im Browser. Das Foto wird nicht an einen KI-Dienst oder OCR-Server übertragen. Beim ersten Einsatz wird die OCR-Programmbibliothek samt Sprachdaten aus dem Internet geladen.</div>' +
-      '<button type="button" id="beanImportOcr">Texte aus Bildern erkennen</button></div>' +
+      '<button type="button" id="beanImportOcr">Texte aus Bildern erkennen</button>' +
+      '<div id="beanImportStatusOcr" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px">Bereit – Verpackungsfoto oder Screenshot auswählen.</div></div>' +
       '<div class="c"><b>Erkannter bzw. eingefügter Text</b><textarea id="beanImportText" rows="7" placeholder="Hier erscheinen erkannte Texte. Du kannst sie auch direkt bearbeiten oder einfügen."></textarea>' +
       '<div class="row"><button type="button" id="beanImportAnalyze" class="p">Angaben erkennen</button></div></div>' +
       '<div class="row" style="justify-content:flex-end"><button type="button" data-bi-close>Abbrechen</button><button type="button" id="beanImportApply" class="p" disabled>In Bohnenformular übernehmen</button></div>' +
