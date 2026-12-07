@@ -2,8 +2,7 @@
   'use strict';
   const $ = (selector, root) => (root || document).querySelector(selector);
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  let cameraStream = null;
-  let scanFrame = 0;
+  let cameraScanner = null;
   let recognized = {};
   let sourceInfo = {};
 
@@ -11,13 +10,15 @@
     const node = $('#beanImportStatus');
     if (node) node.textContent = message;
   }
-  function stopCamera() {
-    if (scanFrame) cancelAnimationFrame(scanFrame);
-    scanFrame = 0;
-    if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
-    cameraStream = null;
-    const video = $('#beanImportVideo');
-    if (video) video.srcObject = null;
+  async function stopCamera() {
+    const scanner = cameraScanner;
+    cameraScanner = null;
+    if (scanner) {
+      try { if (scanner.isScanning) await scanner.stop(); } catch (error) {}
+      try { scanner.clear(); } catch (error) {}
+    }
+    const reader = $('#beanImportReader');
+    if (reader) { reader.innerHTML = ''; reader.style.display = 'none'; }
   }
   function closeDialog() {
     stopCamera();
@@ -35,7 +36,7 @@
       '<div class="c"><b>1. Barcode oder QR-Code</b>' +
       '<label>Barcode (EAN/GTIN)<input id="beanImportBarcode" inputmode="numeric" autocomplete="off" placeholder="Barcode-Ziffern eingeben"></label>' +
       '<div class="row"><button type="button" id="beanImportBarcodeLookup" class="p">Produktdaten suchen</button><button type="button" id="beanImportScan">Kamera-Scan starten</button></div>' +
-      '<video id="beanImportVideo" playsinline muted style="display:none;width:100%;max-height:240px;background:#111;border-radius:8px"></video>' +
+      '<div id="beanImportReader" style="display:none;width:100%;max-width:520px;margin:12px auto;overflow:hidden;border-radius:8px"></div>' +
       '<label>QR-Code-Inhalt oder QR-Webadresse<input id="beanImportQr" autocomplete="off" placeholder="QR-Code mit der Kamera-App lesen und Inhalt hier einfügen"></label>' +
       '<div class="m">Wenn der integrierte Kamera-Scan auf dem Gerät nicht unterstützt wird, kannst du den QR-Code mit der Kamera-App des iPhone/iPad lesen und den angezeigten Inhalt hier einfügen.</div></div>' +
       '<div class="c"><b>2. Webseite oder kopierter Webseitentext</b>' +
@@ -231,47 +232,73 @@
   }
 
   async function startCameraScan() {
-    if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) {
-      status('Der integrierte Kamera-Scan wird von diesem Browser nicht angeboten. Bitte QR-Code mit der iPhone/iPad-Kamera lesen und den Inhalt einfügen oder den Barcode manuell eingeben.');
+    if (!navigator.mediaDevices?.getUserMedia) {
+      status('Der Browser stellt keinen Kamerazugriff bereit. Bitte Baristiq über die sichere HTTPS-Adresse öffnen und die Kamera-Berechtigung prüfen.');
       return;
     }
     try {
-      stopCamera();
-      const video = $('#beanImportVideo');
-      const detector = new BarcodeDetector({formats:['qr_code','ean_13','ean_8','upc_a','upc_e','code_128']});
-      cameraStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-      video.srcObject = cameraStream;
-      video.style.display = 'block';
-      await video.play();
-      status('Kamera aktiv. Code in den Rahmen halten …');
-      const scan = async () => {
-        if (!cameraStream || !video || video.readyState < 2) {
-          if (cameraStream) scanFrame = requestAnimationFrame(scan);
-          return;
-        }
-        try {
-          const codes = await detector.detect(video);
-          if (codes.length) {
-            const value = codes[0].rawValue || '';
-            stopCamera();
-            if (/^\d{8,14}$/.test(value)) {
-              $('#beanImportBarcode').value = value;
-              status('Barcode erkannt: ' + value + '. Starte die Produktsuche.');
-              lookupBarcode();
-            } else {
-              $('#beanImportQr').value = value;
-              if (/^https?:\/\//i.test(value)) $('#beanImportUrl').value = value;
-              status('QR-Code erkannt. Inhalt wurde übernommen.');
-            }
+      await stopCamera();
+      const reader = $('#beanImportReader');
+      if (!reader) throw new Error('Der Kamera-Bereich wurde nicht gefunden.');
+      reader.style.display = 'block';
+      status('Kamera-Scanner wird geladen …');
+      let Html5Qrcode = window.Html5Qrcode;
+      if (!Html5Qrcode) {
+        await new Promise((resolve, reject) => {
+          const existing = document.querySelector('script[data-bean-camera]');
+          if (existing) {
+            existing.addEventListener('load', resolve, {once:true});
+            existing.addEventListener('error', () => reject(new Error('Kamera-Bibliothek konnte nicht geladen werden.')), {once:true});
             return;
           }
-        } catch (error) {}
-        scanFrame = requestAnimationFrame(scan);
-      };
-      scanFrame = requestAnimationFrame(scan);
+          const script = document.createElement('script');
+          script.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+          script.async = true;
+          script.dataset.beanCamera = '1';
+          script.onload = resolve;
+          script.onerror = () => reject(new Error('Kamera-Bibliothek konnte nicht geladen werden.'));
+          document.head.appendChild(script);
+        });
+        Html5Qrcode = window.Html5Qrcode;
+      }
+      if (!Html5Qrcode) throw new Error('Kamera-Scanner konnte nicht initialisiert werden.');
+      const formats = window.Html5QrcodeSupportedFormats || {};
+      const supportedFormats = [
+        formats.QR_CODE, formats.EAN_13, formats.EAN_8,
+        formats.UPC_A, formats.UPC_E, formats.CODE_128
+      ].filter(value => value !== undefined);
+      const scanner = new Html5Qrcode('beanImportReader', {
+        verbose:false,
+        formatsToSupport:supportedFormats.length ? supportedFormats : undefined,
+        useBarCodeDetectorIfSupported:false
+      });
+      cameraScanner = scanner;
+      status('Bitte den Kamerazugriff erlauben. Danach den QR-Code oder Barcode in den Rahmen halten …');
+      await scanner.start(
+        {facingMode:'environment'},
+        {fps:10, qrbox:{width:260,height:170}, aspectRatio:1.777},
+        decodedText => {
+          if (cameraScanner !== scanner) return;
+          const value = String(decodedText || '').trim();
+          void stopCamera();
+          if (/^\d{8,14}$/.test(value)) {
+            $('#beanImportBarcode').value = value;
+            sourceInfo = {type:'Barcode',reference:value};
+            status('Barcode erkannt: ' + value + '. Starte die Produktsuche.');
+            lookupBarcode();
+          } else {
+            $('#beanImportQr').value = value;
+            if (/^https?:\/\//i.test(value)) $('#beanImportUrl').value = value;
+            sourceInfo = {type:'QR-Code',reference:value};
+            status('QR-Code erkannt. Inhalt wurde übernommen.');
+          }
+        },
+        () => {}
+      );
+      status('Kamera aktiv. Code in den Rahmen halten …');
     } catch (error) {
-      stopCamera();
-      status('Kamera konnte nicht gestartet werden. Bitte Kamerazugriff erlauben oder Code manuell eingeben.');
+      await stopCamera();
+      status('Kamera konnte nicht gestartet werden: ' + (error?.message || 'Bitte Kamerazugriff erlauben und die HTTPS-Adresse verwenden.') + ' Du kannst den Barcode auch manuell eingeben oder den QR-Inhalt einfügen.');
     }
   }
 
