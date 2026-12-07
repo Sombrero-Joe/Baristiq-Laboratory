@@ -10,6 +10,7 @@
   let importValidation = {state:'uncertain',message:'Noch keine Produktprüfung durchgeführt.'};
   let selectedImageFiles = [];
   let ocrRunning = false;
+  let lastAnalyzedMethod = 'barcode';
 
   function status(message, method = 'barcode') {
     const ids = {barcode:'#beanImportStatus',website:'#beanImportStatusWebsite',ocr:'#beanImportStatusOcr'};
@@ -49,12 +50,14 @@
       '<div id="beanImportManualBarcodeEntry" hidden><label>Barcode (EAN/GTIN)<input id="beanImportBarcode" inputmode="numeric" autocomplete="off" placeholder="Barcode-Ziffern eingeben"></label><div class="row"><button type="button" id="beanImportBarcodeLookup">Produktdaten suchen</button></div></div>' +
       '<div id="beanImportReader" style="display:none;width:100%;max-width:520px;margin:12px auto;overflow:hidden;border-radius:8px"></div>' +
       '<div id="beanImportStatus" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px"></div>' +
+      '<div id="beanImportWarningBarcode" data-bean-import-warning></div>' +
       '<div class="m">Die Kamera erkennt automatisch, ob es sich um einen QR-Code oder einen Strichcode handelt. QR-Codes werden ausschließlich mit der Kamera gelesen.</div></div>' +
       '<div id="beanImportPreview" class="c" hidden></div>' +
       '<div class="c"><b>2. Webseite oder kopierter Webseitentext</b>' +
       '<label>Produkt-Webseite<input id="beanImportUrl" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="www.roesterei.de oder roesterei.de"></label>' +
       '<div class="row"><button type="button" id="beanImportFetch">Webseite auslesen</button></div>' +
       '<div id="beanImportStatusWebsite" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px">Bereit – Webadresse eingeben und auslesen.</div>' +
+      '<div id="beanImportWarningWebsite" data-bean-import-warning></div>' +
       '<label>Alternativ: Text von der Webseite hier einfügen<textarea id="beanImportPastedText" rows="4" placeholder="Produktbeschreibung kopieren und hier einfügen"></textarea></label>' +
       '<button type="button" id="beanImportPastedAnalyze">Eingefügten Webseitentext prüfen</button>' +
       '</div>' +
@@ -64,7 +67,8 @@
       '<div id="beanImportFileSelection" hidden style="margin-top:10px"><div id="beanImportFileNames" style="display:grid;gap:7px"></div><div class="row"><button type="button" id="beanImportClearFiles">Alle Fotos entfernen</button></div></div>' +
       '<div class="m">Die Texterkennung läuft lokal im Browser. Die Bilder werden nicht an einen KI-Dienst oder OCR-Server übertragen. Beim ersten Einsatz wird die OCR-Programmbibliothek samt Sprachdaten aus dem Internet geladen.</div>' +
       '<button type="button" id="beanImportOcr" disabled>Alle Fotos erkennen</button>' +
-      '<div id="beanImportStatusOcr" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px">Bereit – Fotos oder Bilddateien hinzufügen.</div></div>' +
+      '<div id="beanImportStatusOcr" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px">Bereit – Fotos oder Bilddateien hinzufügen.</div>' +
+      '<div id="beanImportWarningOcr" data-bean-import-warning></div></div>' +
       '<div class="c"><b>Erkannter bzw. eingefügter Text</b><textarea id="beanImportText" rows="7" placeholder="Hier erscheinen erkannte Texte. Du kannst sie auch direkt bearbeiten oder einfügen."></textarea>' +
       '<div class="row"><button type="button" id="beanImportAnalyze" class="p">Angaben erkennen</button></div></div>' +
       '<div class="row" style="justify-content:flex-end"><button type="button" data-bi-close>Abbrechen</button><button type="button" id="beanImportApply" class="p" disabled>In Bohnenformular übernehmen</button></div>' +
@@ -230,28 +234,39 @@
   }
 
 
-  function renderPreview() {
+  function renderPreview(method = 'barcode') {
     const box = $('#beanImportPreview');
     const apply = $('#beanImportApply');
     if (!box || !apply) return;
     const labels = {name:'Name/Sorte',roaster:'Röster',ara:'Arabica-Anteil',rob:'Robusta-Anteil',roast:'Röstgrad',country:'Ursprungsland',region:'Region/Anbaugebiet',farm:'Farm/Produzent',variety:'Varietät',processing:'Aufbereitung',roastDate:'Röstdatum'};
     const keys = Object.keys(recognized);
     box.hidden = false;
+    document.querySelectorAll('[data-bean-import-warning]').forEach(node => { node.innerHTML = ''; });
     const warningStates = importValidation.state !== 'coffee';
-    const warningTitle = importValidation.state === 'rejected' ? 'Wahrscheinlich keine Kaffeebohne erkannt!' : 'Kaffeebohne nicht eindeutig erkannt!';
+    const warningTitle = importValidation.state === 'rejected' ? 'Produkt möglicherweise keine Kaffeebohne' : 'Kaffee-Zuordnung nicht eindeutig';
     const warningReason = importValidation.state === 'rejected'
-      ? 'Baristiq erkennt anhand der Produktdaten, dass es sich wahrscheinlich nicht um Kaffeebohnen handelt.'
-      : 'Baristiq kann anhand der vorliegenden Angaben nicht sicher bestätigen, dass es Kaffeebohnen sind.';
-    const warningBox = warningStates
-      ? '<div id="beanImportWarning" role="alert" style="margin:10px 0 14px;padding:16px 18px;border:2px solid #874500;border-radius:10px;background:#fff0cc;color:#38200b;font-size:20px;font-weight:800;line-height:1.5;box-shadow:0 1px 3px rgba(0,0,0,.16)"><div style="font-size:22px;font-weight:900;margin-bottom:6px">⚠️ ' + esc(warningTitle) + '</div><div>' + esc(warningReason) + '</div><div style="font-weight:900;margin-top:7px">Bitte Angaben prüfen.</div><div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:12px"><button type="button" id="beanImportWarningBack">Zurück zur Prüfung</button><button type="button" id="beanImportWarningContinue" class="p">Trotzdem übernehmen</button></div></div>'
-      : '';
-    box.innerHTML = warningBox + '<b>Erkannte Angaben – bitte vor dem Speichern kontrollieren</b>' +
+      ? 'Die erkannten Produktdaten sprechen eher dagegen, dass es sich um Kaffeebohnen handelt.'
+      : 'Baristiq kann anhand der erkannten Angaben nicht sicher bestätigen, dass es sich um Kaffeebohnen handelt.';
+    const warningTargets = {barcode:'#beanImportWarningBarcode',website:'#beanImportWarningWebsite',ocr:'#beanImportWarningOcr'};
+    const warningTarget = $(warningTargets[method] || warningTargets.barcode);
+    if (warningStates && warningTarget) {
+      warningTarget.innerHTML =
+        '<div id="beanImportWarning" role="alert" style="margin:8px 0 4px;padding:10px 11px;border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:8px;background:color-mix(in srgb,var(--ac) 6%,var(--card));color:var(--fg);font-size:13px;font-weight:400;line-height:1.4">' +
+          '<div style="font-weight:650;margin-bottom:3px">' + esc(warningTitle) + '</div>' +
+          '<div>' + esc(warningReason) + '</div>' +
+          '<div style="margin-top:5px">Bitte prüfe die Angaben. Möchtest du sie trotzdem übernehmen?</div>' +
+          '<div style="display:flex;justify-content:flex-start;flex-wrap:wrap;gap:7px;margin-top:9px">' +
+            '<button type="button" id="beanImportWarningBack" style="font-size:13px;padding:6px 9px">Zurück</button>' +
+            '<button type="button" id="beanImportWarningContinue" class="p" style="font-size:13px;padding:6px 9px">Trotzdem übernehmen</button>' +
+          '</div>' +
+        '</div>';
+    }
+    box.innerHTML = '<b>Erkannte Angaben – bitte vor dem Speichern kontrollieren</b>' +
       (keys.length ? keys.map(key => '<div class="record-view-row"><b>' + esc(labels[key] || key) + '</b><span>' + esc(recognized[key]) + '</span></div>').join('') :
       '<div class="m">Es wurden noch keine eindeutig zuordenbaren Bohnenangaben erkannt. Du kannst den Text ergänzen oder die Bohne manuell erfassen.</div>') +
       '<div class="m">Die Erkennung ist eine Lesehilfe. Werte werden nicht automatisch ergänzt oder geraten.</div>';
     apply.disabled = !keys.length;
   }
-
   async function lookupBarcode() {
     const code = ($('#beanImportBarcode')?.value || '').replace(/\D/g, '');
     if (!/^(8|12|13|14)$/.test(String(code.length)) || !code) {
@@ -289,7 +304,12 @@
     }
   }
 
-  function analyzeText(method = 'barcode') {
+  function analyzeText(method) {
+    if (!method) {
+      const sourceType = sourceInfo.type || '';
+      method = sourceType === 'Foto/Bilddateien' ? 'ocr' : /^(Webseite|Webseitentext)/.test(sourceType) ? 'website' : 'barcode';
+    }
+    lastAnalyzedMethod = method;
     const raw = $('#beanImportText')?.value || '';
     recognized = parseBeanText(raw);
     if (sourceInfo.type === 'Foto/Bilddateien' && !hasProductIdentity(raw)) {
@@ -303,7 +323,7 @@
       return;
     }
     importValidation = classifyBeanSource(raw, sourceProductMeta);
-    renderPreview();
+    renderPreview(method);
     if (importValidation.state === 'rejected') status(importValidation.message, method);
     else if (importValidation.state === 'uncertain') status(importValidation.message, method);
     else status(Object.keys(recognized).length ? Object.keys(recognized).length + ' Angaben erkannt. ' + importValidation.message : 'Kaffee-Bezug erkannt, aber noch keine Bohnenfelder eindeutig zugeordnet. Bitte Text ergänzen.', method);
@@ -411,7 +431,7 @@
     } catch (error) { await stopCamera(); status('Kamera konnte nicht gestartet werden: '+(error?.message||'Bitte Kamerazugriff erlauben. Prüfe die Kamera-Berechtigung für Safari bzw. die verwendete App in den iOS-Einstellungen.')+' Du kannst alternativ den Barcode manuell eingeben.'); }
   }
   function showImportWarning() {
-    renderPreview();
+    renderPreview(lastAnalyzedMethod);
     $('#beanImportWarning')?.scrollIntoView({block:'nearest',behavior:'smooth'});
   }
 
