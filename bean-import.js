@@ -49,6 +49,7 @@
       '<label>Produkt-Webseite<input id="beanImportUrl" type="url" inputmode="url" placeholder="https://..."></label>' +
       '<div class="row"><button type="button" id="beanImportFetch">Webseite auslesen</button></div>' +
       '<label>Alternativ: Text von der Webseite hier einfügen<textarea id="beanImportPastedText" rows="4" placeholder="Produktbeschreibung kopieren und hier einfügen"></textarea></label>' +
+      '<button type="button" id="beanImportPastedAnalyze">Eingefügten Webseitentext prüfen</button>' +
       '</div>' +
       '<div class="c"><b>3. Verpackungsfoto oder Screenshot</b>' +
       '<label>Ein oder mehrere Bilder auswählen<input id="beanImportImages" type="file" accept="image/*" capture="environment" multiple></label>' +
@@ -65,6 +66,7 @@
     sourceProductMeta = {};
     importValidation = {state:'uncertain',message:'Noch keine Produktprüfung durchgeführt.'};
     $('#beanImportText', modal).addEventListener('input', () => { recognized = {}; importValidation = {state:'uncertain',message:'Text geändert – bitte erneut prüfen.'}; $('#beanImportApply', modal).disabled = true; });
+    $('#beanImportPastedText', modal).addEventListener('input', () => { recognized = {}; importValidation = {state:'uncertain',message:'Eingefügter Text geändert – bitte mit der Schaltfläche prüfen.'}; $('#beanImportApply', modal).disabled = true; });
   }
 
   function loadScript(url) {
@@ -349,6 +351,15 @@
     if (target.id === 'beanImportManualBarcodeToggle') { const entry=$('#beanImportManualBarcodeEntry'); if(entry){ await stopCamera(); entry.hidden=!entry.hidden; if(!entry.hidden) $('#beanImportBarcode')?.focus(); } return; }
     if (target.id === 'beanImportScan') { startCameraScan(); return; }
     if (target.id === 'beanImportFetch') { fetchWebsite(); return; }
+    if (target.id === 'beanImportPastedAnalyze') {
+      const pasted = ($('#beanImportPastedText')?.value || '').trim();
+      if (!pasted) { status('Bitte zuerst den Produkttext in das Textfeld einfügen.'); return; }
+      $('#beanImportText').value = pasted;
+      sourceProductMeta = {};
+      sourceInfo = {type:'Webseitentext (manuell eingefügt)',reference:($('#beanImportUrl')?.value || '').trim()};
+      analyzeText();
+      return;
+    }
     if (target.id === 'beanImportOcr') { runOcr(); return; }
     if (target.id === 'beanImportAnalyze') { analyzeText(); return; }
     if (target.id === 'beanImportApply') { applyToBeanForm(); return; }
