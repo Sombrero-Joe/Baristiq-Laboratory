@@ -29,6 +29,7 @@
   }
   function closeDialog() {
     stopCamera();
+    $('#beanImportWarning')?.remove();
     $('#beanImportDialog')?.remove();
   }
   function openDialog() {
@@ -39,7 +40,7 @@
     modal.innerHTML =
       '<section style="background:var(--card,#fff);color:var(--fg,#222);border:1px solid var(--bd,#ccc);border-radius:14px;padding:16px;width:min(680px,100%);margin:auto;max-height:calc(100vh - 24px);overflow:auto">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0">Bohnen importieren</h2><button type="button" data-bi-close>Schließen</button></div>' +
-      '<p class="m">Barcode, QR-Code, Webseite oder Verpackungsfoto verwenden. Baristiq prüft zuerst, ob die Angaben plausibel zu Kaffee gehören. Fremde oder unklare Produkte werden nicht in das Bohnenformular übernommen.</p>' +
+      '<p class="m">Barcode, QR-Code, Webseite oder Verpackungsfoto verwenden. Baristiq prüft zuerst, ob die Angaben plausibel zu Kaffee gehören. Bei fremden oder unklaren Produkten erscheint ein Warnhinweis. Du entscheidest, ob du trotzdem fortfahren möchtest.</p>' +
       '<div class="c"><b>1. Barcode oder QR-Code</b>' +
       '<div class="row bean-import-code-actions"><button type="button" id="beanImportScan" class="p">Code mit Kamera scannen</button><button type="button" id="beanImportManualBarcodeToggle">Barcode manuell eingeben</button></div>' +
       '<div id="beanImportManualBarcodeEntry" hidden><label>Barcode (EAN/GTIN)<input id="beanImportBarcode" inputmode="numeric" autocomplete="off" placeholder="Barcode-Ziffern eingeben"></label><div class="row"><button type="button" id="beanImportBarcodeLookup">Produktdaten suchen</button></div></div>' +
@@ -160,12 +161,12 @@
     const generalCoffee = /\b(?:kaffee|coffee|espresso|café)\b/i.test(text);
     const nonCoffee = /\b(?:waschmittel|spülmittel|detergent|shampoo|zahnpasta|toothpaste|schokolade|chocolate|gummibärchen|süßigkeit|candy|snack|reiniger|cleaner|hund|katzenfutter|dog food|cat food)\b/i.test(text);
     if ((hasNonCoffeeCategory && !strongCoffee) || (nonCoffee && !strongCoffee && !hasCoffeeCategory)) {
-      return {state:'rejected',message:'Das erkannte Produkt ist kein plausibles Kaffeebohnenprodukt. Die Übernahme ist zum Schutz deiner Bohnenverwaltung gesperrt.'};
+      return {state:'rejected',message:'Die erkannten Produktdaten sprechen eher dafür, dass es sich nicht um Kaffee handelt. Bitte prüfe die Produktzuordnung.'};
     }
     if (hasCoffeeCategory || strongCoffee || generalCoffee) {
       return {state:'coffee',message:'Kaffee-Bezug erkannt. Bitte die einzelnen Angaben weiterhin mit der Verpackung bzw. Originalquelle vergleichen.'};
     }
-    return {state:'uncertain',message:'Die Angaben enthalten keinen ausreichenden Hinweis auf Kaffee oder Kaffeebohnen. Eine Übernahme ist vorerst gesperrt. Ergänze die Produktbezeichnung oder erfasse die Bohne manuell.'};
+    return {state:'uncertain',message:'Die Angaben enthalten keinen eindeutigen Hinweis auf Kaffee oder Kaffeebohnen. Bitte prüfe die Produktzuordnung und die erkannten Angaben.'};
   }
 
   function renderPreview() {
@@ -180,7 +181,7 @@
       (keys.length ? keys.map(key => '<div class="record-view-row"><b>' + esc(labels[key] || key) + '</b><span>' + esc(recognized[key]) + '</span></div>').join('') :
       '<div class="m">Es wurden noch keine eindeutig zuordenbaren Bohnenangaben erkannt. Du kannst den Text ergänzen oder die Bohne manuell erfassen.</div>') +
       '<div class="m">Die Erkennung ist eine Lesehilfe. Werte werden nicht automatisch ergänzt oder geraten.</div>';
-    apply.disabled = !keys.length || importValidation.state !== 'coffee';
+    apply.disabled = !keys.length;
   }
 
   async function lookupBarcode() {
@@ -313,9 +314,28 @@
       if (cameraScanner === scanner) status('Kamera aktiv. Code in den Rahmen halten …');
     } catch (error) { await stopCamera(); status('Kamera konnte nicht gestartet werden: '+(error?.message||'Bitte Kamerazugriff erlauben. Prüfe die Kamera-Berechtigung für Safari bzw. die verwendete App in den iOS-Einstellungen.')+' Du kannst alternativ den Barcode manuell eingeben.'); }
   }
-  function applyToBeanForm() {
+  function showImportWarning() {
+    $('#beanImportWarning')?.remove();
+    const warning = document.createElement('div');
+    warning.id = 'beanImportWarning';
+    warning.style.cssText = 'position:fixed;inset:0;z-index:10040;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:20px';
+    const reason = importValidation.state === 'rejected'
+      ? 'Die erkannten Produktdaten sprechen eher dafür, dass es sich nicht um Kaffee bzw. Kaffeebohnen handelt.'
+      : 'Die automatische Prüfung konnte keinen eindeutigen Bezug zu Kaffee bzw. Kaffeebohnen erkennen.';
+    const productName = recognized.name ? '<p style="margin:0 0 10px"><b>Erkannter Produktname:</b> ' + esc(recognized.name) + '</p>' : '';
+    warning.innerHTML = '<section role="dialog" aria-modal="true" aria-labelledby="beanImportWarningTitle" style="width:100%;max-width:440px;background:var(--card,#fff);color:var(--fg,#222);border:1px solid var(--bd,#ccc);border-radius:14px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.3)">' +
+      '<div style="font-size:25px;margin-bottom:8px" aria-hidden="true">⚠️</div>' +
+      '<h2 id="beanImportWarningTitle" style="display:block;margin:0 0 10px;padding:0;font-size:19px">Bitte Produktzuordnung prüfen</h2>' +
+      '<p style="margin:0 0 10px;line-height:1.45">' + esc(reason) + '</p>' + productName +
+      '<p style="margin:0 0 16px;line-height:1.45">Bitte vergleiche die Angaben mit der Verpackung oder der Originalquelle. Die automatische Erkennung kann sich irren. Du kannst die Prüfung abbrechen oder die Daten bewusst trotzdem übernehmen.</p>' +
+      '<div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px"><button type="button" id="beanImportWarningBack">Zurück zur Prüfung</button><button type="button" id="beanImportWarningContinue" class="p">Trotzdem übernehmen</button></div>' +
+      '</section>';
+    document.body.appendChild(warning);
+  }
+
+  function applyToBeanForm(warningConfirmed = false) {
     if (!Object.keys(recognized).length) return;
-    if (importValidation.state !== 'coffee') { status(importValidation.message); return; }
+    if (importValidation.state !== 'coffee' && !warningConfirmed) { showImportWarning(); return; }
     const values = Object.assign({}, recognized);
     const meta = {source:sourceInfo.type || 'Manuelle Texterfassung',reference:sourceInfo.reference || '',importedAt:new Date().toISOString()};
     closeDialog();
@@ -362,6 +382,8 @@
     }
     if (target.id === 'beanImportOcr') { runOcr(); return; }
     if (target.id === 'beanImportAnalyze') { analyzeText(); return; }
+    if (target.id === 'beanImportWarningBack') { $('#beanImportWarning')?.remove(); return; }
+    if (target.id === 'beanImportWarningContinue') { applyToBeanForm(true); return; }
     if (target.id === 'beanImportApply') { applyToBeanForm(); return; }
   });
   document.addEventListener('keydown', event => {
