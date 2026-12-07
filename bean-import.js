@@ -48,14 +48,14 @@
       '<div class="m">Die Kamera erkennt automatisch, ob es sich um einen QR-Code oder einen Strichcode handelt. QR-Codes werden ausschließlich mit der Kamera gelesen.</div></div>' +
       '<div id="beanImportPreview" class="c" hidden></div>' +
       '<div class="c"><b>2. Webseite oder kopierter Webseitentext</b>' +
-      '<label>Produkt-Webseite<input id="beanImportUrl" type="url" inputmode="url" placeholder="https://..."></label>' +
+      '<label>Produkt-Webseite<input id="beanImportUrl" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="www.roesterei.de oder roesterei.de"></label>' +
       '<div class="row"><button type="button" id="beanImportFetch">Webseite auslesen</button></div>' +
       '<div id="beanImportStatusWebsite" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px">Bereit – Webadresse eingeben und auslesen.</div>' +
       '<label>Alternativ: Text von der Webseite hier einfügen<textarea id="beanImportPastedText" rows="4" placeholder="Produktbeschreibung kopieren und hier einfügen"></textarea></label>' +
       '<button type="button" id="beanImportPastedAnalyze">Eingefügten Webseitentext prüfen</button>' +
       '</div>' +
       '<div class="c"><b>3. Verpackungsfoto oder Screenshot</b>' +
-      '<label>Ein oder mehrere Bilder auswählen<input id="beanImportImages" type="file" accept="image/*" capture="environment" multiple></label>' +
+      '<label>Ein oder mehrere Bilder auswählen<input id="beanImportImages" type="file" accept="image/*" multiple></label>' +
       '<div class="m">Die Texterkennung läuft im Browser. Das Foto wird nicht an einen KI-Dienst oder OCR-Server übertragen. Beim ersten Einsatz wird die OCR-Programmbibliothek samt Sprachdaten aus dem Internet geladen.</div>' +
       '<button type="button" id="beanImportOcr">Texte aus Bildern erkennen</button>' +
       '<div id="beanImportStatusOcr" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px">Bereit – Verpackungsfoto oder Screenshot auswählen.</div></div>' +
@@ -242,11 +242,17 @@
   }
 
   async function fetchWebsite() {
-    const url = ($('#beanImportUrl')?.value || '').trim();
-    if (!/^https?:\/\//i.test(url)) {
-      status('Bitte eine vollständige Webadresse mit https:// eingeben.');
+    let url = ($('#beanImportUrl')?.value || '').trim();
+    if (!url) {
+      status('Bitte die Webadresse eingeben.');
       return;
     }
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) url = 'https://' + url;
+    if (!/^https?:\/\//i.test(url)) {
+      status('Bitte eine gültige Webadresse mit http:// oder https:// eingeben.');
+      return;
+    }
+    $('#beanImportUrl').value = url;
     sourceInfo = {type:'Webseite',reference:url};
     sourceProductMeta = {};
     status('Versuche, die Produktseite direkt auszulesen …');
