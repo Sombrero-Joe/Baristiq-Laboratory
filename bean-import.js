@@ -64,9 +64,13 @@
       '<div class="c"><b>3. Fotos oder Bilddateien erfassen</b>' +
       '<label>Fotos oder Bilddateien hinzufügen<input id="beanImportImages" type="file" accept="image/*" multiple></label>' +
       '<div class="m">Du kannst mehrere Ansichten nacheinander hinzufügen, zum Beispiel Vorderseite, Rückseite und Seitenansicht. Die Erkennung startet erst, wenn du sie ausdrücklich auslöst.</div>' +
-      '<div id="beanImportFileSelection" hidden style="margin-top:10px"><div id="beanImportFileNames" style="display:grid;gap:7px"></div><div class="row"><button type="button" id="beanImportClearFiles">Alle Fotos entfernen</button></div></div>' +
+      '<div id="beanImportFileSelection" hidden style="margin-top:10px"><div id="beanImportFileNames" style="display:grid;gap:7px"></div></div>' +
       '<div class="m">Die Texterkennung läuft lokal im Browser. Die Bilder werden nicht an einen KI-Dienst oder OCR-Server übertragen. Beim ersten Einsatz wird die OCR-Programmbibliothek samt Sprachdaten aus dem Internet geladen.</div>' +
-      '<button type="button" id="beanImportOcr" disabled>Alle Fotos erkennen</button>' +
+      '<div class="row" style="display:flex;flex-wrap:nowrap;gap:8px;margin-top:10px">' +
+      '<button type="button" id="beanImportOcr" disabled style="flex:1;min-width:0">Alle Fotos erkennen</button>' +
+      '<button type="button" id="beanImportClearFiles" disabled style="flex:1;min-width:0">Alle Fotos verwerfen</button>' +
+      '</div>' +
+      '<div class="m" style="margin-top:7px">Du kannst alle ausgewählten Fotos gemeinsam erkennen lassen oder die gesamte Auswahl verwerfen. Die Texterkennung läuft lokal im Browser; die Bilder werden nicht an einen OCR-Server übertragen. Beim ersten Einsatz wird die Programmbibliothek samt Sprachdaten aus dem Internet geladen.</div>' +
       '<div id="beanImportStatusOcr" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px">Bereit – Fotos oder Bilddateien hinzufügen.</div>' +
       '<div id="beanImportWarningOcr" data-bean-import-warning></div></div>' +
       '<div class="c"><b>Erkannter bzw. eingefügter Text</b><textarea id="beanImportText" rows="7" placeholder="Hier erscheinen erkannte Texte. Du kannst sie auch direkt bearbeiten oder einfügen."></textarea>' +
@@ -81,6 +85,24 @@
     ocrRunning = false;
     importValidation = {state:'uncertain',message:'Noch keine Produktprüfung durchgeführt.'};
     renderImageSelection();
+    const analyzeButton = $('#beanImportAnalyze', modal);
+    if (analyzeButton) analyzeButton.addEventListener('click', event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const method = sourceInfo.type === 'Foto/Bilddateien' || lastAnalyzedMethod === 'ocr' ? 'ocr' : /^(Webseite|Webseitentext)/.test(sourceInfo.type || '') || lastAnalyzedMethod === 'website' ? 'website' : 'barcode';
+      try {
+        status('Erkannte Angaben werden geprüft …', method);
+        analyzeText(method);
+      } catch (error) {
+        console.error('Baristiq Bohnenimport: Angaben erkennen fehlgeschlagen', error);
+        recognized = {};
+        const preview = $('#beanImportPreview');
+        const apply = $('#beanImportApply');
+        if (preview) { preview.innerHTML = ''; preview.hidden = true; }
+        if (apply) apply.disabled = true;
+        status('Die Angaben konnten nicht ausgewertet werden. Bitte prüfe den Text und versuche es erneut.', method);
+      }
+    });
     $('#beanImportText', modal).addEventListener('input', () => { recognized = {}; importValidation = {state:'uncertain',message:'Text geändert – bitte erneut prüfen.'}; $('#beanImportApply', modal).disabled = true; const preview = $('#beanImportPreview'); if (preview) { preview.innerHTML = ''; preview.hidden = true; } if (sourceInfo.type === 'Foto/Bilddateien') status('Text wurde geändert. Bitte „Angaben erkennen“ wählen, um die korrigierte Fassung auszuwerten.', 'ocr'); });
     $('#beanImportPastedText', modal).addEventListener('input', () => { recognized = {}; importValidation = {state:'uncertain',message:'Eingefügter Text geändert – bitte mit der Schaltfläche prüfen.'}; $('#beanImportApply', modal).disabled = true; });
   }
