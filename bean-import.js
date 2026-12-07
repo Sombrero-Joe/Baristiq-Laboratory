@@ -332,7 +332,7 @@
           await lookupBarcode();
         } else {
           sourceInfo={type:'QR-Code',reference:value};
-          if(/^https?:\/\//i.test(value)){ $('#beanImportUrl').value=value; status('QR-Code erkannt. Webadresse übernommen. Bitte „Webseite auslesen“ wählen.'); }
+          if(/^https?:\/\//i.test(value)){ $('#beanImportUrl').value=value; status('QR-Code erkannt. Webadresse übernommen. Bitte „Webseite auslesen“ wählen.', 'website'); }
           else { $('#beanImportText').value=value; analyzeText(); status('QR-Code erkannt. Inhalt übernommen. Bitte die erkannten Angaben prüfen.'); }
         }
       },() => {});
