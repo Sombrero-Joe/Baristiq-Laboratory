@@ -154,9 +154,9 @@
     ].join(' ')).toLocaleLowerCase('de-DE');
     const hasCoffeeCategory = /kaffee|coffee|espresso|arabica|robusta/.test(categories);
     const hasNonCoffeeCategory = /waschmittel|detergent|schokolade|chocolate|süsswaren|confectionery|snack|shampoo|kosmetik|cosmetic|reiniger|cleaning|pet food|tierfutter/.test(categories);
-    const strongCoffee = /\\b(?:arabica|robusta|kaffeebohnen?|coffee beans?|whole bean coffee|gemahlener kaffee|ground coffee|röstgrad|röstdatum|roast date|rösterei|roastery|roaster)\\b/i.test(text);
-    const generalCoffee = /\\b(?:kaffee|coffee|espresso|café)\\b/i.test(text);
-    const nonCoffee = /\\b(?:waschmittel|spülmittel|detergent|shampoo|zahnpasta|toothpaste|schokolade|chocolate|gummibärchen|süßigkeit|candy|snack|reiniger|cleaner|hund|katzenfutter|dog food|cat food)\\b/i.test(text);
+    const strongCoffee = /\b(?:arabica|robusta|kaffeebohnen?|coffee beans?|whole bean coffee|gemahlener kaffee|ground coffee|röstgrad|röstdatum|roast date|rösterei|roastery|roaster)\b/i.test(text);
+    const generalCoffee = /\b(?:kaffee|coffee|espresso|café)\b/i.test(text);
+    const nonCoffee = /\b(?:waschmittel|spülmittel|detergent|shampoo|zahnpasta|toothpaste|schokolade|chocolate|gummibärchen|süßigkeit|candy|snack|reiniger|cleaner|hund|katzenfutter|dog food|cat food)\b/i.test(text);
     if ((hasNonCoffeeCategory && !strongCoffee) || (nonCoffee && !strongCoffee && !hasCoffeeCategory)) {
       return {state:'rejected',message:'Das erkannte Produkt ist kein plausibles Kaffeebohnenprodukt. Die Übernahme ist zum Schutz deiner Bohnenverwaltung gesperrt.'};
     }
