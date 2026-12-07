@@ -3,6 +3,7 @@
   const $ = (selector, root) => (root || document).querySelector(selector);
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   let cameraScanner = null;
+  let cameraStartPromise = null;
   let recognized = {};
   let sourceInfo = {};
 
@@ -12,12 +13,16 @@
   }
   async function stopCamera() {
     const scanner = cameraScanner;
+    const starting = cameraStartPromise;
     cameraScanner = null;
+    const reader = $('#beanImportReader');
+    if (reader) reader.style.display = 'none';
     if (scanner) {
+      if (starting) { try { await starting; } catch (error) {} }
       try { if (scanner.isScanning) await scanner.stop(); } catch (error) {}
       try { scanner.clear(); } catch (error) {}
     }
-    const reader = $('#beanImportReader');
+    if (cameraStartPromise === starting) cameraStartPromise = null;
     if (reader) { reader.innerHTML = ''; reader.style.display = 'none'; }
   }
   function closeDialog() {
@@ -252,7 +257,9 @@
         if (isDigits) { $('#beanImportBarcode').value=value; sourceInfo={type:'Barcode',reference:value}; status('Barcode erkannt: '+value+'. Starte die Produktsuche.'); lookupBarcode(); }
         else { sourceInfo={type:'QR-Code',reference:value}; if(/^https?:\/\//i.test(value)){ $('#beanImportUrl').value=value; status('QR-Code erkannt. Die Webadresse wurde übernommen. Du kannst jetzt „Webseite auslesen“ wählen.'); } else { $('#beanImportText').value=value; analyzeText(); status('QR-Code erkannt. Der enthaltene Text wurde übernommen. Bitte die erkannten Angaben prüfen.'); } }
       },() => {});
+      cameraStartPromise = startPromise;
       await startPromise;
+      if (cameraStartPromise === startPromise) cameraStartPromise = null;
       if (cameraScanner === scanner) status('Kamera aktiv. Code in den Rahmen halten …');
     } catch (error) { await stopCamera(); status('Kamera konnte nicht gestartet werden: '+(error?.message||'Bitte Kamerazugriff erlauben. Prüfe die Kamera-Berechtigung für Safari bzw. die verwendete App in den iOS-Einstellungen.')+' Du kannst alternativ den Barcode manuell eingeben.'); }
   }
