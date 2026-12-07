@@ -478,7 +478,10 @@
   }
 
   document.addEventListener('click', async event => {
-    const target = event.target;
+    try {
+      const rawTarget = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const target = rawTarget?.closest('button') || rawTarget;
+      if (!target) return;
     if (target.closest('[data-a="bean-import-open"]')) { openDialog(); return; }
     if (target.closest('[data-bi-close]')) { closeDialog(); return; }
     if (target.id === 'beanImportBarcodeLookup') { lookupBarcode(); return; }
@@ -591,6 +594,16 @@
     }
     if (target.id === 'beanImportWarningContinue') { applyToBeanForm(true); return; }
     if (target.id === 'beanImportApply') { applyToBeanForm(); return; }
+    } catch (error) {
+      console.error('Baristiq Bohnenimport: Klickaktion fehlgeschlagen', error);
+      recognized = {};
+      const preview = $('#beanImportPreview');
+      const apply = $('#beanImportApply');
+      if (preview) { preview.innerHTML = ''; preview.hidden = true; }
+      if (apply) apply.disabled = true;
+      const method = sourceInfo.type === 'Foto/Bilddateien' || lastAnalyzedMethod === 'ocr' ? 'ocr' : /^(Webseite|Webseitentext)/.test(sourceInfo.type || '') || lastAnalyzedMethod === 'website' ? 'website' : 'barcode';
+      status('Die Aktion konnte nicht abgeschlossen werden. Bitte prüfe den erkannten Text und versuche es erneut.', method);
+    }
   });
   document.addEventListener('change', event => {
     if (event.target?.id !== 'beanImportImages') return;
