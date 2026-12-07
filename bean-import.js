@@ -8,6 +8,8 @@
   let sourceInfo = {};
   let sourceProductMeta = {};
   let importValidation = {state:'uncertain',message:'Noch keine Produktprüfung durchgeführt.'};
+  let selectedImageFiles = [];
+  let ocrRunning = false;
 
   function status(message, method = 'barcode') {
     const ids = {barcode:'#beanImportStatus',website:'#beanImportStatusWebsite',ocr:'#beanImportStatusOcr'};
@@ -56,12 +58,13 @@
       '<label>Alternativ: Text von der Webseite hier einfügen<textarea id="beanImportPastedText" rows="4" placeholder="Produktbeschreibung kopieren und hier einfügen"></textarea></label>' +
       '<button type="button" id="beanImportPastedAnalyze">Eingefügten Webseitentext prüfen</button>' +
       '</div>' +
-      '<div class="c"><b>3. Verpackungsfoto oder Screenshot</b>' +
-      '<label>Ein oder mehrere Bilder auswählen<input id="beanImportImages" type="file" accept="image/*" multiple></label>' +
-      '<div id="beanImportFileSelection" class="row" hidden style="align-items:center;gap:8px;margin-top:8px"><span id="beanImportFileNames" class="m"></span><button type="button" id="beanImportClearFiles">Auswahl entfernen</button></div>' +
-      '<div class="m">Die Texterkennung läuft im Browser. Das Foto wird nicht an einen KI-Dienst oder OCR-Server übertragen. Beim ersten Einsatz wird die OCR-Programmbibliothek samt Sprachdaten aus dem Internet geladen.</div>' +
-      '<button type="button" id="beanImportOcr">Texte aus Bildern erkennen</button>' +
-      '<div id="beanImportStatusOcr" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px">Bereit – Verpackungsfoto oder Screenshot auswählen.</div></div>' +
+      '<div class="c"><b>3. Fotos oder Bilddateien erfassen</b>' +
+      '<label>Fotos oder Bilddateien hinzufügen<input id="beanImportImages" type="file" accept="image/*" multiple></label>' +
+      '<div class="m">Du kannst mehrere Ansichten nacheinander hinzufügen, zum Beispiel Vorderseite, Rückseite und Seitenansicht. Die Erkennung startet erst, wenn du sie ausdrücklich auslöst.</div>' +
+      '<div id="beanImportFileSelection" hidden style="margin-top:10px"><div id="beanImportFileNames" style="display:grid;gap:7px"></div><div class="row"><button type="button" id="beanImportClearFiles">Alle Fotos entfernen</button></div></div>' +
+      '<div class="m">Die Texterkennung läuft lokal im Browser. Die Bilder werden nicht an einen KI-Dienst oder OCR-Server übertragen. Beim ersten Einsatz wird die OCR-Programmbibliothek samt Sprachdaten aus dem Internet geladen.</div>' +
+      '<button type="button" id="beanImportOcr" disabled>Alle Fotos erkennen</button>' +
+      '<div id="beanImportStatusOcr" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px">Bereit – Fotos oder Bilddateien hinzufügen.</div></div>' +
       '<div class="c"><b>Erkannter bzw. eingefügter Text</b><textarea id="beanImportText" rows="7" placeholder="Hier erscheinen erkannte Texte. Du kannst sie auch direkt bearbeiten oder einfügen."></textarea>' +
       '<div class="row"><button type="button" id="beanImportAnalyze" class="p">Angaben erkennen</button></div></div>' +
       '<div class="row" style="justify-content:flex-end"><button type="button" data-bi-close>Abbrechen</button><button type="button" id="beanImportApply" class="p" disabled>In Bohnenformular übernehmen</button></div>' +
@@ -70,9 +73,48 @@
     recognized = {};
     sourceInfo = {};
     sourceProductMeta = {};
+    selectedImageFiles = [];
+    ocrRunning = false;
     importValidation = {state:'uncertain',message:'Noch keine Produktprüfung durchgeführt.'};
+    renderImageSelection();
     $('#beanImportText', modal).addEventListener('input', () => { recognized = {}; importValidation = {state:'uncertain',message:'Text geändert – bitte erneut prüfen.'}; $('#beanImportApply', modal).disabled = true; });
     $('#beanImportPastedText', modal).addEventListener('input', () => { recognized = {}; importValidation = {state:'uncertain',message:'Eingefügter Text geändert – bitte mit der Schaltfläche prüfen.'}; $('#beanImportApply', modal).disabled = true; });
+  }
+
+  function renderImageSelection() {
+    const selection = $('#beanImportFileSelection');
+    const names = $('#beanImportFileNames');
+    const input = $('#beanImportImages');
+    const clear = $('#beanImportClearFiles');
+    const recognize = $('#beanImportOcr');
+    if (selection) selection.hidden = selectedImageFiles.length === 0;
+    if (names) {
+      names.innerHTML = selectedImageFiles.map((file, index) =>
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--bd);border-radius:8px;padding:7px 9px">' +
+        '<span class="m" style="min-width:0;overflow-wrap:anywhere">' + esc(file.name) + '</span>' +
+        '<button type="button" data-bi-remove-image="' + index + '"' + (ocrRunning ? ' disabled' : '') + ' style="flex:0 0 auto;font-size:12px;padding:5px 8px">Einzeln entfernen</button></div>'
+      ).join('');
+    }
+    if (input) input.disabled = ocrRunning;
+    if (clear) clear.disabled = ocrRunning || selectedImageFiles.length === 0;
+    if (recognize) {
+      recognize.disabled = ocrRunning || selectedImageFiles.length === 0;
+      recognize.textContent = ocrRunning ? 'Erkennung läuft …' : 'Alle Fotos erkennen';
+    }
+  }
+
+  function resetPhotoRecognition() {
+    recognized = {};
+    sourceProductMeta = {};
+    importValidation = {state:'uncertain',message:'Noch keine Produktprüfung durchgeführt.'};
+    const text = $('#beanImportText');
+    const preview = $('#beanImportPreview');
+    const apply = $('#beanImportApply');
+    if (text) text.value = '';
+    if (preview) preview.hidden = true;
+    if (apply) apply.disabled = true;
+    $('#beanImportWarning')?.remove();
+    sourceInfo = {};
   }
 
   function loadScript(url) {
@@ -145,6 +187,19 @@
       else if (de) result.roastDate = de[3].length === 2 ? '20' + de[3] + '-' + de[2].padStart(2,'0') + '-' + de[1].padStart(2,'0') : de[3] + '-' + de[2].padStart(2,'0') + '-' + de[1].padStart(2,'0');
     }
     return result;
+  }
+
+  function hasProductIdentity(raw) {
+    const text = normalizeText(raw);
+    const explicit = capture(text, [/(?:Produktname|Kaffee|Coffee|Name|Sorte)\s*[:\-]\s*([^\n]{2,100})/i]);
+    const firstLine = text.split(/\n+/).map(line => line.trim()).find(Boolean) || '';
+    const candidate = (explicit || firstLine).replace(/[.,;:]+$/, '').trim();
+    if (!candidate || !/[A-Za-zÄÖÜäöüß]{2,}/i.test(candidate)) return false;
+    const words = candidate.toLocaleLowerCase('de-DE').match(/[a-zäöüß0-9]+/g) || [];
+    const generic = new Set(['100','arabica','robusta','kaffee','coffee','espresso','bohnen','bohne','röstung','röstgrad','herkunft','origin','roast','roasting','weight','netto','inhalt','ingredients','barcode','ean','gtin']);
+    if (!words.some(word => !generic.has(word))) return false;
+    if (/^(?:\d+(?:[.,]\d+)?\s*(?:g|kg|ml|l)|\d{8,14})$/i.test(candidate)) return false;
+    return true;
   }
 
   function classifyBeanSource(raw, meta) {
@@ -237,6 +292,16 @@
   function analyzeText(method = 'barcode') {
     const raw = $('#beanImportText')?.value || '';
     recognized = parseBeanText(raw);
+    if (sourceInfo.type === 'Foto/Bilddateien' && !hasProductIdentity(raw)) {
+      recognized = {};
+      importValidation = {state:'uncertain',message:'Keine eindeutige Produktbezeichnung erkannt.'};
+      const preview = $('#beanImportPreview');
+      const apply = $('#beanImportApply');
+      if (preview) preview.hidden = true;
+      if (apply) apply.disabled = true;
+      status('Keine eindeutige Produktbezeichnung erkannt. Bitte ein Foto mit gut lesbarem Produktnamen hinzufügen oder den Namen im Textfeld ergänzen und erneut prüfen.', method);
+      return;
+    }
     importValidation = classifyBeanSource(raw, sourceProductMeta);
     renderPreview();
     if (importValidation.state === 'rejected') status(importValidation.message, method);
@@ -269,19 +334,20 @@
       const bodyText = (doc.body?.innerText || doc.body?.textContent || '').slice(0, 30000);
       $('#beanImportText').value = [title, description, bodyText].filter(Boolean).join('\n');
       analyzeText('website');
-      status('Webseite wurde ausgelesen. Bitte die erkannten Angaben kontrollieren.', 'website');
     } catch (error) {
       status('Die Webseite lässt sich aus Baristiq nicht direkt auslesen (häufig durch Browser-Sicherheitsregeln/CORS). Bitte einen Screenshot erstellen oder den Produkttext kopieren und unten einfügen.', 'website');
     }
   }
 
   async function runOcr() {
-    const files = Array.from($('#beanImportImages')?.files || []);
+    const files = selectedImageFiles.slice();
     if (!files.length) {
-      status('Bitte zuerst einen oder mehrere Screenshots bzw. Verpackungsfotos auswählen.', 'ocr');
+      status('Bitte zuerst Fotos oder Bilddateien hinzufügen.', 'ocr');
       return;
     }
-    status('Lade die lokale OCR-Bibliothek. Das Bild selbst wird nicht hochgeladen …', 'ocr');
+    ocrRunning = true;
+    renderImageSelection();
+    status('Lade die lokale OCR-Bibliothek. Die Bilder bleiben auf diesem Gerät …', 'ocr');
     try {
       const Tesseract = await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
       let combined = '';
@@ -296,11 +362,13 @@
       }
       $('#beanImportText').value = combined;
       sourceProductMeta = {};
-      sourceInfo = {type:'Foto/Screenshot',reference:files.map(file => file.name).join(', ')};
+      sourceInfo = {type:'Foto/Bilddateien',reference:files.map(file => file.name).join(', ')};
       analyzeText('ocr');
-      status('Texterkennung abgeschlossen. Bitte die erkannten Angaben kontrollieren.', 'ocr');
     } catch (error) {
       status('Texterkennung konnte nicht gestartet werden: ' + error.message + '. Prüfe die Internetverbindung und versuche es erneut.', 'ocr');
+    } finally {
+      ocrRunning = false;
+      renderImageSelection();
     }
   }
 
@@ -387,7 +455,7 @@
     if (target.id === 'beanImportFetch') { fetchWebsite(); return; }
     if (target.id === 'beanImportPastedAnalyze') {
       const pasted = ($('#beanImportPastedText')?.value || '').trim();
-      if (!pasted) { status('Bitte zuerst den Produkttext in das Textfeld einfügen.'); return; }
+      if (!pasted) { status('Bitte zuerst den Produkttext in das Textfeld einfügen.', 'website'); return; }
       $('#beanImportText').value = pasted;
       sourceProductMeta = {};
       sourceInfo = {type:'Webseitentext (manuell eingefügt)',reference:($('#beanImportUrl')?.value || '').trim()};
@@ -395,13 +463,23 @@
       return;
     }
     if (target.id === 'beanImportClearFiles') {
-      const input = $('#beanImportImages');
-      if (input) input.value = '';
-      const selection = $('#beanImportFileSelection');
-      if (selection) selection.hidden = true;
-      const names = $('#beanImportFileNames');
-      if (names) names.textContent = '';
-      status('Dateiauswahl entfernt. Du kannst neue Bilder auswählen.', 'ocr');
+      if (ocrRunning) return;
+      selectedImageFiles = [];
+      resetPhotoRecognition();
+      renderImageSelection();
+      status('Alle Fotos entfernt. Du kannst eine neue Auswahl zusammenstellen.', 'ocr');
+      return;
+    }
+    const removeImage = target.closest('[data-bi-remove-image]');
+    if (removeImage) {
+      if (ocrRunning) return;
+      const index = Number(removeImage.getAttribute('data-bi-remove-image'));
+      if (Number.isInteger(index) && index >= 0 && index < selectedImageFiles.length) {
+        const removed = selectedImageFiles.splice(index, 1)[0];
+        resetPhotoRecognition();
+        renderImageSelection();
+        status('„' + removed.name + '“ entfernt. ' + selectedImageFiles.length + ' weitere ' + (selectedImageFiles.length === 1 ? 'Datei ist' : 'Dateien sind') + ' noch ausgewählt.', 'ocr');
+      }
       return;
     }
     if (target.id === 'beanImportOcr') { runOcr(); return; }
@@ -412,12 +490,25 @@
   });
   document.addEventListener('change', event => {
     if (event.target?.id !== 'beanImportImages') return;
-    const files = Array.from(event.target.files || []);
-    const selection = $('#beanImportFileSelection');
-    const names = $('#beanImportFileNames');
-    if (names) names.textContent = files.length ? files.map(file => file.name).join(', ') : '';
-    if (selection) selection.hidden = !files.length;
-    if (files.length) status(files.length + (files.length === 1 ? ' Datei ausgewählt. Du kannst die Texterkennung starten.' : ' Dateien ausgewählt. Du kannst die Texterkennung starten.'), 'ocr');
+    const input = event.target;
+    const incoming = Array.from(input.files || []);
+    input.value = '';
+    if (!incoming.length || ocrRunning) return;
+    const known = new Set(selectedImageFiles.map(file => file.name + '|' + file.size + '|' + file.lastModified));
+    const added = incoming.filter(file => {
+      const key = file.name + '|' + file.size + '|' + file.lastModified;
+      if (known.has(key)) return false;
+      known.add(key);
+      return true;
+    });
+    if (added.length) {
+      selectedImageFiles.push(...added);
+      resetPhotoRecognition();
+      renderImageSelection();
+      status(selectedImageFiles.length + (selectedImageFiles.length === 1 ? ' Foto/Bilddatei gesammelt. Du kannst weitere hinzufügen oder jetzt alle gemeinsam erkennen lassen.' : ' Fotos/Bilddateien gesammelt. Du kannst weitere hinzufügen oder jetzt alle gemeinsam erkennen lassen.'), 'ocr');
+    } else {
+      status('Diese Datei ist bereits in der Auswahl enthalten.', 'ocr');
+    }
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && $('#beanImportDialog')) closeDialog();
