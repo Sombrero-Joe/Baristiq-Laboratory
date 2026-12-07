@@ -70,7 +70,7 @@
       '<div id="beanImportStatusOcr" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px">Bereit – Fotos oder Bilddateien hinzufügen.</div>' +
       '<div id="beanImportWarningOcr" data-bean-import-warning></div></div>' +
       '<div class="c"><b>Erkannter bzw. eingefügter Text</b><textarea id="beanImportText" rows="7" placeholder="Hier erscheinen erkannte Texte. Du kannst sie auch direkt bearbeiten oder einfügen."></textarea>' +
-      '<div class="row"><button type="button" id="beanImportAnalyze" class="p">Angaben erkennen</button></div></div>' +
+      '<div class="row"><button type="button" id="beanImportAnalyze" class="p">Angaben erkennen</button><button type="button" id="beanImportOcrBack">Zurück</button></div></div>' +
       '<div class="row" style="justify-content:flex-end"><button type="button" data-bi-close>Abbrechen</button><button type="button" id="beanImportApply" class="p" disabled>In Bohnenformular übernehmen</button></div>' +
       '</section>';
     document.body.appendChild(modal);
@@ -81,7 +81,7 @@
     ocrRunning = false;
     importValidation = {state:'uncertain',message:'Noch keine Produktprüfung durchgeführt.'};
     renderImageSelection();
-    $('#beanImportText', modal).addEventListener('input', () => { recognized = {}; importValidation = {state:'uncertain',message:'Text geändert – bitte erneut prüfen.'}; $('#beanImportApply', modal).disabled = true; });
+    $('#beanImportText', modal).addEventListener('input', () => { recognized = {}; importValidation = {state:'uncertain',message:'Text geändert – bitte erneut prüfen.'}; $('#beanImportApply', modal).disabled = true; const preview = $('#beanImportPreview'); if (preview) { preview.innerHTML = ''; preview.hidden = true; } if (sourceInfo.type === 'Foto/Bilddateien') status('Text wurde geändert. Bitte „Angaben erkennen“ wählen, um die korrigierte Fassung auszuwerten.', 'ocr'); });
     $('#beanImportPastedText', modal).addEventListener('input', () => { recognized = {}; importValidation = {state:'uncertain',message:'Eingefügter Text geändert – bitte mit der Schaltfläche prüfen.'}; $('#beanImportApply', modal).disabled = true; });
   }
 
@@ -534,8 +534,27 @@
       }
       return;
     }
+    if (target.id === 'beanImportOcrBack') {
+      if (ocrRunning) return;
+      selectedImageFiles = [];
+      const input = $('#beanImportImages');
+      const text = $('#beanImportText');
+      const preview = $('#beanImportPreview');
+      const apply = $('#beanImportApply');
+      if (input) input.value = '';
+      if (text) text.value = '';
+      resetPhotoRecognition();
+      if (preview) { preview.innerHTML = ''; preview.hidden = true; }
+      if (apply) apply.disabled = true;
+      const warning = $('#beanImportWarningOcr');
+      if (warning) warning.innerHTML = '';
+      renderImageSelection();
+      lastAnalyzedMethod = 'barcode';
+      status('Bereit – Fotos oder Bilddateien hinzufügen.', 'ocr');
+      return;
+    }
     if (target.id === 'beanImportOcr') { runOcr(); return; }
-    if (target.id === 'beanImportAnalyze') { analyzeText(); return; }
+    if (target.id === 'beanImportAnalyze') { analyzeText(sourceInfo.type === 'Foto/Bilddateien' || lastAnalyzedMethod === 'ocr' ? 'ocr' : undefined); return; }
     if (target.id === 'beanImportWarningBack') {
       await stopCamera();
       const method = lastAnalyzedMethod;
