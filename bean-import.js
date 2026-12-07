@@ -281,7 +281,7 @@
     const meta = {source:sourceInfo.type || 'Manuelle Texterfassung',reference:sourceInfo.reference || '',importedAt:new Date().toISOString()};
     closeDialog();
     if (typeof entForm !== 'function') {
-      alert('Das Bohnenformular konnte nicht geöffnet werden.');
+      status('Das Bohnenformular konnte nicht geöffnet werden.');
       return;
     }
     entForm('beans');
