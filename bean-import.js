@@ -12,9 +12,36 @@
   let ocrRunning = false;
   let lastAnalyzedMethod = 'barcode';
 
+  let activeImportMethod = null;
+  const importMethodNodes = {
+    barcode: {status:'#beanImportStatus', warning:'#beanImportWarningBarcode', ready:'Bereit – Barcode eingeben oder Code mit der Kamera scannen.'},
+    website: {status:'#beanImportStatusWebsite', warning:'#beanImportWarningWebsite', ready:'Bereit – Webadresse eingeben und auslesen.'},
+    ocr: {status:'#beanImportStatusOcr', warning:'#beanImportWarningOcr', ready:'Bereit – Fotos oder Bilddateien hinzufügen.'}
+  };
+  function setActiveImportMethod(method) {
+    const next = importMethodNodes[method] ? method : 'barcode';
+    if (activeImportMethod !== next) {
+      Object.keys(importMethodNodes).forEach(key => {
+        const item = importMethodNodes[key];
+        const warning = $(item.warning);
+        const statusNode = $(item.status);
+        if (warning) warning.innerHTML = '';
+        if (statusNode) statusNode.textContent = item.ready;
+      });
+      activeImportMethod = next;
+    }
+    Object.keys(importMethodNodes).forEach(key => {
+      const item = importMethodNodes[key];
+      const visible = key === activeImportMethod;
+      const statusNode = $(item.status);
+      const warning = $(item.warning);
+      if (statusNode) statusNode.style.display = visible ? 'block' : 'none';
+      if (warning) warning.style.display = visible ? 'block' : 'none';
+    });
+  }
   function status(message, method = 'barcode') {
-    const ids = {barcode:'#beanImportStatus',website:'#beanImportStatusWebsite',ocr:'#beanImportStatusOcr'};
-    const node = $(ids[method] || ids.barcode);
+    setActiveImportMethod(method);
+    const node = $(importMethodNodes[method] ? importMethodNodes[method].status : importMethodNodes.barcode.status);
     if (node) node.textContent = message;
   }
   async function stopCamera() {
@@ -86,6 +113,8 @@
     ocrRunning = false;
     importValidation = {state:'uncertain',message:'Noch keine Produktprüfung durchgeführt.'};
     renderImageSelection();
+    activeImportMethod = null;
+    setActiveImportMethod('barcode');
     const analyzeButton = $('#beanImportAnalyze', modal);
     if (analyzeButton) analyzeButton.addEventListener('click', event => {
       event.preventDefault();
@@ -108,7 +137,7 @@
         if (feedback) feedback.textContent = message;
       }
     });
-    $('#beanImportText', modal).addEventListener('input', () => { recognized = {}; importValidation = {state:'uncertain',message:'Text geändert – bitte erneut prüfen.'}; $('#beanImportApply', modal).disabled = true; const preview = $('#beanImportPreview'); if (preview) { preview.innerHTML = ''; preview.hidden = true; } const feedback = $('#beanImportStatusAnalyze', modal); if (feedback) feedback.textContent = 'Text geändert – bitte erneut prüfen.'; if (sourceInfo.type === 'Foto/Bilddateien') status('Text wurde geändert. Bitte „Angaben erkennen“ wählen, um die korrigierte Fassung auszuwerten.', 'ocr'); });
+    $('#beanImportText', modal).addEventListener('input', () => { setActiveImportMethod('ocr'); lastAnalyzedMethod = 'ocr'; recognized = {}; importValidation = {state:'uncertain',message:'Text geändert – bitte erneut prüfen.'}; $('#beanImportApply', modal).disabled = true; const preview = $('#beanImportPreview'); if (preview) { preview.innerHTML = ''; preview.hidden = true; } const feedback = $('#beanImportStatusAnalyze', modal); if (feedback) feedback.textContent = 'Text geändert – bitte erneut prüfen.'; status('Text wurde geändert. Bitte „Angaben erkennen“ wählen, um die korrigierte Fassung auszuwerten.', 'ocr'); });
     $('#beanImportPastedText', modal).addEventListener('input', () => { recognized = {}; importValidation = {state:'uncertain',message:'Eingefügter Text geändert – bitte mit der Schaltfläche prüfen.'}; $('#beanImportApply', modal).disabled = true; });
   }
 
@@ -262,6 +291,7 @@
 
 
   function renderPreview(method = 'barcode') {
+    setActiveImportMethod(method);
     const box = $('#beanImportPreview');
     const apply = $('#beanImportApply');
     if (!box || !apply) return;
@@ -278,13 +308,13 @@
     const warningTarget = $(warningTargets[method] || warningTargets.barcode);
     if (warningStates && warningTarget) {
       warningTarget.innerHTML =
-        '<div id="beanImportWarning" role="alert" style="margin:8px 0 4px;padding:10px 11px;border:1px solid var(--bd);border-left:3px solid var(--ac);border-radius:8px;background:color-mix(in srgb,var(--ac) 6%,var(--card));color:var(--fg);font-size:13px;font-weight:400;line-height:1.4">' +
-          '<div style="font-weight:650;margin-bottom:3px">' + esc(warningTitle) + '</div>' +
+        '<div id="beanImportWarning" role="alert" style="margin:10px 0 6px;padding:' + (method === 'ocr' ? '15px 16px' : '11px 13px') + ';border:' + (method === 'ocr' ? '2px solid var(--ac)' : '1px solid var(--bd)') + ';border-left-width:' + (method === 'ocr' ? '7px' : '3px') + ';border-radius:9px;background:color-mix(in srgb,var(--ac) ' + (method === 'ocr' ? '16%' : '7%') + ',var(--card));color:var(--fg);font-size:' + (method === 'ocr' ? '16px' : '14px') + ';font-weight:' + (method === 'ocr' ? '500' : '400') + ';line-height:1.5">' +
+          '<div style="font-size:' + (method === 'ocr' ? '18px' : '15px') + ';font-weight:750;margin-bottom:6px">' + esc(warningTitle) + '</div>' +
           '<div>' + esc(warningReason) + '</div>' +
-          '<div style="margin-top:5px">Bitte prüfe die Angaben. Möchtest du sie trotzdem übernehmen?</div>' +
-          '<div style="display:flex;justify-content:flex-start;flex-wrap:wrap;gap:7px;margin-top:9px">' +
-            '<button type="button" id="beanImportWarningBack" style="font-size:13px;padding:6px 9px">Zurück</button>' +
-            '<button type="button" id="beanImportWarningContinue" class="p" style="font-size:13px;padding:6px 9px">Trotzdem übernehmen</button>' +
+          '<div style="margin-top:7px">Bitte prüfe die Angaben. Möchtest du sie trotzdem übernehmen?</div>' +
+          '<div style="display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px;margin-top:11px">' +
+            '<button type="button" id="beanImportWarningBack" style="font-size:' + (method === 'ocr' ? '15px' : '14px') + ';padding:8px 12px">Zurück</button>' +
+            '<button type="button" id="beanImportWarningContinue" class="p" style="font-size:' + (method === 'ocr' ? '15px' : '14px') + ';padding:8px 12px">Trotzdem übernehmen</button>' +
           '</div>' +
         '</div>';
     }
