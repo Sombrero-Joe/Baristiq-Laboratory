@@ -9,8 +9,10 @@
   let sourceProductMeta = {};
   let importValidation = {state:'uncertain',message:'Noch keine Produktprüfung durchgeführt.'};
 
-  function status(message) {
-    document.querySelectorAll('[data-bean-import-status]').forEach(node => { node.textContent = message; });
+  function status(message, method = 'barcode') {
+    const ids = {barcode:'#beanImportStatus',website:'#beanImportStatusWebsite',ocr:'#beanImportStatusOcr'};
+    const node = $(ids[method] || ids.barcode);
+    if (node) node.textContent = message;
   }
   async function stopCamera() {
     const scanner = cameraScanner;
@@ -56,6 +58,7 @@
       '</div>' +
       '<div class="c"><b>3. Verpackungsfoto oder Screenshot</b>' +
       '<label>Ein oder mehrere Bilder auswählen<input id="beanImportImages" type="file" accept="image/*" multiple></label>' +
+      '<div id="beanImportFileSelection" class="row" hidden style="align-items:center;gap:8px;margin-top:8px"><span id="beanImportFileNames" class="m"></span><button type="button" id="beanImportClearFiles">Auswahl entfernen</button></div>' +
       '<div class="m">Die Texterkennung läuft im Browser. Das Foto wird nicht an einen KI-Dienst oder OCR-Server übertragen. Beim ersten Einsatz wird die OCR-Programmbibliothek samt Sprachdaten aus dem Internet geladen.</div>' +
       '<button type="button" id="beanImportOcr">Texte aus Bildern erkennen</button>' +
       '<div id="beanImportStatusOcr" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px">Bereit – Verpackungsfoto oder Screenshot auswählen.</div></div>' +
@@ -231,31 +234,31 @@
     }
   }
 
-  function analyzeText() {
+  function analyzeText(method = 'barcode') {
     const raw = $('#beanImportText')?.value || '';
     recognized = parseBeanText(raw);
     importValidation = classifyBeanSource(raw, sourceProductMeta);
     renderPreview();
-    if (importValidation.state === 'rejected') status(importValidation.message);
-    else if (importValidation.state === 'uncertain') status(importValidation.message);
-    else status(Object.keys(recognized).length ? Object.keys(recognized).length + ' Angaben erkannt. ' + importValidation.message : 'Kaffee-Bezug erkannt, aber noch keine Bohnenfelder eindeutig zugeordnet. Bitte Text ergänzen.');
+    if (importValidation.state === 'rejected') status(importValidation.message, method);
+    else if (importValidation.state === 'uncertain') status(importValidation.message, method);
+    else status(Object.keys(recognized).length ? Object.keys(recognized).length + ' Angaben erkannt. ' + importValidation.message : 'Kaffee-Bezug erkannt, aber noch keine Bohnenfelder eindeutig zugeordnet. Bitte Text ergänzen.', method);
   }
 
   async function fetchWebsite() {
     let url = ($('#beanImportUrl')?.value || '').trim();
     if (!url) {
-      status('Bitte die Webadresse eingeben.');
+      status('Bitte die Webadresse eingeben.', 'website');
       return;
     }
     if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(url)) url = 'https://' + url;
     if (!/^https?:\/\//i.test(url)) {
-      status('Bitte eine gültige Webadresse mit http:// oder https:// eingeben.');
+      status('Bitte eine gültige Webadresse mit http:// oder https:// eingeben.', 'website');
       return;
     }
     $('#beanImportUrl').value = url;
     sourceInfo = {type:'Webseite',reference:url};
     sourceProductMeta = {};
-    status('Versuche, die Produktseite direkt auszulesen …');
+    status('Versuche, die Produktseite direkt auszulesen …', 'website');
     try {
       const response = await fetch(url, {method:'GET',mode:'cors'});
       if (!response.ok) throw new Error('HTTP ' + response.status);
@@ -265,28 +268,28 @@
       const description = doc.querySelector('meta[name="description"]')?.content || doc.querySelector('meta[property="og:description"]')?.content || '';
       const bodyText = (doc.body?.innerText || doc.body?.textContent || '').slice(0, 30000);
       $('#beanImportText').value = [title, description, bodyText].filter(Boolean).join('\n');
-      analyzeText();
-      status('Webseite wurde ausgelesen. Bitte die erkannten Angaben kontrollieren.');
+      analyzeText('website');
+      status('Webseite wurde ausgelesen. Bitte die erkannten Angaben kontrollieren.', 'website');
     } catch (error) {
-      status('Die Webseite lässt sich aus Baristiq nicht direkt auslesen (häufig durch Browser-Sicherheitsregeln/CORS). Bitte einen Screenshot erstellen oder den Produkttext kopieren und unten einfügen.');
+      status('Die Webseite lässt sich aus Baristiq nicht direkt auslesen (häufig durch Browser-Sicherheitsregeln/CORS). Bitte einen Screenshot erstellen oder den Produkttext kopieren und unten einfügen.', 'website');
     }
   }
 
   async function runOcr() {
     const files = Array.from($('#beanImportImages')?.files || []);
     if (!files.length) {
-      status('Bitte zuerst einen oder mehrere Screenshots bzw. Verpackungsfotos auswählen.');
+      status('Bitte zuerst einen oder mehrere Screenshots bzw. Verpackungsfotos auswählen.', 'ocr');
       return;
     }
-    status('Lade die lokale OCR-Bibliothek. Das Bild selbst wird nicht hochgeladen …');
+    status('Lade die lokale OCR-Bibliothek. Das Bild selbst wird nicht hochgeladen …', 'ocr');
     try {
       const Tesseract = await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
       let combined = '';
       for (let i = 0; i < files.length; i++) {
-        status('Lese Bild ' + (i + 1) + ' von ' + files.length + ' lokal im Browser aus …');
+        status('Lese Bild ' + (i + 1) + ' von ' + files.length + ' lokal im Browser aus …', 'ocr');
         const result = await Tesseract.recognize(files[i], 'deu+eng', {
           logger: message => {
-            if (message.status === 'recognizing text' && message.progress) status('Texterkennung: Bild ' + (i + 1) + ' von ' + files.length + ' · ' + Math.round(message.progress * 100) + ' %');
+            if (message.status === 'recognizing text' && message.progress) status('Texterkennung: Bild ' + (i + 1) + ' von ' + files.length + ' · ' + Math.round(message.progress * 100) + ' %', 'ocr');
           }
         });
         combined += (combined ? '\n\n' : '') + (result.data?.text || '');
@@ -294,10 +297,10 @@
       $('#beanImportText').value = combined;
       sourceProductMeta = {};
       sourceInfo = {type:'Foto/Screenshot',reference:files.map(file => file.name).join(', ')};
-      analyzeText();
-      status('Texterkennung abgeschlossen. Bitte die erkannten Angaben kontrollieren.');
+      analyzeText('ocr');
+      status('Texterkennung abgeschlossen. Bitte die erkannten Angaben kontrollieren.', 'ocr');
     } catch (error) {
-      status('Texterkennung konnte nicht gestartet werden: ' + error.message + '. Prüfe die Internetverbindung und versuche es erneut.');
+      status('Texterkennung konnte nicht gestartet werden: ' + error.message + '. Prüfe die Internetverbindung und versuche es erneut.', 'ocr');
     }
   }
 
@@ -388,7 +391,17 @@
       $('#beanImportText').value = pasted;
       sourceProductMeta = {};
       sourceInfo = {type:'Webseitentext (manuell eingefügt)',reference:($('#beanImportUrl')?.value || '').trim()};
-      analyzeText();
+      analyzeText('website');
+      return;
+    }
+    if (target.id === 'beanImportClearFiles') {
+      const input = $('#beanImportImages');
+      if (input) input.value = '';
+      const selection = $('#beanImportFileSelection');
+      if (selection) selection.hidden = true;
+      const names = $('#beanImportFileNames');
+      if (names) names.textContent = '';
+      status('Dateiauswahl entfernt. Du kannst neue Bilder auswählen.', 'ocr');
       return;
     }
     if (target.id === 'beanImportOcr') { runOcr(); return; }
@@ -396,6 +409,15 @@
     if (target.id === 'beanImportWarningBack') { $('#beanImportWarning')?.remove(); return; }
     if (target.id === 'beanImportWarningContinue') { applyToBeanForm(true); return; }
     if (target.id === 'beanImportApply') { applyToBeanForm(); return; }
+  });
+  document.addEventListener('change', event => {
+    if (event.target?.id !== 'beanImportImages') return;
+    const files = Array.from(event.target.files || []);
+    const selection = $('#beanImportFileSelection');
+    const names = $('#beanImportFileNames');
+    if (names) names.textContent = files.length ? files.map(file => file.name).join(', ') : '';
+    if (selection) selection.hidden = !files.length;
+    if (files.length) status(files.length + (files.length === 1 ? ' Datei ausgewählt. Du kannst die Texterkennung starten.' : ' Dateien ausgewählt. Du kannst die Texterkennung starten.'), 'ocr');
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && $('#beanImportDialog')) closeDialog();
