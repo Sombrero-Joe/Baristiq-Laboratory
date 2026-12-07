@@ -46,7 +46,7 @@ textarea{min-height:90px}.filelabel{font-size:16px;color:var(--fg);font-weight:6
 .component-entry-sticky [data-component-row]{margin:8px 0 0}
  .record-view-row{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1.2fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.record-view-row b{color:var(--mut);font-weight:600}.record-view-row span{white-space:pre-wrap;overflow-wrap:anywhere}.record-view .row{margin-top:14px;flex-wrap:wrap}
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.5.0 · BUILD 355 · LABORATORY</div><nav id="nav"></nav>
+<div id="version">1.5.0 · BUILD 356 · LABORATORY</div><nav id="nav"></nav>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','grinders','scales','brewers'];
 const T={
@@ -1542,7 +1542,8 @@ function createRecipeFromShot(shotId){
   if(blend){baseType='blend';baseId=blend.id;blendSnapshot=JSON.parse(JSON.stringify(blend));}
  }
  if(!baseId){showPrepValidationDialog('Aus dieser Extraktion kann noch kein Rezept erstellt werden: Die zugehörige Bohne oder Blend-Version ist nicht mehr als Kaffeebasis verfügbar. Bitte prüfe zuerst die Bohnenverwaltung.');return;}
- const method=canonicalMethod(shot.method||''),espresso=method==='Siebträgermaschine',type=shot.drinkType||shot.recipeSnapshot?.type||'';
+ const sourceRecipe=rec().find(r=>String(r.id)===String(shot.recipeId||''));
+ const method=canonicalMethod(shot.method||shot.recipeSnapshot?.method||sourceRecipe?.method||''),espresso=method==='Siebträgermaschine',type=shot.drinkType||shot.recipeSnapshot?.type||sourceRecipe?.type||'';
  if(!method||!type){showPrepValidationDialog('Für die Rezeptanlage müssen Gerätetyp und Getränkeart der Extraktion festgelegt sein.');return;}
  const dose=shot.dose??'',amount=espresso?shot.yield:shot.water,ratio=Number(dose)>0&&Number(amount)>0?Number(amount)/Number(dose):'';
  const phaseDefs=espresso?[]:(Array.isArray(shot.phaseDefinitions)?shot.phaseDefinitions:shot.recipeSnapshot?.targets?.phases||[]);
