@@ -34,11 +34,10 @@
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0">Bohnen importieren</h2><button type="button" data-bi-close>Schließen</button></div>' +
       '<p class="m">Barcode, QR-Code, Webseite oder Verpackungsfoto verwenden. Erkannte Angaben werden nur vorbereitet und erst nach deiner Kontrolle in das Bohnenformular übernommen.</p>' +
       '<div class="c"><b>1. Barcode oder QR-Code</b>' +
-      '<label>Barcode (EAN/GTIN)<input id="beanImportBarcode" inputmode="numeric" autocomplete="off" placeholder="Barcode-Ziffern eingeben"></label>' +
-      '<div class="row"><button type="button" id="beanImportBarcodeLookup" class="p">Produktdaten suchen</button><button type="button" id="beanImportScan">Kamera-Scan starten</button></div>' +
+      '<div class="row bean-import-code-actions"><button type="button" id="beanImportScan" class="p">Code mit Kamera scannen</button><button type="button" id="beanImportManualBarcodeToggle">Barcode manuell eingeben</button></div>' +
+      '<div id="beanImportManualBarcodeEntry" hidden><label>Barcode (EAN/GTIN)<input id="beanImportBarcode" inputmode="numeric" autocomplete="off" placeholder="Barcode-Ziffern eingeben"></label><div class="row"><button type="button" id="beanImportBarcodeLookup">Produktdaten suchen</button></div></div>' +
       '<div id="beanImportReader" style="display:none;width:100%;max-width:520px;margin:12px auto;overflow:hidden;border-radius:8px"></div>' +
-      '<label>QR-Code-Inhalt oder QR-Webadresse<input id="beanImportQr" autocomplete="off" placeholder="QR-Code mit der Kamera-App lesen und Inhalt hier einfügen"></label>' +
-      '<div class="m">Wenn der integrierte Kamera-Scan auf dem Gerät nicht unterstützt wird, kannst du den QR-Code mit der Kamera-App des iPhone/iPad lesen und den angezeigten Inhalt hier einfügen.</div></div>' +
+      '<div class="m">Die Kamera erkennt automatisch, ob es sich um einen QR-Code oder einen Strichcode handelt. QR-Codes werden ausschließlich mit der Kamera gelesen.</div></div>' +
       '<div class="c"><b>2. Webseite oder kopierter Webseitentext</b>' +
       '<label>Produkt-Webseite<input id="beanImportUrl" type="url" inputmode="url" placeholder="https://..."></label>' +
       '<div class="row"><button type="button" id="beanImportFetch">Webseite auslesen</button></div>' +
@@ -251,11 +250,11 @@
         void stopCamera();
         const isDigits = value.length >= 8 && value.length <= 14 && [...value].every(ch => ch >= '0' && ch <= '9');
         if (isDigits) { $('#beanImportBarcode').value=value; sourceInfo={type:'Barcode',reference:value}; status('Barcode erkannt: '+value+'. Starte die Produktsuche.'); lookupBarcode(); }
-        else { $('#beanImportQr').value=value; if(value.toLowerCase().startsWith('http://')||value.toLowerCase().startsWith('https://')) $('#beanImportUrl').value=value; sourceInfo={type:'QR-Code',reference:value}; status('QR-Code erkannt. Inhalt wurde übernommen.'); }
+        else { sourceInfo={type:'QR-Code',reference:value}; if(/^https?:\/\//i.test(value)){ $('#beanImportUrl').value=value; status('QR-Code erkannt. Die Webadresse wurde übernommen. Du kannst jetzt „Webseite auslesen“ wählen.'); } else { $('#beanImportText').value=value; analyzeText(); status('QR-Code erkannt. Der enthaltene Text wurde übernommen. Bitte die erkannten Angaben prüfen.'); } }
       },() => {});
       await startPromise;
       if (cameraScanner === scanner) status('Kamera aktiv. Code in den Rahmen halten …');
-    } catch (error) { await stopCamera(); status('Kamera konnte nicht gestartet werden: '+(error?.message||'Bitte Kamerazugriff erlauben. Prüfe die Kamera-Berechtigung für Safari bzw. die verwendete App in den iOS-Einstellungen.')+' Du kannst den Barcode alternativ manuell eingeben oder den QR-Inhalt einfügen.'); }
+    } catch (error) { await stopCamera(); status('Kamera konnte nicht gestartet werden: '+(error?.message||'Bitte Kamerazugriff erlauben. Prüfe die Kamera-Berechtigung für Safari bzw. die verwendete App in den iOS-Einstellungen.')+' Du kannst alternativ den Barcode manuell eingeben.'); }
   }
   function applyToBeanForm() {
     if (!Object.keys(recognized).length) return;
@@ -291,19 +290,12 @@
     if (target.closest('[data-a="bean-import-open"]')) { openDialog(); return; }
     if (target.closest('[data-bi-close]')) { closeDialog(); return; }
     if (target.id === 'beanImportBarcodeLookup') { lookupBarcode(); return; }
+    if (target.id === 'beanImportManualBarcodeToggle') { const entry=$('#beanImportManualBarcodeEntry'); if(entry){ entry.hidden=!entry.hidden; if(!entry.hidden) $('#beanImportBarcode')?.focus(); } return; }
     if (target.id === 'beanImportScan') { startCameraScan(); return; }
     if (target.id === 'beanImportFetch') { fetchWebsite(); return; }
     if (target.id === 'beanImportOcr') { runOcr(); return; }
     if (target.id === 'beanImportAnalyze') { analyzeText(); return; }
     if (target.id === 'beanImportApply') { applyToBeanForm(); return; }
-  });
-  document.addEventListener('change', event => {
-    if (event.target.id === 'beanImportQr') {
-      const value = event.target.value.trim();
-      if (/^https?:\/\//i.test(value)) $('#beanImportUrl').value = value;
-      sourceInfo = {type:'QR-Code',reference:value};
-      if (value && !$('#beanImportText').value) $('#beanImportText').value = value;
-    }
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && $('#beanImportDialog')) closeDialog();
