@@ -45,6 +45,7 @@
       '<div class="row bean-import-code-actions"><button type="button" id="beanImportScan" class="p">Code mit Kamera scannen</button><button type="button" id="beanImportManualBarcodeToggle">Barcode manuell eingeben</button></div>' +
       '<div id="beanImportManualBarcodeEntry" hidden><label>Barcode (EAN/GTIN)<input id="beanImportBarcode" inputmode="numeric" autocomplete="off" placeholder="Barcode-Ziffern eingeben"></label><div class="row"><button type="button" id="beanImportBarcodeLookup">Produktdaten suchen</button></div></div>' +
       '<div id="beanImportReader" style="display:none;width:100%;max-width:520px;margin:12px auto;overflow:hidden;border-radius:8px"></div>' +
+      '<div id="beanImportStatus" role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px"></div>' +
       '<div class="m">Die Kamera erkennt automatisch, ob es sich um einen QR-Code oder einen Strichcode handelt. QR-Codes werden ausschließlich mit der Kamera gelesen.</div></div>' +
       '<div id="beanImportPreview" class="c" hidden></div>' +
       '<div class="c"><b>2. Webseite oder kopierter Webseitentext</b>' +
@@ -58,7 +59,7 @@
       '<div class="m">Die Texterkennung läuft im Browser. Das Foto wird nicht an einen KI-Dienst oder OCR-Server übertragen. Beim ersten Einsatz wird die OCR-Programmbibliothek samt Sprachdaten aus dem Internet geladen.</div>' +
       '<button type="button" id="beanImportOcr">Texte aus Bildern erkennen</button></div>' +
       '<div class="c"><b>Erkannter bzw. eingefügter Text</b><textarea id="beanImportText" rows="7" placeholder="Hier erscheinen erkannte Texte. Du kannst sie auch direkt bearbeiten oder einfügen."></textarea>' +
-      '<div class="row"><button type="button" id="beanImportAnalyze" class="p">Angaben erkennen</button></div><div id="beanImportStatus" class="m" aria-live="polite"></div></div>' +
+      '<div class="row"><button type="button" id="beanImportAnalyze" class="p">Angaben erkennen</button></div></div>' +
       '<div class="row" style="justify-content:flex-end"><button type="button" data-bi-close>Abbrechen</button><button type="button" id="beanImportApply" class="p" disabled>In Bohnenformular übernehmen</button></div>' +
       '</section>';
     document.body.appendChild(modal);
@@ -307,14 +308,23 @@
       const supportedFormats = [formats.QR_CODE,formats.EAN_13,formats.EAN_8,formats.UPC_A,formats.UPC_E,formats.CODE_128].filter(value => value !== undefined);
       const scanner = new Html5Qrcode('beanImportReader',{verbose:false,formatsToSupport:supportedFormats.length?supportedFormats:undefined,useBarCodeDetectorIfSupported:false});
       cameraScanner = scanner;
-      const startPromise = scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:170},aspectRatio:1.777},decodedText => {
+      const startPromise = scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:260,height:170},aspectRatio:1.777},async decodedText => {
         if (cameraScanner !== scanner) return;
         const value = String(decodedText || '').trim();
         sourceProductMeta = {};
-        void stopCamera();
+        await stopCamera();
         const isDigits = value.length >= 8 && value.length <= 14 && [...value].every(ch => ch >= '0' && ch <= '9');
-        if (isDigits) { $('#beanImportBarcode').value=value; sourceInfo={type:'Barcode',reference:value}; status('Barcode erkannt: '+value+'. Starte die Produktsuche.'); lookupBarcode(); }
-        else { sourceInfo={type:'QR-Code',reference:value}; if(/^https?:\/\//i.test(value)){ $('#beanImportUrl').value=value; status('QR-Code erkannt. Die Webadresse wurde übernommen. Du kannst jetzt „Webseite auslesen“ wählen.'); } else { $('#beanImportText').value=value; analyzeText(); status('QR-Code erkannt. Der enthaltene Text wurde übernommen. Bitte die erkannten Angaben prüfen.'); } }
+        if (isDigits) {
+          const barcodeField = $('#beanImportBarcode');
+          if (barcodeField) barcodeField.value = value;
+          sourceInfo={type:'Barcode',reference:value};
+          status('Barcode erkannt: '+value+'. Produktsuche läuft …');
+          await lookupBarcode();
+        } else {
+          sourceInfo={type:'QR-Code',reference:value};
+          if(/^https?:\/\//i.test(value)){ $('#beanImportUrl').value=value; status('QR-Code erkannt. Webadresse übernommen. Bitte „Webseite auslesen“ wählen.'); }
+          else { $('#beanImportText').value=value; analyzeText(); status('QR-Code erkannt. Inhalt übernommen. Bitte die erkannten Angaben prüfen.'); }
+        }
       },() => {});
       cameraStartPromise = startPromise;
       await startPromise;
