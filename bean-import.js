@@ -504,7 +504,40 @@
     }
     if (target.id === 'beanImportOcr') { runOcr(); return; }
     if (target.id === 'beanImportAnalyze') { analyzeText(); return; }
-    if (target.id === 'beanImportWarningBack') { $('#beanImportWarning')?.remove(); return; }
+    if (target.id === 'beanImportWarningBack') {
+      await stopCamera();
+      const method = lastAnalyzedMethod;
+      recognized = {};
+      sourceInfo = {};
+      sourceProductMeta = {};
+      importValidation = {state:'uncertain',message:'Noch keine Produktprüfung durchgeführt.'};
+      const text = $('#beanImportText');
+      const preview = $('#beanImportPreview');
+      const apply = $('#beanImportApply');
+      if (text) text.value = '';
+      if (preview) { preview.innerHTML = ''; preview.hidden = true; }
+      if (apply) apply.disabled = true;
+      document.querySelectorAll('[data-bean-import-warning]').forEach(node => { node.innerHTML = ''; });
+      if (method === 'barcode') {
+        const barcode = $('#beanImportBarcode');
+        if (barcode) barcode.value = '';
+        status('Bereit – Barcode eingeben oder Code mit der Kamera scannen.');
+      } else if (method === 'website') {
+        const url = $('#beanImportUrl');
+        const pasted = $('#beanImportPastedText');
+        if (url) url.value = '';
+        if (pasted) pasted.value = '';
+        status('Bereit – Webadresse eingeben und auslesen.', 'website');
+      } else if (method === 'ocr') {
+        selectedImageFiles = [];
+        const input = $('#beanImportImages');
+        if (input) input.value = '';
+        renderImageSelection();
+        status('Bereit – Fotos oder Bilddateien hinzufügen.', 'ocr');
+      }
+      lastAnalyzedMethod = 'barcode';
+      return;
+    }
     if (target.id === 'beanImportWarningContinue') { applyToBeanForm(true); return; }
     if (target.id === 'beanImportApply') { applyToBeanForm(); return; }
   });
