@@ -107,7 +107,7 @@
       '<div class="m" style="margin-top:7px">Du kannst alle ausgewählten Fotos gemeinsam erkennen lassen oder die gesamte Auswahl verwerfen. Die Texterkennung läuft lokal im Browser; die Bilder werden nicht an einen OCR-Server übertragen. Beim ersten Einsatz wird die Programmbibliothek samt Sprachdaten aus dem Internet geladen.</div>' +
       '<div id="beanImportStatusOcr" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px">Bereit – Fotos oder Bilddateien hinzufügen.</div>' +
       '</div>' +
-      '<div class="c"><b>Erkannter, manuell korrigierter oder eingefügter Text</b><textarea id="beanImportText" rows="7" placeholder="Hier erscheinen erkannte Texte. Du kannst sie auch direkt bearbeiten oder einfügen."></textarea>' +
+      '<div class="c"><b>Über OCR erkannte Daten</b><textarea id="beanImportText" rows="7" placeholder="Hier erscheinen erkannte Texte. Du kannst sie auch direkt bearbeiten oder einfügen."></textarea>' +
       '<div id="beanImportPreview" class="c" hidden></div>' +
       '<div class="row"><button type="button" id="beanImportAnalyze" class="p">Angaben erkennen</button><button type="button" id="beanImportOcrBack">Zurück</button></div></div>' +
       '<div class="row" style="justify-content:flex-end"><button type="button" data-bi-close>Abbrechen</button><button type="button" id="beanImportApply" class="p" disabled>In Bohnenformular übernehmen</button></div>' +
