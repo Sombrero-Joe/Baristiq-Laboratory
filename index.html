@@ -47,7 +47,7 @@ textarea{min-height:90px}.filelabel{font-size:16px;color:var(--fg);font-weight:6
 .component-entry-sticky [data-component-row]{margin:8px 0 0}
  .record-view-row{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1.2fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.record-view-row b{color:var(--mut);font-weight:600}.record-view-row span{white-space:pre-wrap;overflow-wrap:anywhere}.record-view .row{margin-top:14px;flex-wrap:wrap}
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.6.0 · BUILD 443 · LABORATORY</div><nav id="nav"></nav><div id="guidelinesFooter"><button type="button" data-a="tab" data-v="guidelines">Baristiq – Leitlinien</button><span class="footer-divider" aria-hidden="true"></span><button type="button" data-a="tab" data-v="beanAdviser">Mein persönlicher Bohnen-Einkaufsberater</button></div>
+<div id="version">1.6.0 · BUILD 444 · LABORATORY</div><nav id="nav"></nav><div id="guidelinesFooter"><button type="button" data-a="tab" data-v="guidelines">Baristiq – Leitlinien</button><span class="footer-divider" aria-hidden="true"></span><button type="button" data-a="tab" data-v="beanAdviser">Mein persönlicher Bohnen-Einkaufsberater</button></div>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','grinders','scales','brewers'];
 const T={
@@ -2081,7 +2081,7 @@ function baristiqGuidelinesView(){
   ['Analysen und Empfehlungen bleiben nachvollziehbar','Baristiq legt offen, welche Daten und Vergleiche einer Aussage zugrunde liegen. Beobachtungen, Hypothesen und gesicherte Zusammenhänge werden unterschieden. Unsicherheit und eine begrenzte Datenbasis werden sichtbar gemacht.'],
   ['Die Entscheidung bleibt beim Barista','Empfehlungen sind Vorschläge. Einstellungen werden nicht automatisch verändert und es gibt keine Verpflichtung, einem Vorschlag zu folgen.'],
   ['Verbesserungen müssen sich praktisch bewähren','Eine vermutete Verbesserung gilt nicht schon aufgrund einer einzelnen Extraktion als bestätigt. Entscheidend sind nachfolgende, möglichst vergleichbare Zubereitungen und deine geschmackliche Bewertung.'],
-  ['Die Intelligenz arbeitet lokal und offline','Die Auswertungslogik basiert auf eigenen fachlichen Regeln, Berechnungen, Statistik, Mustererkennung und einer strukturierten Kaffeewissensbasis. Externe kostenpflichtige KI-Dienste, KI-APIs und laufende KI-Abonnements sind nicht vorgesehen. Baristiq verwendet stattdessen eine selbstentwickelte, fachspezifische KI, die integrierter Bestandteil von Baristiq ist.']
+  ['Die Intelligenz arbeitet lokal und offline','Die Auswertungslogik basiert auf eigenen fachlichen Regeln, Berechnungen, Statistik, Mustererkennung und einer strukturierten Kaffeewissensbasis. Externe kostenpflichtige KI-Dienste, KI-APIs und laufende KI-Abonnements sind nicht vorgesehen. Stattdessen setzt Baristiq auf seine selbstentwickelte, fachspezifische Baristiq-Intelligenz als festen Bestandteil der Anwendung.']
  ];
  return '<h1>Baristiq</h1><div class="m">Die Leitlinien</div><div class="c"><b>Verstehen. Experimentieren. Verbessern.</b><div class="m">Diese Leitlinien beschreiben die fachliche Grundlage von Baristiq. Sie gelten für die gesamte App und insbesondere für Auswertungen und Empfehlungen.</div></div>'+
  items.map((item,i)=>'<details class="c"><summary><b>'+String(i+1)+'. '+esc(item[0])+'</b></summary><div style="margin-top:10px">'+esc(item[1])+'</div></details>').join('')+
@@ -2376,7 +2376,7 @@ document.addEventListener('focusin',event=>{
 
 render();
 </script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="./bean-import.js?v=443"></script><script src="./bean-adviser.js?v=443"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="./bean-import.js?v=444"></script><script src="./bean-adviser.js?v=444"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
