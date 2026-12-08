@@ -43,11 +43,11 @@ function beanAdviserView(){
  '<form id="ba-coffee" class="c">'+
  '<label>Name / Bezeichnung<input name="name" required placeholder="z. B. Espresso-Mischung"></label>'+
  '<div class="g"><label>Arabica-Anteil (%)<input name="ara" type="number" min="0" max="100" step="1" placeholder="z. B. 70"></label><label>Robusta-Anteil (%)<input name="rob" type="number" min="0" max="100" step="1" placeholder="z. B. 30"></label></div>'+
- '<div class="g"><label>Herkunftsland<input name="country" placeholder="z. B. Brasilien"></label><button type="button" data-a="ba-lexicon-help" data-topic="brazil">Kaffeewissen: Herkunft</button><label>Region<input name="region" placeholder="Optional"></label></div>'+
- '<label>Anbauhöhe<input name="altitude" placeholder="z. B. 1.000–1.400 m"></label><button type="button" data-a="ba-lexicon-help" data-topic="altitude">Kaffeewissen: Anbauhöhe</button>'+
- '<label>Varietät<input name="variety" placeholder="z. B. Bourbon, Caturra"></label><button type="button" data-a="ba-lexicon-help" data-topic="bourbon">Kaffeewissen: Varietäten</button>'+
- '<label>Aufbereitung<input name="processing" placeholder="z. B. washed, natural, honey"></label><button type="button" data-a="ba-lexicon-help" data-topic="washed">Kaffeewissen: Aufbereitung</button>'+
- baSelect('roast','Röstgrad',['Hell','Mittel','Dunkel'])+'<button type="button" data-a="ba-lexicon-help" data-topic="roast-level">Kaffeewissen: Röstung</button>'+
+ '<div class="g"><label>Herkunftsland<input name="country" placeholder="z. B. Brasilien"></label><button type="button" data-a="ba-lexicon-help" data-topic="brazil" data-field="country">Kaffeewissen: Herkunft</button><label>Region<input name="region" placeholder="Optional"></label></div>'+
+ '<label>Anbauhöhe<input name="altitude" placeholder="z. B. 1.000–1.400 m"></label><button type="button" data-a="ba-lexicon-help" data-topic="altitude" data-field="altitude">Kaffeewissen: Anbauhöhe</button>'+
+ '<label>Varietät<input name="variety" placeholder="z. B. Bourbon, Caturra"></label><button type="button" data-a="ba-lexicon-help" data-topic="bourbon" data-field="variety">Kaffeewissen: Varietäten</button>'+
+ '<label>Aufbereitung<input name="processing" placeholder="z. B. washed, natural, honey"></label><button type="button" data-a="ba-lexicon-help" data-topic="washed" data-field="processing">Kaffeewissen: Aufbereitung</button>'+
+ baSelect('roast','Röstgrad',['Hell','Mittel','Dunkel'])+'<button type="button" data-a="ba-lexicon-help" data-topic="roast-level" data-field="roast">Kaffeewissen: Röstung</button>'+
  '<label>Geschmacksbeschreibung auf der Packung / Produktseite<textarea name="notes" rows="3" placeholder="z. B. dunkle Schokolade, Haselnuss, wenig Säure"></textarea></label>'+
  '<label>Röstdatum<input name="roastDate" type="date"></label>'+
  '<div class="row"><button class="p" type="button" data-a="ba-assess">Kaffee mit meinem Profil vergleichen</button></div>'+
