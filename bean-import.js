@@ -315,13 +315,13 @@
     let warningMarkup = '';
     if (warningStates) {
       warningMarkup =
-        '<div id="beanImportWarning" role="alert" style="margin:12px 0 6px;padding:' + (method === 'ocr' ? '15px 16px' : '11px 13px') + ';border:' + (method === 'ocr' ? '2px solid var(--ac)' : '1px solid var(--bd)') + ';border-left-width:' + (method === 'ocr' ? '7px' : '3px') + ';border-radius:9px;background:color-mix(in srgb,var(--ac) ' + (method === 'ocr' ? '16%' : '7%') + ',var(--card));color:var(--fg);font-size:' + (method === 'ocr' ? '16px' : '14px') + ';font-weight:' + (method === 'ocr' ? '500' : '400') + ';line-height:1.5">' +
-          '<div style="font-size:' + (method === 'ocr' ? '18px' : '15px') + ';font-weight:750;margin-bottom:6px">' + esc(warningTitle) + '</div>' +
+        '<div id="beanImportWarning" role="alert" style="margin:12px 0 6px;padding:' + '11px 13px' + ';border:' + '1px solid var(--bd)' + ';border-left-width:' + '3px' + ';border-radius:9px;background:color-mix(in srgb,var(--ac) ' + '7%' + ',var(--card));color:var(--fg);font-size:' + '14px' + ';font-weight:' + '400' + ';line-height:1.5">' +
+          '<div style="font-size:' + '15px' + ';font-weight:750;margin-bottom:6px">' + esc(warningTitle) + '</div>' +
           '<div>' + esc(warningReason) + '</div>' +
           '<div style="margin-top:7px">Bitte prüfe die Angaben. Möchtest du sie trotzdem übernehmen?</div>' +
           '<div style="display:flex;justify-content:flex-start;flex-wrap:wrap;gap:8px;margin-top:11px">' +
-            '<button type="button" id="beanImportWarningBack" style="font-size:' + (method === 'ocr' ? '15px' : '14px') + ';padding:8px 12px">Zurück</button>' +
-            '<button type="button" id="beanImportWarningContinue" class="p" style="font-size:' + (method === 'ocr' ? '15px' : '14px') + ';padding:8px 12px">Trotzdem übernehmen</button>' +
+            '<button type="button" id="beanImportWarningBack" style="font-size:' + '14px' + ';padding:8px 12px">Zurück</button>' +
+            '<button type="button" id="beanImportWarningContinue" class="p" style="font-size:' + '14px' + ';padding:8px 12px">Trotzdem übernehmen</button>' +
           '</div>' +
         '</div>';
     }
@@ -456,9 +456,17 @@
         combined += (combined ? '\n\n' : '') + (result.data?.text || '');
       }
       $('#beanImportText').value = combined;
+      recognized = {};
       sourceProductMeta = {};
       sourceInfo = {type:'Foto/Bilddateien',reference:files.map(file => file.name).join(', ')};
-      analyzeText('ocr');
+      lastAnalyzedMethod = 'ocr';
+      importValidation = {state:'uncertain',message:'Der erkannte Text wurde noch nicht als Produkt geprüft.'};
+      const preview = $('#beanImportPreview');
+      const apply = $('#beanImportApply');
+      if (preview) { preview.innerHTML = ''; preview.hidden = true; }
+      if (apply) apply.disabled = true;
+      $('#beanImportWarning')?.remove();
+      status('Texterkennung abgeschlossen. Bitte den erkannten Text prüfen oder korrigieren und anschließend „Angaben erkennen“ wählen.', 'ocr');
     } catch (error) {
       status('Texterkennung konnte nicht gestartet werden: ' + error.message + '. Prüfe die Internetverbindung und versuche es erneut.', 'ocr');
     } finally {
