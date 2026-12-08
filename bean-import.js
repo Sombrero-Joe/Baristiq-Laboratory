@@ -11,6 +11,7 @@
   let selectedImageFiles = [];
   let ocrRunning = false;
   let lastAnalyzedMethod = 'barcode';
+  let analysisMessage = '';
 
   let activeImportMethod = null;
   const importMethodNodes = {
@@ -109,6 +110,7 @@
       '</section>';
     document.body.appendChild(modal);
     recognized = {};
+    analysisMessage = '';
     sourceInfo = {};
     sourceProductMeta = {};
     selectedImageFiles = [];
@@ -140,6 +142,7 @@
       setActiveImportMethod(method);
       lastAnalyzedMethod = method;
       recognized = {};
+      analysisMessage = '';
       importValidation = {state:'uncertain',message:'Der Text wurde geändert. Bitte „Angaben erkennen“ erneut betätigen.'};
       $('#beanImportApply', modal).disabled = true;
       const preview = $('#beanImportPreview');
@@ -173,6 +176,7 @@
 
   function resetPhotoRecognition() {
     recognized = {};
+    analysisMessage = '';
     sourceProductMeta = {};
     importValidation = {state:'uncertain',message:'Noch keine Produktprüfung durchgeführt.'};
     const text = $('#beanImportText');
@@ -305,6 +309,9 @@
     if (!box || !apply) return;
     const labels = {name:'Name/Sorte',roaster:'Röster',ara:'Arabica-Anteil',rob:'Robusta-Anteil',roast:'Röstgrad',country:'Ursprungsland',region:'Region/Anbaugebiet',farm:'Farm/Produzent',variety:'Varietät',processing:'Aufbereitung',roastDate:'Röstdatum'};
     const keys = Object.keys(recognized);
+    const summaryMarkup = method === 'ocr' && analysisMessage
+      ? '<div class="m" style="margin-bottom:8px">' + esc(analysisMessage) + '</div>'
+      : '';
     box.hidden = false;
     document.querySelectorAll('[data-bean-import-warning]').forEach(node => { node.innerHTML = ''; });
     const warningStates = importValidation.state !== 'coffee';
@@ -325,7 +332,7 @@
           '</div>' +
         '</div>';
     }
-    box.innerHTML = '<b>Erkannte Angaben – bitte vor dem Speichern kontrollieren</b>' +
+    box.innerHTML = summaryMarkup + '<b>Erkannte Angaben – bitte vor dem Speichern kontrollieren</b>' +
       (keys.length ? keys.map(key => '<div class="record-view-row"><b>' + esc(labels[key] || key) + '</b><span>' + esc(recognized[key]) + '</span></div>').join('') :
       '<div class="m">Es wurden noch keine eindeutig zuordenbaren Bohnenangaben erkannt. Du kannst den Text ergänzen oder die Bohne manuell erfassen.</div>') +
       '<div class="m">Die Erkennung ist eine Lesehilfe. Werte werden nicht automatisch ergänzt oder geraten.</div>' + warningMarkup;
@@ -369,7 +376,7 @@
   }
 
   function analyzeText(method) {
-    const report = message => status(message, method);
+    const report = message => { analysisMessage = message; if (method !== 'ocr') status(message, method); };
     if (!method) method = currentImportMethod();
     lastAnalyzedMethod = method;
     const raw = $('#beanImportText')?.value || '';
@@ -377,18 +384,19 @@
     if (sourceInfo.type === 'Foto/Bilddateien' && !hasProductIdentity(raw)) {
       recognized = {};
       importValidation = {state:'uncertain',message:'Keine eindeutige Produktbezeichnung erkannt. Bitte ein Foto mit gut lesbarem Produktnamen hinzufügen oder den Namen im Textfeld ergänzen und erneut prüfen.'};
-      renderPreview(method);
       report('Prüfung abgeschlossen. Bitte das Ergebnis unten beachten.');
-      $('#beanImportWarning')?.scrollIntoView({block:'nearest',behavior:'smooth'});
+      renderPreview(method);
+      if (method !== 'ocr') $('#beanImportWarning')?.scrollIntoView({block:'nearest',behavior:'smooth'});
       return;
     }
     importValidation = classifyBeanSource(raw, sourceProductMeta);
-    renderPreview(method);
     if (importValidation.state === 'rejected' || importValidation.state === 'uncertain') {
       report('Prüfung abgeschlossen. Bitte das Ergebnis unten beachten.');
-      $('#beanImportWarning')?.scrollIntoView({block:'nearest',behavior:'smooth'});
+      renderPreview(method);
+      if (method !== 'ocr') $('#beanImportWarning')?.scrollIntoView({block:'nearest',behavior:'smooth'});
     } else {
       report(Object.keys(recognized).length ? Object.keys(recognized).length + ' Angaben erkannt. ' + importValidation.message : 'Kaffee-Bezug erkannt, aber noch keine Bohnenfelder eindeutig zugeordnet. Bitte Text ergänzen.');
+      renderPreview(method);
     }
   }
 
@@ -457,6 +465,7 @@
       }
       $('#beanImportText').value = combined;
       recognized = {};
+      analysisMessage = '';
       sourceProductMeta = {};
       sourceInfo = {type:'Foto/Bilddateien',reference:files.map(file => file.name).join(', ')};
       lastAnalyzedMethod = 'ocr';
@@ -515,7 +524,7 @@
   }
   function showImportWarning() {
     renderPreview(lastAnalyzedMethod);
-    $('#beanImportWarning')?.scrollIntoView({block:'nearest',behavior:'smooth'});
+    if (lastAnalyzedMethod !== 'ocr') $('#beanImportWarning')?.scrollIntoView({block:'nearest',behavior:'smooth'});
   }
 
   function applyToBeanForm(warningConfirmed = false) {
