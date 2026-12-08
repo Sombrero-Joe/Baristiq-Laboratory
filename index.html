@@ -47,7 +47,7 @@ textarea{min-height:90px}.filelabel{font-size:16px;color:var(--fg);font-weight:6
 .component-entry-sticky [data-component-row]{margin:8px 0 0}
  .record-view-row{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1.2fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.record-view-row b{color:var(--mut);font-weight:600}.record-view-row span{white-space:pre-wrap;overflow-wrap:anywhere}.record-view .row{margin-top:14px;flex-wrap:wrap}
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.6.0 · BUILD 423 · LABORATORY</div><nav id="nav"></nav>
+<div id="version">1.6.0 · BUILD 424 · LABORATORY</div><nav id="nav"></nav>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','grinders','scales','brewers'];
 const T={
@@ -763,6 +763,39 @@ function anaSeriesComparisons(){
 function intelligentShotGroups(){const rated=db.shots.filter(s=>s.rate!==''&&s.rate!=null&&Number.isFinite(Number(s.rate)));const groups=new Map();rated.forEach(s=>{const key=[s.beans||s.beanSnapshot?.name||s.snap?.beans||'',canonicalMethod(s.method||''),s.drinkType||'',s.recipeId||s.recipeSnapshot?.id||s.recipeNameSnapshot||'',s.machines||s.brewers||s.deviceModel||'',s.grinders||''].join('|');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(s)});return [...groups.values()].filter(g=>g.length>=3)}
 function intelligentRepeatabilityCard(group){const metrics=[['Dosis','dose','g'],['Ausbeute','yield','g'],['Zeit','time','s'],['Temperatur','temp','°C']].map(([label,key,unit])=>{const vals=group.map(s=>Number(s[key])).filter(v=>Number.isFinite(v)&&v>0);if(vals.length<3)return null;const avg=vals.reduce((a,b)=>a+b,0)/vals.length,sd=Math.sqrt(vals.reduce((a,b)=>a+(b-avg)**2,0)/vals.length);return {label,unit,avg,sd,cv:avg?sd/avg:0,n:vals.length}}).filter(Boolean).sort((a,b)=>b.cv-a.cv);const ratings=group.map(s=>Number(s.rate)),avgRate=ratings.reduce((a,b)=>a+b,0)/ratings.length,spread=Math.max(...ratings)-Math.min(...ratings);const context=shotBeanData(group[0])?.name||group[0].snap?.beans||'gleiche Bohne';const params=metrics.length?metrics.map(m=>m.label+' ± '+nf(m.sd,2)+' '+m.unit).join(' · '):'zu wenige gemeinsame Messwerte';return '<div class="c"><b>'+esc(context)+' · '+esc(deviceTypeLabel(group[0].method||''))+' · '+esc(group[0].drinkType||'')+'</b><div>'+group.length+' bewertete Extraktionen · Ø '+nf(avgRate,1)+'/10 · Bewertungsstreuung '+nf(spread,1)+' Punkte</div><div class="m">Messwertstreuung: '+params+'</div>'+(metrics.length?'<div class="m">'+(metrics[0].cv>=0.05?'Am stärksten schwankt derzeit '+metrics[0].label+'.':'Die erfassten Hauptwerte liegen relativ eng beieinander.')+' Wiederholbarkeit bedeutet hier ähnliche dokumentierte Messwerte – nicht automatisch identischen Geschmack.</div>':'')+'</div>'}
 function intelligentCauseCards(groups){const findings=[];groups.forEach(g=>{const ordered=g.slice().sort((a,b)=>Number(b.rate)-Number(a.rate)),half=Math.max(1,Math.floor(g.length/2)),good=ordered.slice(0,half),low=ordered.slice(-half);if(good.length<1||low.length<1||good[0]===low[0])return;const metrics=[['Ausbeute','yield','g'],['Dosis','dose','g'],['Zeit','time','s'],['Temperatur','temp','°C']].map(([label,key,unit])=>{const av=list=>{const v=list.map(s=>Number(s[key])).filter(x=>Number.isFinite(x)&&x>0);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};const a=av(good),b=av(low);return a!==null&&b!==null?{label,unit,good:a,low:b,diff:Math.abs(a-b)/Math.max(Math.abs(a),Math.abs(b),0.001)}:null}).filter(Boolean).sort((a,b)=>b.diff-a.diff);if(!metrics.length||Number(good.reduce((a,s)=>a+Number(s.rate),0)/good.length)-Number(low.reduce((a,s)=>a+Number(s.rate),0)/low.length)<1.5)return;const m=metrics[0],bean=shotBeanData(g[0])?.name||g[0].snap?.beans||'Diese Bohne';findings.push({bean,good,low,m,rateGap:good.reduce((a,s)=>a+Number(s.rate),0)/good.length-low.reduce((a,s)=>a+Number(s.rate),0)/low.length})});return findings.slice(0,3)}
+function intelligentSensoryOutcomeCards(groups){
+ const fields=[
+  {key:'sweetness',label:'Süße',unit:'/5'},
+  {key:'acidityIntensity',label:'Säureintensität',unit:'/5'},
+  {key:'acidityQuality',label:'Säurequalität',unit:'/5'},
+  {key:'bitternessIntensity',label:'Bitterkeit',unit:'/5'},
+  {key:'body',label:'Körper',unit:'/5'},
+  {key:'aftertasteQuality',label:'Nachgeschmack',unit:'/5'}
+ ];
+ const cards=[];
+ groups.filter(group=>group.length>=4).forEach(group=>{
+  const ordered=group.slice().sort((a,b)=>Number(b.rate)-Number(a.rate));
+  const half=Math.floor(ordered.length/2),good=ordered.slice(0,half),low=ordered.slice(-half);
+  if(good.length<2||low.length<2)return;
+  const avgRate=list=>list.reduce((sum,shot)=>sum+Number(shot.rate),0)/list.length;
+  const rateGap=avgRate(good)-avgRate(low);
+  if(rateGap<1)return;
+  const comparisons=fields.map(field=>{
+   const values=list=>list.map(shot=>shot[field.key]).filter(value=>value!==''&&value!==null&&value!==undefined&&Number.isFinite(Number(value))&&Number(value)>=1&&Number(value)<=5).map(Number);
+   const a=values(good),b=values(low);
+   if(a.length<2||b.length<2)return null;
+   const mean=list=>list.reduce((sum,value)=>sum+value,0)/list.length;
+   return {...field,good:mean(a),low:mean(b),goodN:a.length,lowN:b.length,diff:mean(a)-mean(b)};
+  }).filter(Boolean).filter(item=>Math.abs(item.diff)>=0.5);
+  if(!comparisons.length)return;
+  const bean=shotBeanData(group[0])?.name||group[0].snap?.beans||'Diese Bohne';
+  cards.push({bean,good,low,rateGap,comparisons});
+ });
+ return cards.sort((a,b)=>b.rateGap-a.rateGap).slice(0,3).map(card=>{
+  const rows=card.comparisons.map(item=>'<tr><th>'+esc(item.label)+'</th><td>'+nf(item.good,1)+' '+item.unit+' ('+item.goodN+')</td><td>'+nf(item.low,1)+' '+item.unit+' ('+item.lowN+')</td><td>'+(item.diff>0?'+':'')+nf(item.diff,1)+'</td></tr>').join('');
+  return '<section class="c"><b>'+esc(card.bean)+' · Sensorisches Muster</b><div class="m">Innerhalb einer vergleichbaren Gruppe: '+card.good.length+' höher bewertete gegenüber '+card.low.length+' niedriger bewerteten Extraktionen. Ø Gesamtbewertung: '+nf(card.good.reduce((sum,shot)=>sum+Number(shot.rate),0)/card.good.length,1)+'/10 gegenüber '+nf(card.low.reduce((sum,shot)=>sum+Number(shot.rate),0)/card.low.length,1)+'/10.</div><div class="shot-series-comparison-scroll"><table class="shot-series-comparison-table"><thead><tr><th>Merkmal</th><th>Höher bewertet</th><th>Niedriger bewertet</th><th>Differenz</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="m">In Klammern steht die Zahl der tatsächlich vorhandenen sensorischen Bewertungen. Skala 1–5. Das ist ein beobachteter Zusammenhang in deinen Daten, kein Nachweis, dass das sensorische Merkmal die Gesamtbewertung verursacht hat.</div></section>';
+ }).join('');
+}
 function intelligentShotPressure(shot){
  const phases=Array.isArray(shot.espressoPhaseValues)?shot.espressoPhaseValues:[];
  if(phases.length){
@@ -855,7 +888,7 @@ if(!rated.length)return h+'<div class="c m">Sobald du Kaffeeextraktionen bewerte
 h+='<h3>Ursachenanalyse – mögliche Einflussfaktoren</h3>';
 if(causes.length)h+=causes.map(x=>'<div class="c"><b>'+esc(x.bean)+': bessere und schwächere Ergebnisse unterscheiden sich</b><div>Die höher bewertete Gruppe liegt im Mittel '+nf(x.rateGap,1)+' Punkte über der Vergleichsgruppe.</div><div class="m">Auffälligster dokumentierter Unterschied: '+x.m.label+' – höher bewertete Gruppe Ø '+nf(x.m.good,2)+' '+x.m.unit+', niedrigere Gruppe Ø '+nf(x.m.low,2)+' '+x.m.unit+'.</div><div><b>Mögliche Erklärung:</b> '+x.m.label+' könnte zum Ergebnis beigetragen haben. Andere gleichzeitig veränderte Faktoren – etwa Verteilung, Tampen, Bohnenalter oder Wasser – sind damit nicht ausgeschlossen.</div><div class="m"><b>Nächster Schritt:</b> Wiederhole zunächst die besser bewertete Einstellung. Verändere danach nur '+x.m.label+' in einem kleinen, dokumentierten Schritt und vergleiche mindestens zwei Wiederholungen.</div></div>').join('');
 else h+='<div class="c m">Noch kein ausreichend klares Muster für eine Ursachenhypothese. Dafür braucht Baristiq mindestens drei bewertete Extraktionen unter vergleichbaren Bedingungen und erkennbare Bewertungsunterschiede. Bis dahin werden keine Ursachen erfunden.</div>';
-h+='<h3>Wiederholbarkeit</h3>';
+h+='<h3>Sensorische Muster in höher bewerteten Extraktionen</h3>';const sensoryOutcomes=intelligentSensoryOutcomeCards(groups);h+=sensoryOutcomes||'<div class="c m">Für einen sensorischen Vergleich werden mindestens vier bewertete Extraktionen unter vergleichbaren Bedingungen sowie jeweils mindestens zwei verwertbare Bewertungen pro Vergleichsgruppe benötigt. Noch liegen keine ausreichenden Daten vor.</div>';h+='<h3>Wiederholbarkeit</h3>';
 h+=groups.length?groups.map(intelligentRepeatabilityCard).join(''):'<div class="c m">Noch keine Vergleichsgruppe mit mindestens drei bewerteten Extraktionen unter ähnlichen Bedingungen. Lege eine Versuchsreihe an und halte Bohne, Gerät, Getränketyp und Mühle möglichst konstant.</div>';
 h+='<h3>Konkreter nächster Versuch</h3>';
 if(causes.length){const x=causes[0];h+='<div class="c"><b>Empfohlener nächster Versuch</b><ol><li>Nutze die besser bewertete Extraktion als Referenz.</li><li>Wiederhole sie möglichst unverändert, um die Reproduzierbarkeit zu prüfen.</li><li>Verändere anschließend ausschließlich '+x.m.label+' leicht gegenüber der Referenz.</li><li>Bewerte Geschmack und Extraktion getrennt und vergleiche beide Ergebnisse.</li></ol><div class="m">Baristiq empfiehlt hier einen kontrollierten Versuch, keine automatische Maschinenänderung.</div></div>'}
@@ -2140,7 +2173,7 @@ document.addEventListener('focusin',event=>{
 
 render();
 </script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="./bean-import.js?v=423"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="./bean-import.js?v=424"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
