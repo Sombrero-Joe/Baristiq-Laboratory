@@ -17,7 +17,9 @@ function beanAdviserView(){
   return '<div class="c"><b>'+baEsc(c.name||'Unbenannter Kaffee')+'</b>'+
    '<div class="m">'+[c.roast,c.country,c.processing].filter(Boolean).map(baEsc).join(' · ')+'</div>'+
    (result.summary?'<p>'+baEsc(result.summary)+'</p>':'')+
-   (result.matches?.length?'<div class="m">Passende Hinweise: '+result.matches.map(baEsc).join(', ')+'</div>':'')+
+   (result.mustMatches?.length?'<div class="m">Muss-Kriterien bestätigt: '+result.mustMatches.map(baEsc).join(', ')+'</div>':'')+
+   (result.mustUnconfirmed?.length?'<div class="m">Muss-Kriterien nicht belegt: '+result.mustUnconfirmed.map(baEsc).join(', ')+'</div>':'')+
+   (result.matches?.length?'<div class="m">Wunsch-Kriterien erfüllt: '+result.matches.map(baEsc).join(', ')+'</div>':'')
    (result.conflicts?.length?'<div class="m">Mögliche Abweichungen: '+result.conflicts.map(baEsc).join(', ')+'</div>':'')+
    (result.unknowns?.length?'<div class="m">Nicht angegeben / einzuordnen: '+result.unknowns.map(baEsc).join(', ')+'</div>':'')+
    (result.observations?.length?'<div class="m">Fachliche Hinweise: '+result.observations.map(baEsc).join(' · ')+'</div>':'')+
@@ -28,7 +30,8 @@ function beanAdviserView(){
  '<p class="m">Finde Kaffeebohnen, deren Eigenschaften zu deinem Geschmack passen. Baristiq bewertet die Angaben, die du auf einer Verpackung oder Produktseite findest – herstellerunabhängig und vollständig lokal.</p>'+
  '<h2><span>1. Mein Geschmacksprofil</span></h2>'+
  '<form id="ba-profile" class="c">'+
- '<label>Diese Aromen suche ich besonders (z. B. Schokolade, Kakao, Nougat, Nuss, Karamell)<textarea name="wanted" rows="2" placeholder="Meine bevorzugten Aromen">'+baEsc(p.wanted||'')+'</textarea></label>'+
+ '<label>Unbedingt erwünschte Aromen (Muss-Kriterien)<textarea name="mustHave" rows="2" placeholder="Was sollte unbedingt erkennbar sein">'+baEsc(p.mustHave||'')+'</textarea></label>'+
+ '<label>Weitere erwünschte Aromen (Wunsch-Kriterien)<textarea name="wanted" rows="2" placeholder="Meine bevorzugten Aromen">'+baEsc(p.wanted||'')+'</textarea></label>'+
  '<label>Diese Aromen möchte ich möglichst vermeiden (z. B. starke Fruchtigkeit, florale Noten)<textarea name="avoided" rows="2" placeholder="Was ich eher nicht mag">'+baEsc(p.avoided||'')+'</textarea></label>'+
  baSelect('acidity','Bevorzugte Säure',['Sehr gering','Gering','Ausgewogen','Deutlich'],p.acidity||'')+
  baSelect('body','Bevorzugter Körper',['Leicht','Mittel','Kräftig','Sehr kräftig'],p.body||'')+
@@ -56,15 +59,17 @@ function baReadForm(form){const out={};new FormData(form).forEach((value,key)=>o
 function baTokens(text){return String(text||'').toLocaleLowerCase('de-DE').split(/[;,/|]+/).map(x=>x.trim()).filter(Boolean);}
 function baAssess(coffee,profile){
  const notes=String(coffee.notes||'').toLocaleLowerCase('de-DE');
- const wanted=baTokens(profile.wanted),avoided=baTokens(profile.avoided);
+ const mustHave=baTokens(profile.mustHave),wanted=baTokens(profile.wanted),avoided=baTokens(profile.avoided);
+ const mustMatches=mustHave.filter(x=>notes.includes(x)),mustUnconfirmed=mustHave.filter(x=>!notes.includes(x));
  const matches=wanted.filter(x=>notes.includes(x)),conflicts=avoided.filter(x=>notes.includes(x));
  const unknowns=[],observations=[];
  [['Arabica-/Robusta-Anteil',coffee.ara===''&&coffee.rob===''],['Herkunft',!coffee.country],['Anbauhöhe',!coffee.altitude],['Varietät',!coffee.variety],['Aufbereitung',!coffee.processing],['Röstgrad',!coffee.roast],['Geschmacksbeschreibung',!coffee.notes],['Röstdatum',!coffee.roastDate]].forEach(([label,missing])=>{if(missing)unknowns.push(label)});
  let summary='Die Angaben reichen für eine erste Orientierung. Eine sichere Vorhersage des späteren Geschmacks ist nicht möglich.';
- if(matches.length&&!conflicts.length)summary='Die Produktbeschreibung enthält mehrere deiner gewünschten Aromahinweise. Das ist eine positive Übereinstimmung, aber noch keine Garantie für das Geschmacksergebnis.';
+ if(mustUnconfirmed.length)summary='Mindestens ein Muss-Kriterium wird in der Produktbeschreibung nicht bestätigt. Das bedeutet nicht automatisch, dass der Kaffee ungeeignet ist – die Information fehlt lediglich.';
+ else if(matches.length&&!conflicts.length)summary='Die Produktbeschreibung enthält mehrere deiner gewünschten Aromahinweise. Das ist eine positive Übereinstimmung, aber noch keine Garantie für das Geschmacksergebnis.';
  else if(conflicts.length&&!matches.length)summary='Die Beschreibung enthält Aromen, die du vermeiden möchtest. Prüfe, ob diese Hinweise für dich ein Ausschlusskriterium sind.';
  else if(matches.length&&conflicts.length)summary='Die Beschreibung enthält sowohl gewünschte als auch unerwünschte Aromen. Entscheidend ist, welche davon für dich stärker gewichtet werden.';
- else if(!wanted.length&&!avoided.length)summary='Du hast noch keine konkreten Aromawünsche hinterlegt. Ergänze dein Geschmacksprofil für eine persönliche Einschätzung.';
+ else if(!mustHave.length&&!wanted.length&&!avoided.length)summary='Du hast noch keine konkreten Aromawünsche hinterlegt. Ergänze dein Geschmacksprofil für eine persönliche Einschätzung.';
  if(coffee.roast==='Dunkel')observations.push('Dunkle Röstung verstärkt häufig Röstaromen; sie beweist aber weder geringe Säure noch einen kräftigen Körper.');
  if(coffee.ara!==''&&coffee.rob!==''){
   const a=Number(coffee.ara),r=Number(coffee.rob),sum=a+r;
@@ -77,7 +82,7 @@ function baAssess(coffee,profile){
  if(coffee.country)observations.push('Herkunft '+coffee.country+(coffee.region?' / '+coffee.region:'')+' ist ein Orientierungshinweis, keine sichere Geschmacksprognose.');
  ['acidity','body','sweetness','bitterness'].forEach(key=>{if(profile[key])observations.push('Dein Wunsch zu '+({acidity:'Säure',body:'Körper',sweetness:'Süße',bitterness:'Bitterkeit'}[key])+' („'+profile[key]+'“) lässt sich aus einer Packungsbeschreibung allein nicht zuverlässig messen.')});
  if(coffee.processing)unknowns.push('Aufbereitung ist nur ein Tendenzhinweis, keine Geschmackszusage');
- return {matches,conflicts,unknowns,observations,summary};
+ return {mustMatches,mustUnconfirmed,matches,conflicts,unknowns,observations,summary};
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a^="ba-"]');if(!b)return;
