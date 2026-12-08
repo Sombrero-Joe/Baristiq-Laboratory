@@ -79,7 +79,6 @@
       '<div id="beanImportStatus" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px"></div>' +
       '' +
       '<div class="m">Die Kamera erkennt automatisch, ob es sich um einen QR-Code oder einen Strichcode handelt. QR-Codes werden ausschließlich mit der Kamera gelesen.</div></div>' +
-      '<div id="beanImportPreview" class="c" hidden></div>' +
       '<div class="c"><b>2. Webseite oder kopierter Webseitentext</b>' +
       '<label>Produkt-Webseite<input id="beanImportUrl" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="www.roesterei.de oder roesterei.de"></label>' +
       '<div class="row"><button type="button" id="beanImportFetch">Webseite auslesen</button></div>' +
@@ -101,8 +100,8 @@
       '<div id="beanImportStatusOcr" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px">Bereit – Fotos oder Bilddateien hinzufügen.</div>' +
       '</div>' +
       '<div class="c"><b>Erkannter, manuell korrigierter oder eingefügter Text</b><textarea id="beanImportText" rows="7" placeholder="Hier erscheinen erkannte Texte. Du kannst sie auch direkt bearbeiten oder einfügen."></textarea>' +
-      '<div class="row"><button type="button" id="beanImportAnalyze" class="p">Angaben erkennen</button><button type="button" id="beanImportOcrBack">Zurück</button></div>' +
-      '<div id="beanImportStatusAnalyze" role="status" aria-live="polite" style="margin-top:9px;padding:10px 12px;border:1px solid var(--bd,#999);border-radius:8px;font-size:14px;line-height:1.4">Noch nicht geprüft.</div></div>' +
+      '<div id="beanImportPreview" class="c" hidden></div>' +
+      '<div class="row"><button type="button" id="beanImportAnalyze" class="p">Angaben erkennen</button><button type="button" id="beanImportOcrBack">Zurück</button></div></div>' +
       '<div class="row" style="justify-content:flex-end"><button type="button" data-bi-close>Abbrechen</button><button type="button" id="beanImportApply" class="p" disabled>In Bohnenformular übernehmen</button></div>' +
       '</section>';
     document.body.appendChild(modal);
@@ -120,11 +119,10 @@
       event.preventDefault();
       event.stopPropagation();
       const method = sourceInfo.type === 'Foto/Bilddateien' || lastAnalyzedMethod === 'ocr' ? 'ocr' : /^(Webseite|Webseitentext)/.test(sourceInfo.type || '') || lastAnalyzedMethod === 'website' ? 'website' : 'barcode';
-      const feedback = $('#beanImportStatusAnalyze', modal);
       try {
         if (feedback) feedback.textContent = 'Angaben werden geprüft …';
         status('Angaben werden geprüft …', method);
-        analyzeText(method, feedback);
+        analyzeText(method);
       } catch (error) {
         console.error('Baristiq Bohnenimport: Angaben erkennen fehlgeschlagen', error);
         recognized = {};
@@ -134,10 +132,9 @@
         if (apply) apply.disabled = true;
         const message = 'Die Angaben konnten nicht ausgewertet werden. Bitte prüfe den Text und versuche es erneut.';
         status(message, method);
-        if (feedback) feedback.textContent = message;
       }
     });
-    $('#beanImportText', modal).addEventListener('input', () => { setActiveImportMethod('ocr'); lastAnalyzedMethod = 'ocr'; recognized = {}; importValidation = {state:'uncertain',message:'Text geändert – bitte erneut prüfen.'}; $('#beanImportApply', modal).disabled = true; const preview = $('#beanImportPreview'); if (preview) { preview.innerHTML = ''; preview.hidden = true; } const feedback = $('#beanImportStatusAnalyze', modal); if (feedback) feedback.textContent = 'Text geändert – bitte erneut prüfen.'; status('Text wurde geändert. Bitte „Angaben erkennen“ wählen, um die korrigierte Fassung auszuwerten.', 'ocr'); });
+    $('#beanImportText', modal).addEventListener('input', () => { setActiveImportMethod('ocr'); lastAnalyzedMethod = 'ocr'; recognized = {}; importValidation = {state:'uncertain',message:'Text geändert – bitte erneut prüfen.'}; $('#beanImportApply', modal).disabled = true; const preview = $('#beanImportPreview'); if (preview) { preview.innerHTML = ''; preview.hidden = true; } status('Text wurde geändert. Bitte „Angaben erkennen“ wählen, um die korrigierte Fassung auszuwerten.', 'ocr'); });
     $('#beanImportPastedText', modal).addEventListener('input', () => { recognized = {}; importValidation = {state:'uncertain',message:'Eingefügter Text geändert – bitte mit der Schaltfläche prüfen.'}; $('#beanImportApply', modal).disabled = true; });
   }
 
@@ -360,8 +357,8 @@
     }
   }
 
-  function analyzeText(method, feedbackNode) {
-    const report = message => { status(message, method); if (feedbackNode) feedbackNode.textContent = message; };
+  function analyzeText(method) {
+    const report = message => status(message, method);
     if (!method) {
       const sourceType = sourceInfo.type || '';
       method = sourceType === 'Foto/Bilddateien' ? 'ocr' : /^(Webseite|Webseitentext)/.test(sourceType) ? 'website' : 'barcode';
@@ -381,9 +378,11 @@
     }
     importValidation = classifyBeanSource(raw, sourceProductMeta);
     renderPreview(method);
-    if (importValidation.state === 'rejected') report(importValidation.message);
-    else if (importValidation.state === 'uncertain') report(importValidation.message);
-    else report(Object.keys(recognized).length ? Object.keys(recognized).length + ' Angaben erkannt. ' + importValidation.message : 'Kaffee-Bezug erkannt, aber noch keine Bohnenfelder eindeutig zugeordnet. Bitte Text ergänzen.');
+    if (importValidation.state === 'rejected' || importValidation.state === 'uncertain') {
+      report('Prüfung abgeschlossen. Bitte den Hinweis direkt unter den erkannten Angaben beachten.');
+    } else {
+      report(Object.keys(recognized).length ? Object.keys(recognized).length + ' Angaben erkannt. ' + importValidation.message : 'Kaffee-Bezug erkannt, aber noch keine Bohnenfelder eindeutig zugeordnet. Bitte Text ergänzen.');
+    }
   }
 
   async function fetchWebsite() {
