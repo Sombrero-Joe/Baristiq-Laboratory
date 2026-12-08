@@ -47,7 +47,7 @@ textarea{min-height:90px}.filelabel{font-size:16px;color:var(--fg);font-weight:6
 .component-entry-sticky [data-component-row]{margin:8px 0 0}
  .record-view-row{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1.2fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.record-view-row b{color:var(--mut);font-weight:600}.record-view-row span{white-space:pre-wrap;overflow-wrap:anywhere}.record-view .row{margin-top:14px;flex-wrap:wrap}
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.6.0 · BUILD 424 · LABORATORY</div><nav id="nav"></nav>
+<div id="version">1.6.0 · BUILD 425 · LABORATORY</div><nav id="nav"></nav>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','grinders','scales','brewers'];
 const T={
@@ -796,6 +796,51 @@ function intelligentSensoryOutcomeCards(groups){
   return '<section class="c"><b>'+esc(card.bean)+' · Sensorisches Muster</b><div class="m">Innerhalb einer vergleichbaren Gruppe: '+card.good.length+' höher bewertete gegenüber '+card.low.length+' niedriger bewerteten Extraktionen. Ø Gesamtbewertung: '+nf(card.good.reduce((sum,shot)=>sum+Number(shot.rate),0)/card.good.length,1)+'/10 gegenüber '+nf(card.low.reduce((sum,shot)=>sum+Number(shot.rate),0)/card.low.length,1)+'/10.</div><div class="shot-series-comparison-scroll"><table class="shot-series-comparison-table"><thead><tr><th>Merkmal</th><th>Höher bewertet</th><th>Niedriger bewertet</th><th>Differenz</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="m">In Klammern steht die Zahl der tatsächlich vorhandenen sensorischen Bewertungen. Skala 1–5. Das ist ein beobachteter Zusammenhang in deinen Daten, kein Nachweis, dass das sensorische Merkmal die Gesamtbewertung verursacht hat.</div></section>';
  }).join('');
 }
+function intelligentGoalRecommendations(groups){
+ const selected=Array.isArray(db.baristiq?.personalTasteGoals)?db.baristiq.personalTasteGoals:[];
+ const goalDefs={
+  'less-acidity':{label:'Weniger Säure',key:'acidityIntensity',direction:-1},
+  'more-sweetness':{label:'Mehr Süße',key:'sweetness',direction:1},
+  'less-bitterness':{label:'Weniger Bitterkeit',key:'bitternessIntensity',direction:-1},
+  'more-body':{label:'Mehr Körper',key:'body',direction:1}
+ };
+ const params=[['Ausbeute','yield','g',0.1],['Dosis','dose','g',0.1],['Extraktionszeit','time','s',1],['Temperatur','temp','°C',0.5]];
+ const mean=(list,key)=>{const vals=list.map(s=>s[key]).filter(v=>v!==''&&v!==null&&v!==undefined&&Number.isFinite(Number(v))&&Number(v)>0).map(Number);return vals.length>=3?vals.reduce((a,b)=>a+b,0)/vals.length:null};
+ const results=[];
+ if(!selected.some(goal=>goalDefs[goal]))return results;
+ groups.filter(group=>group.length>=6).forEach(group=>{
+  const ordered=group.slice().sort((a,b)=>Number(b.rate)-Number(a.rate)),half=Math.floor(ordered.length/2),better=ordered.slice(0,half),lower=ordered.slice(-half);
+  if(better.length<3||lower.length<3)return;
+  const ratingGap=mean(better,'rate')-mean(lower,'rate');
+  if(ratingGap===null||ratingGap<1)return;
+  selected.forEach(goal=>{
+   const def=goalDefs[goal];if(!def)return;
+   const goodSense=mean(better,def.key),lowSense=mean(lower,def.key);
+   if(goodSense===null||lowSense===null||(goodSense-lowSense)*def.direction<0.5)return;
+   const candidates=params.map(([label,key,unit,step])=>{
+    const a=mean(better,key),b=mean(lower,key);
+    if(a===null||b===null)return null;
+    const relative=Math.abs(a-b)/Math.max(Math.abs(a),Math.abs(b),0.001);
+    return relative>=0.03?{label,key,unit,step,better:a,lower:b,relative}:null;
+   }).filter(Boolean).sort((a,b)=>b.relative-a.relative);
+   if(!candidates.length)return;
+   results.push({goal:def.label,bean:shotBeanData(group[0])?.name||group[0].snap?.beans||'Diese Bohne',better,lower,ratingGap,goodSense,lowSense,parameter:candidates[0]});
+  });
+ });
+ return results.sort((a,b)=>b.ratingGap-a.ratingGap).slice(0,3);
+}
+function intelligentGoalRecommendationHtml(groups){
+ const selected=Array.isArray(db.baristiq?.personalTasteGoals)?db.baristiq.personalTasteGoals:[];
+ const goalLabels={'less-acidity':'Weniger Säure','more-sweetness':'Mehr Süße','less-bitterness':'Weniger Bitterkeit','more-body':'Mehr Körper','more-intensity':'Mehr Kaffeeintensität','more-chocolate':'Mehr Schokoladennoten','more-nougat':'Mehr Nougatnoten','less-fruit':'Weniger fruchtige Noten','less-grain':'Weniger Getreide-/Malznoten','better-balance':'Mehr Ausgewogenheit'};
+ if(!selected.length)return '<div class="c m">Lege zuerst mindestens ein persönliches Geschmacksziel fest. Baristiq richtet konkrete Versuchsvorschläge daran aus.</div>';
+ const findings=intelligentGoalRecommendations(groups);
+ if(!findings.length)return '<div class="c m">Noch keine zielbezogene Empfehlung mit ausreichender Datenbasis. Dafür benötigt Baristiq mindestens sechs bewertete Extraktionen derselben Vergleichsgruppe, mindestens drei je Bewertungsgruppe, einen erkennbaren Unterschied beim gewählten Geschmacksziel und einen wiederkehrenden technischen Unterschied. Bis dahin bleibt es bei Beobachtungen statt konkreter Parameterempfehlungen.</div>';
+ return findings.map(item=>{
+  const p=item.parameter,mid=(p.better+p.lower)/2,trial=Math.round(mid/p.step)*p.step;
+  const target=p.key==='yield'?'Ausgabemenge':p.key==='dose'?'Dosis':p.key==='time'?'Extraktionszeit':'Temperatur';
+  return '<section class="c"><b>Versuchsvorschlag für: '+esc(item.goal)+'</b><div class="m">'+esc(item.bean)+' · '+item.better.length+' höher und '+item.lower.length+' niedriger bewertete Extraktionen · Unterschied der Gesamtbewertung im Mittel '+nf(item.ratingGap,1)+' Punkte.</div><div>In der höher bewerteten Gruppe lag der passende sensorische Wert bei '+nf(item.goodSense,1)+'/5, in der Vergleichsgruppe bei '+nf(item.lowSense,1)+'/5.</div><div class="m">Gleichzeitig unterschied sich '+esc(p.label)+': höher bewertete Gruppe Ø '+nf(p.better,2)+' '+p.unit+', Vergleichsgruppe Ø '+nf(p.lower,2)+' '+p.unit+'.</div><div><b>Vorsichtiger nächster Test:</b> Behalte die übrigen Bedingungen möglichst konstant und teste '+target+' zunächst in Richtung des beobachteten besseren Bereichs. Ein möglicher Zwischenwert wäre etwa '+nf(trial,2)+' '+p.unit+'.</div><div class="m">Das ist eine prüfbare Arbeitshypothese, keine bewiesene Ursache. Der Vorschlag gilt nur für diese Vergleichsgruppe und wird erst nach einer anschließenden Extraktion und Geschmacksbewertung bestätigt oder verworfen.</div></section>';
+ }).join('');
+}
 function intelligentShotPressure(shot){
  const phases=Array.isArray(shot.espressoPhaseValues)?shot.espressoPhaseValues:[];
  if(phases.length){
@@ -888,7 +933,7 @@ if(!rated.length)return h+'<div class="c m">Sobald du Kaffeeextraktionen bewerte
 h+='<h3>Ursachenanalyse – mögliche Einflussfaktoren</h3>';
 if(causes.length)h+=causes.map(x=>'<div class="c"><b>'+esc(x.bean)+': bessere und schwächere Ergebnisse unterscheiden sich</b><div>Die höher bewertete Gruppe liegt im Mittel '+nf(x.rateGap,1)+' Punkte über der Vergleichsgruppe.</div><div class="m">Auffälligster dokumentierter Unterschied: '+x.m.label+' – höher bewertete Gruppe Ø '+nf(x.m.good,2)+' '+x.m.unit+', niedrigere Gruppe Ø '+nf(x.m.low,2)+' '+x.m.unit+'.</div><div><b>Mögliche Erklärung:</b> '+x.m.label+' könnte zum Ergebnis beigetragen haben. Andere gleichzeitig veränderte Faktoren – etwa Verteilung, Tampen, Bohnenalter oder Wasser – sind damit nicht ausgeschlossen.</div><div class="m"><b>Nächster Schritt:</b> Wiederhole zunächst die besser bewertete Einstellung. Verändere danach nur '+x.m.label+' in einem kleinen, dokumentierten Schritt und vergleiche mindestens zwei Wiederholungen.</div></div>').join('');
 else h+='<div class="c m">Noch kein ausreichend klares Muster für eine Ursachenhypothese. Dafür braucht Baristiq mindestens drei bewertete Extraktionen unter vergleichbaren Bedingungen und erkennbare Bewertungsunterschiede. Bis dahin werden keine Ursachen erfunden.</div>';
-h+='<h3>Sensorische Muster in höher bewerteten Extraktionen</h3>';const sensoryOutcomes=intelligentSensoryOutcomeCards(groups);h+=sensoryOutcomes||'<div class="c m">Für einen sensorischen Vergleich werden mindestens vier bewertete Extraktionen unter vergleichbaren Bedingungen sowie jeweils mindestens zwei verwertbare Bewertungen pro Vergleichsgruppe benötigt. Noch liegen keine ausreichenden Daten vor.</div>';h+='<h3>Wiederholbarkeit</h3>';
+h+='<h3>Sensorische Muster in höher bewerteten Extraktionen</h3>';const sensoryOutcomes=intelligentSensoryOutcomeCards(groups);h+=sensoryOutcomes||'<div class="c m">Für einen sensorischen Vergleich werden mindestens vier bewertete Extraktionen unter vergleichbaren Bedingungen sowie jeweils mindestens zwei verwertbare Bewertungen pro Vergleichsgruppe benötigt. Noch liegen keine ausreichenden Daten vor.</div>';h+='<h3>Persönliche Versuchsempfehlungen</h3>';h+=intelligentGoalRecommendationHtml(groups);h+='<h3>Wiederholbarkeit</h3>';
 h+=groups.length?groups.map(intelligentRepeatabilityCard).join(''):'<div class="c m">Noch keine Vergleichsgruppe mit mindestens drei bewerteten Extraktionen unter ähnlichen Bedingungen. Lege eine Versuchsreihe an und halte Bohne, Gerät, Getränketyp und Mühle möglichst konstant.</div>';
 h+='<h3>Konkreter nächster Versuch</h3>';
 if(causes.length){const x=causes[0];h+='<div class="c"><b>Empfohlener nächster Versuch</b><ol><li>Nutze die besser bewertete Extraktion als Referenz.</li><li>Wiederhole sie möglichst unverändert, um die Reproduzierbarkeit zu prüfen.</li><li>Verändere anschließend ausschließlich '+x.m.label+' leicht gegenüber der Referenz.</li><li>Bewerte Geschmack und Extraktion getrennt und vergleiche beide Ergebnisse.</li></ol><div class="m">Baristiq empfiehlt hier einen kontrollierten Versuch, keine automatische Maschinenänderung.</div></div>'}
@@ -2173,7 +2218,7 @@ document.addEventListener('focusin',event=>{
 
 render();
 </script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="./bean-import.js?v=424"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="./bean-import.js?v=425"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
