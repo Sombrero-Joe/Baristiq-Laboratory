@@ -47,7 +47,7 @@ textarea{min-height:90px}.filelabel{font-size:16px;color:var(--fg);font-weight:6
 .component-entry-sticky [data-component-row]{margin:8px 0 0}
  .record-view-row{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1.2fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.record-view-row b{color:var(--mut);font-weight:600}.record-view-row span{white-space:pre-wrap;overflow-wrap:anywhere}.record-view .row{margin-top:14px;flex-wrap:wrap}
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.6.0 · BUILD 434 · LABORATORY</div><nav id="nav"></nav>
+<div id="version">1.6.0 · BUILD 435 · LABORATORY</div><nav id="nav"></nav>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','grinders','scales','brewers'];
 const T={
@@ -857,16 +857,63 @@ function intelligentPersonalExperienceMatch(goalKey,bean,parameterKey){
  if(!goalKey||!normalizedBean||!parameterKey)return null;
  return intelligentRepeatedRecommendationPatterns().find(pattern=>pattern.goalKey===goalKey&&pattern.bean.toLocaleLowerCase('de-DE')===normalizedBean&&pattern.parameterKey===parameterKey)||null;
 }
+function intelligentBeanAgeAnalysisHtml(){
+ const definitions=[['roastDate','seit dem Röstdatum'],['openingDate','seit dem Öffnen der Packung']];
+ const groups=new Map();
+ const valid=value=>value!==''&&value!==null&&value!==undefined&&Number.isFinite(Number(value))&&Number(value)>0;
+ (db.shots||[]).forEach(shot=>{
+  const bean=shotBeanData(shot),identity=beanIdentity(bean);
+  if(!identity||!shot.date||!valid(shot.rate)||!valid(shot.time)||!valid(shot.dose)||!valid(shot.yield)||!shot.grinders||!String(shot.grind||'').trim())return;
+  const grinder=find('grinders',shot.grinders),scale=gcal(grinder);
+  if(!scale||!Number.isFinite(gidx(scale,shot.grind)))return;
+  const method=canonicalMethod(shot.method||''),pressure=method==='Siebträgermaschine'?intelligentShotPressure(shot):null;
+  const key=[identity,shot.grinders,shot.machines||shot.brewers||shot.deviceModel||'',method,shot.drinkType||'',shot.recipeId||shot.recipeSnapshot?.id||shot.recipeNameSnapshot||'',Number(shot.dose),Number(shot.yield),shot.temp??'',shot.waterId||shot.waterSnapshot?.id||shot.waterSnapshot?.name||shot.waterName||'',pressure??''].join('|');
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push({shot,bean,grinder,scale,pressure});
+ });
+ const cards=[];
+ definitions.forEach(([dateKey,label])=>{
+  groups.forEach(items=>{
+   const dated=items.map(item=>({...item,age:shotBeanAgeDays(item.shot,dateKey)})).filter(item=>item.age!==null&&item.age>=0).sort((a,b)=>a.age-b.age||String(a.shot.date).localeCompare(String(b.shot.date)));
+   if(dated.length<6||dated[dated.length-1].age-dated[0].age<14)return;
+   const early=dated.slice(0,3),late=dated.slice(-3);
+   if(early[2].age>=late[0].age)return;
+   const avg=(list,key)=>list.reduce((sum,item)=>sum+Number(item.shot[key]),0)/list.length;
+   const earlyRate=avg(early,'rate'),lateRate=avg(late,'rate'),earlyTime=avg(early,'time'),lateTime=avg(late,'time');
+   const earlyGrind=early.map(item=>gidx(item.scale,item.shot.grind)),lateGrind=late.map(item=>gidx(item.scale,item.shot.grind));
+   const allGrinds=earlyGrind.concat(lateGrind),grindSpread=Math.max(...allGrinds)-Math.min(...allGrinds);
+   const sameGrind=grindSpread<1e-8,grindShift=lateGrind.reduce((sum,value)=>sum+value,0)/lateGrind.length-earlyGrind.reduce((sum,value)=>sum+value,0)/earlyGrind.length;
+   const timeChange=(lateTime-earlyTime)/Math.max(earlyTime,0.001),ratingChange=lateRate-earlyRate;
+   let interpretation='Die Daten zeigen bisher keine ausreichend deutliche Veränderung der Extraktionszeit oder der Bewertung.';
+   let hint='';
+   if(Math.abs(ratingChange)>=0.7&&Math.abs(timeChange)>=0.08){
+    interpretation='Mit zunehmendem Bohnenalter veränderten sich sowohl die mittlere Extraktionszeit als auch die durchschnittliche Bewertung. Das ist ein beobachteter Zusammenhang, kein Beweis für eine Ursache.';
+    if(sameGrind&&ratingChange<0&&timeChange<0)hint='Bei gleichbleibendem Mahlgrad wurde die Extraktion schneller und zugleich niedriger bewertet. Ein vorsichtiger Einzeltest etwas feiner könnte sinnvoll sein.';
+    else if(sameGrind&&ratingChange<0&&timeChange>0)hint='Bei gleichbleibendem Mahlgrad wurde die Extraktion langsamer und zugleich niedriger bewertet. Ein vorsichtiger Einzeltest etwas gröber könnte sinnvoll sein.';
+    else if(!sameGrind)hint='Der Mahlgrad wurde im Verlauf ebenfalls verändert. Baristiq zeigt deshalb die tatsächlich dokumentierte Entwicklung, leitet daraus aber keine zusätzliche Richtungsempfehlung ab.';
+   }else if(!sameGrind&&Math.abs(grindShift)>=1){
+    const directionKnown=['Größere Position = gröber','Größere Position = feiner'].includes(items[0].grinder.direction),direction=grindShift>0?(items[0].grinder.direction==='Größere Position = gröber'?'gröber':'feiner'):(items[0].grinder.direction==='Größere Position = gröber'?'feiner':'gröber');
+    hint=directionKnown?'Deine dokumentierten Einstellungen wurden im späteren Zeitraum im Mittel '+direction+' gewählt. Das ist zunächst nur eine Beschreibung deiner bisherigen Anpassungen.':'Die dokumentierten Mahlgradeinstellungen haben sich verändert; die Einstellrichtung der Mühle ist aber nicht sicher hinterlegt.';
+   }
+   const beanName=String(dated[0].bean.name||'Kaffeebohne');
+   const grindText=sameGrind?'Mahlgrad unverändert ('+esc(String(early[0].shot.grind))+')':'Mahlgrad im Verlauf verändert';
+   cards.push('<section class="c"><b>'+esc(beanName)+' · '+label+'</b><div class="m">'+dated.length+' vergleichbare Extraktionen · Bohnenalter '+dated[0].age+' bis '+dated[dated.length-1].age+' Tage</div><div>Frühe drei Extraktionen: Ø '+nf(earlyTime,1)+' s und '+nf(earlyRate,1)+'/10 · spätere drei: Ø '+nf(lateTime,1)+' s und '+nf(lateRate,1)+'/10.</div><div class="m">'+grindText+' · Dosis, Ausgabemenge, Gerät, Mühle und weitere dokumentierte Vergleichsbedingungen gleich gehalten.</div><div>'+esc(interpretation)+'</div>'+(hint?'<div class="m"><b>Vorsichtiger Hinweis:</b> '+esc(hint)+'</div>':'')+'<div class="m">Verglichen werden die drei frühesten mit den drei spätesten dokumentierten Extraktionen. Mindestens sechs Einträge und 14 Tage Altersunterschied sind erforderlich. Röstdatum und Öffnungsdatum werden getrennt betrachtet.</div></section>');
+  });
+ });
+ if(!cards.length)return '<section class="c"><b>Zeitliche Bohnenentwicklung</b><div class="m">Noch keine belastbare Vergleichsgruppe. Baristiq benötigt mindestens sechs Extraktionen derselben Bohne mit derselben Mühle und denselben dokumentierten Ausgangsbedingungen sowie mindestens 14 Tage Abstand beim Röstdatum oder Öffnungsdatum. Mahlgrad, Extraktionszeit und Geschmacksbewertung müssen eingetragen sein.</div></section>';
+ return '<section class="c"><b>Zeitliche Bohnenentwicklung</b><div class="m">Baristiq prüft im Hintergrund, ob sich Extraktionszeit und persönliche Bewertung mit zunehmendem Abstand zum Röstdatum oder zum Öffnen der Packung verändern.</div>'+cards.join('')+'</section>';
+}
 function intelligentGoalRecommendationHtml(groups){
  const selected=Array.isArray(db.baristiq?.personalTasteGoals)?db.baristiq.personalTasteGoals:[];
  const goalLabels={'less-acidity':'Weniger Säure','more-sweetness':'Mehr Süße','less-bitterness':'Weniger Bitterkeit','more-body':'Mehr Körper','more-intensity':'Mehr Kaffeeintensität','more-chocolate':'Mehr Schokoladennoten','more-nougat':'Mehr Nougatnoten','less-fruit':'Weniger fruchtige Noten','less-grain':'Weniger Getreide-/Malznoten','better-balance':'Mehr Ausgewogenheit'};
- if(!selected.length)return '<div class="c m">Lege zuerst mindestens ein persönliches Geschmacksziel fest. Baristiq richtet konkrete Versuchsvorschläge daran aus.</div>';
+ const ageAnalysis=intelligentBeanAgeAnalysisHtml();
+ if(!selected.length)return ageAnalysis+'<div class="c m">Lege zuerst mindestens ein persönliches Geschmacksziel fest. Baristiq richtet konkrete Versuchsvorschläge daran aus.</div>';
  const findings=intelligentGoalRecommendations(groups);
  const contextSummary=findings.contextSummary||{blockedGroups:0,reasons:[],limitations:[]};
  const contextNotice=contextSummary.blockedGroups?'<div class="c m"><b>Einige Vergleiche wurden vorsichtshalber nicht für Empfehlungen verwendet.</b> '+contextSummary.blockedGroups+' Vergleichsgruppe(n): '+contextSummary.reasons.map(esc).join('; ')+'. Bitte vergleiche möglichst Extraktionen mit gleichen Ausgangsbedingungen.</div>':'';
  const contextLimitations=contextSummary.limitations.length?'<div class="c m">Einschränkung der Datenbasis: '+contextSummary.limitations.map(esc).join('; ')+'. Diese Bedingungen konnten nicht geprüft werden.</div>':'';
- if(!findings.length)return contextNotice+contextLimitations+'<div class="c m">Noch keine zielbezogene Empfehlung mit ausreichender Datenbasis. Dafür benötigt Baristiq mindestens sechs bewertete Extraktionen derselben Vergleichsgruppe, mindestens drei je Bewertungsgruppe, einen erkennbaren Unterschied beim gewählten Geschmacksziel und einen wiederkehrenden technischen Unterschied. Bis dahin bleibt es bei Beobachtungen statt konkreter Parameterempfehlungen.</div>';
- return contextNotice+contextLimitations+findings.map(item=>{
+ if(!findings.length)return ageAnalysis+contextNotice+contextLimitations+'<div class="c m">Noch keine zielbezogene Empfehlung mit ausreichender Datenbasis. Dafür benötigt Baristiq mindestens sechs bewertete Extraktionen derselben Vergleichsgruppe, mindestens drei je Bewertungsgruppe, einen erkennbaren Unterschied beim gewählten Geschmacksziel und einen wiederkehrenden technischen Unterschied. Bis dahin bleibt es bei Beobachtungen statt konkreter Parameterempfehlungen.</div>';
+ return ageAnalysis+contextNotice+contextLimitations+findings.map(item=>{
   const p=item.parameter,multipleParametersChanged=item.multipleParametersChanged===true,mid=(p.better+p.lower)/2,baseTrial=Math.round(mid/p.step)*p.step;
   const goalKey=({'Weniger Säure':'acidityIntensity','Mehr Süße':'sweetness','Weniger Bitterkeit':'bitternessIntensity','Mehr Körper':'body'})[item.goal]||'';
   const goalDirection=({'Weniger Säure':-1,'Mehr Süße':1,'Weniger Bitterkeit':-1,'Mehr Körper':1})[item.goal]||0;
@@ -2328,7 +2375,7 @@ document.addEventListener('focusin',event=>{
 
 render();
 </script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="./bean-import.js?v=434"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="./bean-import.js?v=435"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
