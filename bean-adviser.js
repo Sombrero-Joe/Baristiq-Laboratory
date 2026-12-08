@@ -34,10 +34,10 @@ function beanAdviserView(){
  '<label>Unbedingt erwünschte Aromen (Muss-Kriterien) <button type="button" data-a="ba-lexicon-help" data-topic="aroma" data-field="mustHave">Kaffeewissen</button><textarea name="mustHave" rows="2" placeholder="Was sollte unbedingt erkennbar sein">'+baEsc(p.mustHave||'')+'</textarea></label>'+
  '<label>Weitere erwünschte Aromen (Wunsch-Kriterien) <button type="button" data-a="ba-lexicon-help" data-topic="aroma" data-field="wanted">Kaffeewissen</button><textarea name="wanted" rows="2" placeholder="Meine bevorzugten Aromen">'+baEsc(p.wanted||'')+'</textarea></label>'+
  '<label>Diese Aromen möchte ich möglichst vermeiden (z. B. starke Fruchtigkeit, florale Noten) <button type="button" data-a="ba-lexicon-help" data-topic="aroma" data-field="avoided">Kaffeewissen</button><textarea name="avoided" rows="2" placeholder="Was ich eher nicht mag">'+baEsc(p.avoided||'')+'</textarea></label>'+
- baSelect('acidity','Bevorzugte Säure',['Sehr gering','Gering','Ausgewogen','Deutlich'],p.acidity||'')+
- baSelect('body','Bevorzugter Körper',['Leicht','Mittel','Kräftig','Sehr kräftig'],p.body||'')+
- baSelect('sweetness','Bevorzugte Süße',['Wenig','Mittel','Ausgeprägt'],p.sweetness||'')+
- baSelect('bitterness','Bevorzugte Bitterkeit',['Sehr gering','Gering','Ausgewogen','Kräftig'],p.bitterness||'')+
+ baSelect('acidity','Bevorzugte Säure',['Sehr gering','Gering','Ausgewogen','Deutlich'],p.acidity||'')+'<button type="button" data-a="ba-lexicon-help" data-topic="acidity" data-field="acidity">Kaffeewissen: Säure</button>'+
+ baSelect('body','Bevorzugter Körper',['Leicht','Mittel','Kräftig','Sehr kräftig'],p.body||'')+'<button type="button" data-a="ba-lexicon-help" data-topic="body" data-field="body">Kaffeewissen: Körper</button>'+
+ baSelect('sweetness','Bevorzugte Süße',['Wenig','Mittel','Ausgeprägt'],p.sweetness||'')+'<button type="button" data-a="ba-lexicon-help" data-topic="sweetness" data-field="sweetness">Kaffeewissen: Süße</button>'+
+ baSelect('bitterness','Bevorzugte Bitterkeit',['Sehr gering','Gering','Ausgewogen','Kräftig'],p.bitterness||'')+'<button type="button" data-a="ba-lexicon-help" data-topic="bitterness" data-field="bitterness">Kaffeewissen: Bitterkeit</button>'+
  '<div class="row"><button class="p" type="button" data-a="ba-save-profile">Geschmacksprofil speichern</button></div></form>'+
  '<h2><span>2. Einen Kaffee beurteilen</span></h2>'+
  '<form id="ba-coffee" class="c">'+
