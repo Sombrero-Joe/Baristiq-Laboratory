@@ -1,0 +1,91 @@
+/* Baristiq – Persönlicher Bohnen-Einkaufsberater
+   Lokale, regelbasierte Erstversion. Keine externen KI-Dienste. */
+function ensureBeanAdviserData(){
+ if(!db.beanAdviser||typeof db.beanAdviser!=='object')db.beanAdviser={};
+ if(!db.beanAdviser.profile)db.beanAdviser.profile={};
+ if(!Array.isArray(db.beanAdviser.coffees))db.beanAdviser.coffees=[];
+ return db.beanAdviser;
+}
+function baEsc(value){return esc(String(value??''));}
+function baSelect(name,label,options,value=''){
+ return '<label>'+label+'<select name="'+name+'"><option value="">Bitte auswählen</option>'+options.map(x=>'<option value="'+baEsc(x)+'"'+(value===x?' selected':'')+'>'+baEsc(x)+'</option>').join('')+'</select></label>';
+}
+function beanAdviserView(){
+ const data=ensureBeanAdviserData(),p=data.profile;
+ const coffeeRows=data.coffees.slice().reverse().map(c=>{
+  const result=c.assessment||{};
+  return '<div class="c"><b>'+baEsc(c.name||'Unbenannter Kaffee')+'</b>'+
+   '<div class="m">'+[c.roast,c.country,c.processing].filter(Boolean).map(baEsc).join(' · ')+'</div>'+
+   (result.summary?'<p>'+baEsc(result.summary)+'</p>':'')+
+   (result.matches?.length?'<div class="m">Passende Hinweise: '+result.matches.map(baEsc).join(', ')+'</div>':'')+
+   (result.conflicts?.length?'<div class="m">Mögliche Abweichungen: '+result.conflicts.map(baEsc).join(', ')+'</div>':'')+
+   (result.unknowns?.length?'<div class="m">Nicht angegeben / einzuordnen: '+result.unknowns.map(baEsc).join(', ')+'</div>':'')+
+   (c.beanId?'<div class="m">Bereits in „Meine Kaffeebohnen“ übernommen.</div>':'<div class="row"><button type="button" data-a="ba-transfer" data-id="'+baEsc(c.id)+'">In Bohnenverwaltung übernehmen</button></div>')+
+   '<div class="row"><button type="button" data-a="ba-delete" data-id="'+baEsc(c.id)+'">Eintrag löschen</button></div></div>';
+ }).join('');
+ return '<h1>Mein persönlicher Bohnen-Einkaufsberater</h1>'+
+ '<p class="m">Finde Kaffeebohnen, deren Eigenschaften zu deinem Geschmack passen. Baristiq bewertet die Angaben, die du auf einer Verpackung oder Produktseite findest – herstellerunabhängig und vollständig lokal.</p>'+
+ '<h2><span>1. Mein Geschmacksprofil</span></h2>'+
+ '<form id="ba-profile" class="c">'+
+ '<label>Diese Aromen suche ich besonders (z. B. Schokolade, Kakao, Nougat, Nuss, Karamell)<textarea name="wanted" rows="2" placeholder="Meine bevorzugten Aromen">'+baEsc(p.wanted||'')+'</textarea></label>'+
+ '<label>Diese Aromen möchte ich möglichst vermeiden (z. B. starke Fruchtigkeit, florale Noten)<textarea name="avoided" rows="2" placeholder="Was ich eher nicht mag">'+baEsc(p.avoided||'')+'</textarea></label>'+
+ baSelect('acidity','Bevorzugte Säure',['Sehr gering','Gering','Ausgewogen','Deutlich'],p.acidity||'')+
+ baSelect('body','Bevorzugter Körper',['Leicht','Mittel','Kräftig','Sehr kräftig'],p.body||'')+
+ baSelect('sweetness','Bevorzugte Süße',['Wenig','Mittel','Ausgeprägt'],p.sweetness||'')+
+ baSelect('bitterness','Bevorzugte Bitterkeit',['Sehr gering','Gering','Ausgewogen','Kräftig'],p.bitterness||'')+
+ '<div class="row"><button class="p" type="button" data-a="ba-save-profile">Geschmacksprofil speichern</button></div></form>'+
+ '<h2><span>2. Einen Kaffee beurteilen</span></h2>'+
+ '<form id="ba-coffee" class="c">'+
+ '<label>Name / Bezeichnung<input name="name" required placeholder="z. B. Espresso-Mischung"></label>'+
+ '<div class="g"><label>Arabica-Anteil (%)<input name="ara" type="number" min="0" max="100" step="1" placeholder="z. B. 70"></label><label>Robusta-Anteil (%)<input name="rob" type="number" min="0" max="100" step="1" placeholder="z. B. 30"></label></div>'+
+ '<div class="g"><label>Herkunftsland<input name="country" placeholder="z. B. Brasilien"></label><label>Region<input name="region" placeholder="Optional"></label></div>'+
+ '<label>Anbauhöhe<input name="altitude" placeholder="z. B. 1.000–1.400 m"></label>'+
+ '<label>Varietät<input name="variety" placeholder="z. B. Bourbon, Caturra"></label>'+
+ '<label>Aufbereitung<input name="processing" placeholder="z. B. washed, natural, honey"></label>'+
+ baSelect('roast','Röstgrad',['Hell','Mittel','Dunkel'])+
+ '<label>Geschmacksbeschreibung auf der Packung / Produktseite<textarea name="notes" rows="3" placeholder="z. B. dunkle Schokolade, Haselnuss, wenig Säure"></textarea></label>'+
+ '<label>Röstdatum<input name="roastDate" type="date"></label>'+
+ '<div class="row"><button class="p" type="button" data-a="ba-assess">Kaffee mit meinem Profil vergleichen</button></div>'+
+ '</form>'+
+ '<h2><span>3. Meine beurteilten Kaffees</span></h2>'+
+ (coffeeRows||'<div class="c m">Noch keine Kaffees beurteilt. Erfasse oben die Angaben einer Verpackung oder Produktseite.</div>')+
+ '<div class="c m"><b>So arbeitet die Bewertung</b><br>Baristiq gleicht deine gewünschten und zu vermeidenden Aromabegriffe mit der Produktbeschreibung ab. Weitere Angaben wie Röstgrad, Herkunft, Varietät und Aufbereitung liefern fachliche Orientierung, aber keine sicheren Geschmacksversprechen. Fehlende Informationen werden ausdrücklich als unbekannt behandelt.</div>';
+}
+function baReadForm(form){const out={};new FormData(form).forEach((value,key)=>out[key]=String(value).trim());return out;}
+function baTokens(text){return String(text||'').toLocaleLowerCase('de-DE').split(/[;,/|]+/).map(x=>x.trim()).filter(Boolean);}
+function baAssess(coffee,profile){
+ const notes=String(coffee.notes||'').toLocaleLowerCase('de-DE');
+ const wanted=baTokens(profile.wanted),avoided=baTokens(profile.avoided);
+ const matches=wanted.filter(x=>notes.includes(x)),conflicts=avoided.filter(x=>notes.includes(x));
+ const unknowns=[];
+ [['Arabica-/Robusta-Anteil',coffee.ara===''&&coffee.rob===''],['Herkunft',!coffee.country],['Anbauhöhe',!coffee.altitude],['Varietät',!coffee.variety],['Aufbereitung',!coffee.processing],['Röstgrad',!coffee.roast],['Geschmacksbeschreibung',!coffee.notes],['Röstdatum',!coffee.roastDate]].forEach(([label,missing])=>{if(missing)unknowns.push(label)});
+ let summary='Die Angaben reichen für eine erste Orientierung. Eine sichere Vorhersage des späteren Geschmacks ist nicht möglich.';
+ if(matches.length&&!conflicts.length)summary='Die Produktbeschreibung enthält mehrere deiner gewünschten Aromahinweise. Das ist eine positive Übereinstimmung, aber noch keine Garantie für das Geschmacksergebnis.';
+ else if(conflicts.length&&!matches.length)summary='Die Beschreibung enthält Aromen, die du vermeiden möchtest. Prüfe, ob diese Hinweise für dich ein Ausschlusskriterium sind.';
+ else if(matches.length&&conflicts.length)summary='Die Beschreibung enthält sowohl gewünschte als auch unerwünschte Aromen. Entscheidend ist, welche davon für dich stärker gewichtet werden.';
+ else if(!wanted.length&&!avoided.length)summary='Du hast noch keine konkreten Aromawünsche hinterlegt. Ergänze dein Geschmacksprofil für eine persönliche Einschätzung.';
+ if(coffee.roast==='Dunkel')unknowns.push('Ein dunkler Röstgrad allein belegt weder geringe Säure noch einen kräftigen Körper');
+ if(coffee.processing)unknowns.push('Aufbereitung ist nur ein Tendenzhinweis, keine Geschmackszusage');
+ return {matches,conflicts,unknowns,summary};
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a^="ba-"]');if(!b)return;
+ const action=b.dataset.a,id=b.dataset.id,data=ensureBeanAdviserData();
+ if(action==='ba-save-profile'){
+  const form=document.getElementById('ba-profile');if(!form)return;
+  data.profile=baReadForm(form);save();render();return;
+ }
+ if(action==='ba-assess'){
+  const form=document.getElementById('ba-coffee');if(!form)return;
+  const coffee=baReadForm(form);if(!coffee.name){form.elements.name.focus();return;}
+  coffee.id=uid();coffee.createdAt=new Date().toISOString();coffee.assessment=baAssess(coffee,data.profile);data.coffees.push(coffee);save();render();return;
+ }
+ if(action==='ba-transfer'){
+  const coffee=data.coffees.find(x=>String(x.id)===String(id));if(!coffee||coffee.beanId)return;
+  const bean={id:uid(),name:coffee.name,ara:coffee.ara,rob:coffee.rob,roast:coffee.roast,country:coffee.country,region:coffee.region,variety:coffee.variety,processing:coffee.processing,roastDate:coffee.roastDate,note:[coffee.altitude?'Anbauhöhe: '+coffee.altitude:'',coffee.notes||''].filter(Boolean).join(' · '),createdAt:new Date().toISOString()};
+  db.beans.push(bean);coffee.beanId=bean.id;save();render();return;
+ }
+ if(action==='ba-delete'){
+  data.coffees=data.coffees.filter(x=>String(x.id)!==String(id));save();render();return;
+ }
+});
