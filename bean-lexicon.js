@@ -1495,6 +1495,53 @@ BA_LEXICON_ENTRIES.push(...[
     ]
   }
 ]);
+BA_LEXICON_ENTRIES.push(...[
+  {
+    "id": "origin-overview",
+    "cat": "Herkunft",
+    "title": "Herkunft und Anbauregion",
+    "short": "Land und Region liefern Hinweise, aber keine sichere Geschmacksbeschreibung.",
+    "meaning": "Die Herkunft nennt das Land oder die konkrete Region, in der der Kaffee angebaut wurde.",
+    "how": "Klima, Boden, Höhenlage, Varietät, Ernte, Aufbereitung und lokale Anbaupraxis unterscheiden sich selbst innerhalb eines Landes.",
+    "effects": "Regionale Beschreibungen können typische Tendenzen zeigen. Sie dürfen nicht als Garantie für Schokolade, Frucht, Säure oder Körper verstanden werden.",
+    "forWho": "Für alle, die Länder- und Regionsangaben auf Kaffeepackungen besser einordnen möchten.",
+    "confidence": "Gut belegt",
+    "mappings": [],
+    "sources": [
+      "ITC"
+    ]
+  },
+  {
+    "id": "variety-overview",
+    "cat": "Varietät",
+    "title": "Varietät – was bedeutet das?",
+    "short": "Eine Varietät beschreibt eine bestimmte genetische Linie oder kultivierte Form einer Kaffeeart.",
+    "meaning": "Arabica und Canephora sind Kaffeearten. Innerhalb dieser Arten gibt es zahlreiche Varietäten und Züchtungslinien.",
+    "how": "Varietäten entstehen durch natürliche Mutation, Selektion und gezielte Züchtung. Sie unterscheiden sich unter anderem in Wuchs, Ertrag, Reifezeit und Krankheitsresistenz.",
+    "effects": "Genetik kann Eigenschaften der Pflanze und das Potenzial in der Tasse beeinflussen. Der konkrete Geschmack hängt aber stark von Standort, Ernte, Aufbereitung und Röstung ab.",
+    "forWho": "Für alle, die Sortennamen wie Bourbon, Caturra oder SL28 verstehen möchten.",
+    "confidence": "Gut belegt",
+    "mappings": [],
+    "sources": [
+      "WCR"
+    ]
+  },
+  {
+    "id": "processing-overview",
+    "cat": "Aufbereitung",
+    "title": "Aufbereitung – was geschieht nach der Ernte?",
+    "short": "Die Aufbereitung trennt die Kaffeebohne von den Fruchtschichten und bereitet sie für die Lagerung vor.",
+    "meaning": "Aufbereitung bezeichnet die Verarbeitung der geernteten Kaffeekirschen bis zum getrockneten Rohkaffee.",
+    "how": "Je nach Verfahren werden Fruchthaut, Fruchtfleisch und Schleimschicht zu unterschiedlichen Zeitpunkten entfernt. Fermentation und Trocknung werden gesteuert.",
+    "effects": "Die Verfahren können Aroma, Süße, Fruchtigkeit und Körper beeinflussen. Sie bestimmen den Geschmack aber nicht allein.",
+    "forWho": "Besonders hilfreich, um Begriffe wie Washed, Natural, Honey oder Anaerobic zu verstehen.",
+    "confidence": "Gut belegt",
+    "mappings": [],
+    "sources": [
+      "ITC"
+    ]
+  }
+]);
 const BA_LEXICON_CATEGORIES=[...new Set(BA_LEXICON_ENTRIES.map(x=>x.cat))];
 const BA_LEXICON_META={version:'1.0',updatedAt:'08.12.2026',editorialStatus:'Redaktionelle Erstfassung; fachliche Quellen je Eintrag dokumentiert.'};
 const BA_LEXICON_SOURCES={WCR:{name:'World Coffee Research – Coffee Varieties Catalog',url:'https://worldcoffeeresearch.org/resources/coffee-varieties-catalog'},ITC:{name:'International Trade Centre – The Coffee Guide',url:'https://www.intracen.org/resources/publications/the-coffee-guide'},SCA:{name:'Specialty Coffee Association – Fachwissen und Sensorik',url:'https://sca.coffee/'} };
