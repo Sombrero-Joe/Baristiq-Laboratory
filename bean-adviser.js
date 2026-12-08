@@ -27,12 +27,13 @@ function beanAdviserView(){
    '<div class="row"><button type="button" data-a="ba-delete" data-id="'+baEsc(c.id)+'">Eintrag löschen</button></div></div>';
  }).join('');
  return '<h1>Mein persönlicher Bohnen-Einkaufsberater</h1>'+
+ '<div class="c"><b>Kaffeewissen & Lexikon</b><p class="m">Verstehe Kaffeeangaben und lerne, was sie für deinen Geschmack bedeuten. Das Lexikon ist direkt mit deinem Geschmacksprofil verbunden.</p><div class="row"><button type="button" class="p" data-a="ba-lexicon-help" data-topic="" data-field="">Kaffeewissen & Lexikon öffnen</button></div></div>'+
  '<p class="m">Finde Kaffeebohnen, deren Eigenschaften zu deinem Geschmack passen. Baristiq bewertet die Angaben, die du auf einer Verpackung oder Produktseite findest – herstellerunabhängig und vollständig lokal.</p>'+
  '<h2><span>1. Mein Geschmacksprofil</span></h2>'+
  '<form id="ba-profile" class="c">'+
- '<label>Unbedingt erwünschte Aromen (Muss-Kriterien)<textarea name="mustHave" rows="2" placeholder="Was sollte unbedingt erkennbar sein">'+baEsc(p.mustHave||'')+'</textarea></label>'+
- '<label>Weitere erwünschte Aromen (Wunsch-Kriterien)<textarea name="wanted" rows="2" placeholder="Meine bevorzugten Aromen">'+baEsc(p.wanted||'')+'</textarea></label>'+
- '<label>Diese Aromen möchte ich möglichst vermeiden (z. B. starke Fruchtigkeit, florale Noten)<textarea name="avoided" rows="2" placeholder="Was ich eher nicht mag">'+baEsc(p.avoided||'')+'</textarea></label>'+
+ '<label>Unbedingt erwünschte Aromen (Muss-Kriterien) <button type="button" data-a="ba-lexicon-help" data-topic="aroma" data-field="mustHave">Kaffeewissen</button><textarea name="mustHave" rows="2" placeholder="Was sollte unbedingt erkennbar sein">'+baEsc(p.mustHave||'')+'</textarea></label>'+
+ '<label>Weitere erwünschte Aromen (Wunsch-Kriterien) <button type="button" data-a="ba-lexicon-help" data-topic="aroma" data-field="wanted">Kaffeewissen</button><textarea name="wanted" rows="2" placeholder="Meine bevorzugten Aromen">'+baEsc(p.wanted||'')+'</textarea></label>'+
+ '<label>Diese Aromen möchte ich möglichst vermeiden (z. B. starke Fruchtigkeit, florale Noten) <button type="button" data-a="ba-lexicon-help" data-topic="aroma" data-field="avoided">Kaffeewissen</button><textarea name="avoided" rows="2" placeholder="Was ich eher nicht mag">'+baEsc(p.avoided||'')+'</textarea></label>'+
  baSelect('acidity','Bevorzugte Säure',['Sehr gering','Gering','Ausgewogen','Deutlich'],p.acidity||'')+
  baSelect('body','Bevorzugter Körper',['Leicht','Mittel','Kräftig','Sehr kräftig'],p.body||'')+
  baSelect('sweetness','Bevorzugte Süße',['Wenig','Mittel','Ausgeprägt'],p.sweetness||'')+
@@ -42,11 +43,11 @@ function beanAdviserView(){
  '<form id="ba-coffee" class="c">'+
  '<label>Name / Bezeichnung<input name="name" required placeholder="z. B. Espresso-Mischung"></label>'+
  '<div class="g"><label>Arabica-Anteil (%)<input name="ara" type="number" min="0" max="100" step="1" placeholder="z. B. 70"></label><label>Robusta-Anteil (%)<input name="rob" type="number" min="0" max="100" step="1" placeholder="z. B. 30"></label></div>'+
- '<div class="g"><label>Herkunftsland<input name="country" placeholder="z. B. Brasilien"></label><label>Region<input name="region" placeholder="Optional"></label></div>'+
- '<label>Anbauhöhe<input name="altitude" placeholder="z. B. 1.000–1.400 m"></label>'+
- '<label>Varietät<input name="variety" placeholder="z. B. Bourbon, Caturra"></label>'+
- '<label>Aufbereitung<input name="processing" placeholder="z. B. washed, natural, honey"></label>'+
- baSelect('roast','Röstgrad',['Hell','Mittel','Dunkel'])+
+ '<div class="g"><label>Herkunftsland<input name="country" placeholder="z. B. Brasilien"></label><button type="button" data-a="ba-lexicon-help" data-topic="brazil">Kaffeewissen: Herkunft</button><label>Region<input name="region" placeholder="Optional"></label></div>'+
+ '<label>Anbauhöhe<input name="altitude" placeholder="z. B. 1.000–1.400 m"></label><button type="button" data-a="ba-lexicon-help" data-topic="altitude">Kaffeewissen: Anbauhöhe</button>'+
+ '<label>Varietät<input name="variety" placeholder="z. B. Bourbon, Caturra"></label><button type="button" data-a="ba-lexicon-help" data-topic="bourbon">Kaffeewissen: Varietäten</button>'+
+ '<label>Aufbereitung<input name="processing" placeholder="z. B. washed, natural, honey"></label><button type="button" data-a="ba-lexicon-help" data-topic="washed">Kaffeewissen: Aufbereitung</button>'+
+ baSelect('roast','Röstgrad',['Hell','Mittel','Dunkel'])+'<button type="button" data-a="ba-lexicon-help" data-topic="roast-level">Kaffeewissen: Röstung</button>'+
  '<label>Geschmacksbeschreibung auf der Packung / Produktseite<textarea name="notes" rows="3" placeholder="z. B. dunkle Schokolade, Haselnuss, wenig Säure"></textarea></label>'+
  '<label>Röstdatum<input name="roastDate" type="date"></label>'+
  '<div class="row"><button class="p" type="button" data-a="ba-assess">Kaffee mit meinem Profil vergleichen</button></div>'+
