@@ -14,18 +14,16 @@
 
   let activeImportMethod = null;
   const importMethodNodes = {
-    barcode: {status:'#beanImportStatus', warning:'#beanImportWarningBarcode', ready:'Bereit – Barcode eingeben oder Code mit der Kamera scannen.'},
-    website: {status:'#beanImportStatusWebsite', warning:'#beanImportWarningWebsite', ready:'Bereit – Webadresse eingeben und auslesen.'},
-    ocr: {status:'#beanImportStatusOcr', warning:'#beanImportWarningOcr', ready:'Bereit – Fotos oder Bilddateien hinzufügen.'}
+    barcode: {status:'#beanImportStatus', ready:'Bereit – Barcode eingeben oder Code mit der Kamera scannen.'},
+    website: {status:'#beanImportStatusWebsite', ready:'Bereit – Webadresse eingeben und auslesen.'},
+    ocr: {status:'#beanImportStatusOcr', ready:'Bereit – Fotos oder Bilddateien hinzufügen.'}
   };
   function setActiveImportMethod(method) {
     const next = importMethodNodes[method] ? method : 'barcode';
     if (activeImportMethod !== next) {
       Object.keys(importMethodNodes).forEach(key => {
         const item = importMethodNodes[key];
-        const warning = $(item.warning);
         const statusNode = $(item.status);
-        if (warning) warning.innerHTML = '';
         if (statusNode) statusNode.textContent = item.ready;
       });
       activeImportMethod = next;
@@ -34,9 +32,7 @@
       const item = importMethodNodes[key];
       const visible = key === activeImportMethod;
       const statusNode = $(item.status);
-      const warning = $(item.warning);
       if (statusNode) statusNode.style.display = visible ? 'block' : 'none';
-      if (warning) warning.style.display = visible ? 'block' : 'none';
     });
   }
   function status(message, method = 'barcode') {
@@ -120,21 +116,28 @@
       event.stopPropagation();
       const method = sourceInfo.type === 'Foto/Bilddateien' || lastAnalyzedMethod === 'ocr' ? 'ocr' : /^(Webseite|Webseitentext)/.test(sourceInfo.type || '') || lastAnalyzedMethod === 'website' ? 'website' : 'barcode';
       try {
-        if (feedback) feedback.textContent = 'Angaben werden geprüft …';
         status('Angaben werden geprüft …', method);
         analyzeText(method);
       } catch (error) {
         console.error('Baristiq Bohnenimport: Angaben erkennen fehlgeschlagen', error);
         recognized = {};
-        const preview = $('#beanImportPreview');
-        const apply = $('#beanImportApply');
-        if (preview) { preview.innerHTML = ''; preview.hidden = true; }
-        if (apply) apply.disabled = true;
-        const message = 'Die Angaben konnten nicht ausgewertet werden. Bitte prüfe den Text und versuche es erneut.';
-        status(message, method);
+        importValidation = {state:'uncertain',message:'Die Angaben konnten nicht ausgewertet werden. Bitte prüfe den Text und versuche es erneut.'};
+        renderPreview(method);
+        status('Prüfung abgeschlossen.', method);
+        $('#beanImportWarning')?.scrollIntoView({block:'nearest',behavior:'smooth'});
       }
     });
-    $('#beanImportText', modal).addEventListener('input', () => { setActiveImportMethod('ocr'); lastAnalyzedMethod = 'ocr'; recognized = {}; importValidation = {state:'uncertain',message:'Text geändert – bitte erneut prüfen.'}; $('#beanImportApply', modal).disabled = true; const preview = $('#beanImportPreview'); if (preview) { preview.innerHTML = ''; preview.hidden = true; } status('Text wurde geändert. Bitte „Angaben erkennen“ wählen, um die korrigierte Fassung auszuwerten.', 'ocr'); });
+    $('#beanImportText', modal).addEventListener('input', () => {
+      const method = sourceInfo.type === 'Foto/Bilddateien' || lastAnalyzedMethod === 'ocr' ? 'ocr' : /^(Webseite|Webseitentext)/.test(sourceInfo.type || '') || lastAnalyzedMethod === 'website' ? 'website' : 'barcode';
+      setActiveImportMethod(method);
+      lastAnalyzedMethod = method;
+      recognized = {};
+      importValidation = {state:'uncertain',message:'Der Text wurde geändert. Bitte „Angaben erkennen“ erneut betätigen.'};
+      $('#beanImportApply', modal).disabled = true;
+      const preview = $('#beanImportPreview');
+      if (preview) { preview.innerHTML = ''; preview.hidden = true; }
+      status('Text geändert – bereit zur erneuten Prüfung.', method);
+    });
     $('#beanImportPastedText', modal).addEventListener('input', () => { recognized = {}; importValidation = {state:'uncertain',message:'Eingefügter Text geändert – bitte mit der Schaltfläche prüfen.'}; $('#beanImportApply', modal).disabled = true; });
   }
 
@@ -298,9 +301,9 @@
     document.querySelectorAll('[data-bean-import-warning]').forEach(node => { node.innerHTML = ''; });
     const warningStates = importValidation.state !== 'coffee';
     const warningTitle = importValidation.state === 'rejected' ? 'Produkt möglicherweise keine Kaffeebohne' : 'Kaffee-Zuordnung nicht eindeutig';
-    const warningReason = importValidation.state === 'rejected'
+    const warningReason = importValidation.message || (importValidation.state === 'rejected'
       ? 'Die erkannten Produktdaten sprechen eher dagegen, dass es sich um Kaffeebohnen handelt.'
-      : 'Baristiq kann anhand der erkannten Angaben nicht sicher bestätigen, dass es sich um Kaffeebohnen handelt.';
+      : 'Baristiq kann anhand der erkannten Angaben nicht sicher bestätigen, dass es sich um Kaffeebohnen handelt.');
     let warningMarkup = '';
     if (warningStates) {
       warningMarkup =
@@ -368,18 +371,17 @@
     recognized = parseBeanText(raw);
     if (sourceInfo.type === 'Foto/Bilddateien' && !hasProductIdentity(raw)) {
       recognized = {};
-      importValidation = {state:'uncertain',message:'Keine eindeutige Produktbezeichnung erkannt.'};
-      const preview = $('#beanImportPreview');
-      const apply = $('#beanImportApply');
-      if (preview) preview.hidden = true;
-      if (apply) apply.disabled = true;
-      report('Keine eindeutige Produktbezeichnung erkannt. Bitte ein Foto mit gut lesbarem Produktnamen hinzufügen oder den Namen im Textfeld ergänzen und erneut prüfen.');
+      importValidation = {state:'uncertain',message:'Keine eindeutige Produktbezeichnung erkannt. Bitte ein Foto mit gut lesbarem Produktnamen hinzufügen oder den Namen im Textfeld ergänzen und erneut prüfen.'};
+      renderPreview(method);
+      report('Prüfung abgeschlossen. Bitte das Ergebnis unten beachten.');
+      $('#beanImportWarning')?.scrollIntoView({block:'nearest',behavior:'smooth'});
       return;
     }
     importValidation = classifyBeanSource(raw, sourceProductMeta);
     renderPreview(method);
     if (importValidation.state === 'rejected' || importValidation.state === 'uncertain') {
-      report('Prüfung abgeschlossen. Bitte den Hinweis direkt unter den erkannten Angaben beachten.');
+      report('Prüfung abgeschlossen. Bitte das Ergebnis unten beachten.');
+      $('#beanImportWarning')?.scrollIntoView({block:'nearest',behavior:'smooth'});
     } else {
       report(Object.keys(recognized).length ? Object.keys(recognized).length + ' Angaben erkannt. ' + importValidation.message : 'Kaffee-Bezug erkannt, aber noch keine Bohnenfelder eindeutig zugeordnet. Bitte Text ergänzen.');
     }
@@ -613,7 +615,6 @@
       return;
     }
     if (target.id === 'beanImportOcr') { runOcr(); return; }
-    if (target.id === 'beanImportAnalyze') { analyzeText(sourceInfo.type === 'Foto/Bilddateien' || lastAnalyzedMethod === 'ocr' ? 'ocr' : undefined); return; }
     if (target.id === 'beanImportWarningBack') {
       await stopCamera();
       const method = lastAnalyzedMethod;
