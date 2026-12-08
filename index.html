@@ -47,7 +47,7 @@ textarea{min-height:90px}.filelabel{font-size:16px;color:var(--fg);font-weight:6
 .component-entry-sticky [data-component-row]{margin:8px 0 0}
  .record-view-row{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1.2fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.record-view-row b{color:var(--mut);font-weight:600}.record-view-row span{white-space:pre-wrap;overflow-wrap:anywhere}.record-view .row{margin-top:14px;flex-wrap:wrap}
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.6.0 · BUILD 445 · LABORATORY</div><nav id="nav"></nav><div id="guidelinesFooter"><button type="button" data-a="tab" data-v="guidelines">Baristiq – Leitlinien</button><span class="footer-divider" aria-hidden="true"></span><button type="button" data-a="tab" data-v="beanAdviser">Mein persönlicher Bohnen-Einkaufsberater</button></div>
+<div id="version">1.6.0 · BUILD 446 · LABORATORY</div><nav id="nav"></nav><div id="guidelinesFooter"><button type="button" data-a="tab" data-v="guidelines">Baristiq – Leitlinien</button><span class="footer-divider" aria-hidden="true"></span><button type="button" data-a="tab" data-v="beanAdviser">Mein persönlicher Bohnen-Einkaufsberater</button></div>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','grinders','scales','brewers'];
 const T={
@@ -2105,7 +2105,7 @@ function render(){nav();const a=document.getElementById('app');
  else if(v=='rec')a.innerHTML=recView();
  else if(v=='phaseTemplates')a.innerHTML=phaseTemplatesView();
  else if(v=='guidelines')a.innerHTML=baristiqGuidelinesView();
- else if(v=='beanLexicon')a.innerHTML=beanLexiconView();
+ else if(v=='beanLexicon')a.innerHTML=baLexiconView();
  else if(v=='beanAdviser')a.innerHTML=beanAdviserView();
  else if(v=='coffee')a.innerHTML=coffeeView();
  else if(v=='water')a.innerHTML='<h1>Wasserprofile</h1><div class="row"><button class="p" data-a="add" data-k="waters">+ Wasserprofil hinzufügen</button></div>'+entList('waters',false,null,null,'');
@@ -2377,7 +2377,7 @@ document.addEventListener('focusin',event=>{
 
 render();
 </script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="./bean-import.js?v=445"></script><script src="./bean-adviser.js?v=445"></script><script src="./bean-lexicon.js?v=445"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="./bean-import.js?v=446"></script><script src="./bean-adviser.js?v=446"></script><script src="./bean-lexicon.js?v=446"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
