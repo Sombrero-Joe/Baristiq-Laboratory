@@ -40,6 +40,13 @@
     const node = $(importMethodNodes[method] ? importMethodNodes[method].status : importMethodNodes.barcode.status);
     if (node) node.textContent = message;
   }
+  function currentImportMethod() {
+    const type = String(sourceInfo.type || '');
+    if (type === 'Foto/Bilddateien') return 'ocr';
+    if (/^(Webseite|Webseitentext)/.test(type) || (type === 'QR-Code' && /^https?:\/\//i.test(sourceInfo.reference || ''))) return 'website';
+    if (type) return 'barcode';
+    return lastAnalyzedMethod || 'barcode';
+  }
   async function stopCamera() {
     const scanner = cameraScanner;
     const starting = cameraStartPromise;
@@ -109,12 +116,13 @@
     importValidation = {state:'uncertain',message:'Noch keine Produktprüfung durchgeführt.'};
     renderImageSelection();
     activeImportMethod = null;
+    lastAnalyzedMethod = 'barcode';
     setActiveImportMethod('barcode');
     const analyzeButton = $('#beanImportAnalyze', modal);
     if (analyzeButton) analyzeButton.addEventListener('click', event => {
       event.preventDefault();
       event.stopPropagation();
-      const method = sourceInfo.type === 'Foto/Bilddateien' || lastAnalyzedMethod === 'ocr' ? 'ocr' : /^(Webseite|Webseitentext)/.test(sourceInfo.type || '') || lastAnalyzedMethod === 'website' ? 'website' : 'barcode';
+      const method = currentImportMethod();
       try {
         status('Angaben werden geprüft …', method);
         analyzeText(method);
@@ -128,7 +136,7 @@
       }
     });
     $('#beanImportText', modal).addEventListener('input', () => {
-      const method = sourceInfo.type === 'Foto/Bilddateien' || lastAnalyzedMethod === 'ocr' ? 'ocr' : /^(Webseite|Webseitentext)/.test(sourceInfo.type || '') || lastAnalyzedMethod === 'website' ? 'website' : 'barcode';
+      const method = currentImportMethod();
       setActiveImportMethod(method);
       lastAnalyzedMethod = method;
       recognized = {};
@@ -362,10 +370,7 @@
 
   function analyzeText(method) {
     const report = message => status(message, method);
-    if (!method) {
-      const sourceType = sourceInfo.type || '';
-      method = sourceType === 'Foto/Bilddateien' ? 'ocr' : /^(Webseite|Webseitentext)/.test(sourceType) ? 'website' : 'barcode';
-    }
+    if (!method) method = currentImportMethod();
     lastAnalyzedMethod = method;
     const raw = $('#beanImportText')?.value || '';
     recognized = parseBeanText(raw);
