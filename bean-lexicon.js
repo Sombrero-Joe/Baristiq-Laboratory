@@ -916,6 +916,462 @@ const BA_LEXICON_ENTRIES = [
     ]
   }
 ];
+BA_LEXICON_ENTRIES.push(...[
+  {
+    "id": "guatemala",
+    "cat": "Herkunft",
+    "title": "Guatemala",
+    "short": "Anbaugebiete mit sehr unterschiedlichen Höhenlagen und Mikroklimata.",
+    "meaning": "Guatemala produziert Arabica in mehreren Regionen, die sich durch Klima, Böden und Höhenlage unterscheiden.",
+    "how": "Vulkanische Böden, Niederschläge, Schatten und regionale Höhenlagen prägen die Anbaubedingungen. Viele Kaffees werden gewaschen aufbereitet.",
+    "effects": "Häufig werden Schokolade, Nuss, Karamell und je nach Region fruchtige oder würzige Noten beschrieben.",
+    "forWho": "Für Menschen, die ausgewogene, süße und gelegentlich würzige Profile suchen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [],
+    "sources": [
+      "ITC"
+    ]
+  },
+  {
+    "id": "indonesia",
+    "cat": "Herkunft",
+    "title": "Indonesien",
+    "short": "Viele Inseln, Anbausysteme und besondere Aufbereitungsverfahren.",
+    "meaning": "Indonesischer Kaffee stammt unter anderem von Sumatra, Java, Sulawesi und weiteren Inseln.",
+    "how": "Klima, Inselregion, Varietät und traditionelle Verarbeitung unterscheiden sich stark. Auf Sumatra ist die halbtrockene Aufbereitung Giling Basah bekannt.",
+    "effects": "Mögliche Eindrücke reichen von würzig, erdig und kräuterig bis zu Schokolade und reifen Früchten.",
+    "forWho": "Für Menschen, die kräftige, würzige und weniger klassische Profile kennenlernen möchten.",
+    "confidence": "Typische Tendenz",
+    "mappings": [],
+    "sources": [
+      "ITC"
+    ]
+  },
+  {
+    "id": "pacas",
+    "cat": "Varietät",
+    "title": "Pacas",
+    "short": "Eine kompakt wachsende natürliche Bourbon-Mutation aus El Salvador.",
+    "meaning": "Pacas ist eine Arabica-Mutation der Bourbon-Linie, die in El Salvador entdeckt wurde.",
+    "how": "Die kompakte Pflanzenform ermöglicht dichtere Pflanzungen. Pacas wird vor allem in Mittelamerika angebaut.",
+    "effects": "Der Sortenname allein sagt wenig über den Geschmack aus. Region und Verarbeitung sind entscheidend.",
+    "forWho": "Als Sortenangabe auf mittelamerikanischen Kaffees interessant.",
+    "confidence": "Gut belegt",
+    "mappings": [],
+    "sources": [
+      "WCR"
+    ]
+  },
+  {
+    "id": "maragogipe",
+    "cat": "Varietät",
+    "title": "Maragogipe",
+    "short": "Eine Arabica-Mutation mit besonders großen Bohnen und Blättern.",
+    "meaning": "Maragogipe ist eine großbohnige Mutation aus der Typica-Linie, die in Brasilien entdeckt wurde.",
+    "how": "Die Pflanzen und Bohnen sind auffällig groß. Ertrag und Anbaueigenschaften unterscheiden sich von vielen anderen Arabica-Varietäten.",
+    "effects": "Es gibt keine verlässliche feste Geschmacksrichtung. Der konkrete Anbau und die Verarbeitung bestimmen das Profil.",
+    "forWho": "Für Kaffeetrinker, die ungewöhnliche Varietäten entdecken möchten.",
+    "confidence": "Gut belegt",
+    "mappings": [],
+    "sources": [
+      "WCR"
+    ]
+  },
+  {
+    "id": "castillo",
+    "cat": "Varietät",
+    "title": "Castillo",
+    "short": "Eine in Kolumbien entwickelte Arabica-Varietät mit verbesserter Krankheitsresistenz.",
+    "meaning": "Castillo ist eine kolumbianische Züchtung, die aus der Caturra-Linie hervorging und auf Resistenz gegen wichtige Pflanzenkrankheiten selektiert wurde.",
+    "how": "Sie wird in Kolumbien verbreitet angebaut und ist Teil der Bemühungen um stabile Ernten.",
+    "effects": "Der Geschmack ist nicht pauschal minderwertig oder überlegen. Standort, Reife, Verarbeitung und Röstung entscheiden.",
+    "forWho": "Hilfreich, um Sortennamen auf kolumbianischen Verpackungen einzuordnen.",
+    "confidence": "Gut belegt",
+    "mappings": [],
+    "sources": [
+      "WCR"
+    ]
+  },
+  {
+    "id": "catimor",
+    "cat": "Varietät",
+    "title": "Catimor",
+    "short": "Eine Gruppe von Arabica-Linien aus der Kreuzung Caturra × Timor Hybrid.",
+    "meaning": "Catimor bezeichnet eine Gruppe von Züchtungslinien, die Caturra mit dem Timor Hybrid kombinieren.",
+    "how": "Ziel war unter anderem eine bessere Resistenz gegen Kaffeerost. Die Gruppe umfasst unterschiedliche Selektionen.",
+    "effects": "Die Geschmacksqualität ist je nach Linie und Anbau sehr unterschiedlich; eine pauschale Bewertung ist nicht sinnvoll.",
+    "forWho": "Für alle, die Züchtung und Pflanzengesundheit besser verstehen möchten.",
+    "confidence": "Gut belegt",
+    "mappings": [],
+    "sources": [
+      "WCR"
+    ]
+  },
+  {
+    "id": "very-light-roast",
+    "cat": "Röstung",
+    "title": "Sehr helle Röstung",
+    "short": "Eine sehr zurückhaltende Röstentwicklung mit wenig ausgeprägten Röstaromen.",
+    "meaning": "Sehr helle Röstungen werden früh beendet und zeigen eine sehr helle Bohnenfarbe.",
+    "how": "Der Röster muss die Bohne dennoch ausreichend entwickeln, damit sie nicht grasig, roh oder unangenehm sauer schmeckt.",
+    "effects": "Ursprüngliche, florale und fruchtige Eindrücke können deutlich bleiben. Die Zubereitung verlangt häufig eine passende Extraktion.",
+    "forWho": "Für Menschen, die feine und herkunftsbetonte Aromen suchen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [],
+    "sources": [
+      "SCA",
+      "ITC"
+    ]
+  },
+  {
+    "id": "medium-dark-roast",
+    "cat": "Röstung",
+    "title": "Mitteldunkle Röstung",
+    "short": "Mehr Röstaromen als bei mittlerer Röstung, ohne zwingend sehr dunkel zu sein.",
+    "meaning": "Mitteldunkel beschreibt einen Bereich zwischen mittlerer und dunkler Röstung. Es gibt keine weltweit einheitliche Grenze.",
+    "how": "Die Röstung wird weiter entwickelt, sodass karamellige und röstige Eindrücke stärker hervortreten können.",
+    "effects": "Häufig mehr Schokolade und Röstaromen sowie weniger deutlich wahrgenommene Säure. Das Ergebnis hängt vom Röstprofil ab.",
+    "forWho": "Für Menschen, die einen kräftigeren, aber nicht extrem dunklen Stil bevorzugen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [],
+    "sources": [
+      "SCA",
+      "ITC"
+    ]
+  },
+  {
+    "id": "very-dark-roast",
+    "cat": "Röstung",
+    "title": "Sehr dunkle Röstung",
+    "short": "Stark entwickelte Bohne mit sehr ausgeprägten Röstaromen.",
+    "meaning": "Sehr dunkle Röstungen zeigen eine sehr dunkle Farbe und häufig eine ölige Oberfläche.",
+    "how": "Die Bohnen werden weit entwickelt. Die Röstführung muss sorgfältig sein, damit keine dominanten verbrannten Noten entstehen.",
+    "effects": "Röstaromen und Bitterkeit können deutlich dominieren; feine Herkunftsaromen treten oft zurück.",
+    "forWho": "Für Menschen, die sehr kräftige, röstbetonte Kaffees mögen – sofern die Bitterkeit ausgewogen bleibt.",
+    "confidence": "Typische Tendenz",
+    "mappings": [],
+    "sources": [
+      "SCA",
+      "ITC"
+    ]
+  },
+  {
+    "id": "first-crack",
+    "cat": "Röstung",
+    "title": "First Crack – erster Knack",
+    "short": "Ein hörbares Ereignis während der Röstung, wenn sich die Bohnenstruktur verändert.",
+    "meaning": "Der First Crack ist eine Phase, in der Bohnen hörbar aufknacken. Dabei entweicht Wasserdampf und Gas; die Zellstruktur verändert sich.",
+    "how": "Der Zeitpunkt hängt unter anderem von Bohnenfeuchte, Temperaturverlauf und Röstmaschine ab.",
+    "effects": "Er markiert einen wichtigen Orientierungspunkt im Röstprozess, ist aber allein kein Qualitätsmerkmal.",
+    "forWho": "Für alle, die Röstbeschreibungen und Röstprofile besser verstehen möchten.",
+    "confidence": "Gut belegt",
+    "mappings": [],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "floral",
+    "cat": "Aromaprofil",
+    "title": "Florale Aromen",
+    "short": "Eindrücke, die an Blüten wie Jasmin oder Orangenblüte erinnern.",
+    "meaning": "Florale Aromen beschreiben Duft- und Geschmackseindrücke, die an Blüten erinnern.",
+    "how": "Sie entstehen aus flüchtigen Aromastoffen und können durch Varietät, Anbau, Aufbereitung und Röstung beeinflusst werden.",
+    "effects": "Wirken häufig fein, duftig und leicht. Sie sind nicht automatisch ein Zeichen für hohe Qualität.",
+    "forWho": "Für Menschen, die elegante, feine und duftige Profile mögen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [
+      {
+        "field": "wanted",
+        "value": "Blüten"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "spice",
+    "cat": "Aromaprofil",
+    "title": "Gewürze",
+    "short": "Aromen, die an Zimt, Nelke, Pfeffer oder andere Gewürze erinnern.",
+    "meaning": "Würzige Noten sind sensorische Eindrücke, die an getrocknete oder frisch gemahlene Gewürze erinnern.",
+    "how": "Sie können aus der Zusammensetzung des Rohkaffees und aus Röstreaktionen entstehen.",
+    "effects": "Je nach Kaffee wirken sie warm, süßlich, herb oder pfeffrig. Die Beschreibung ist nicht mit zugesetzten Gewürzen gleichzusetzen.",
+    "forWho": "Für Menschen, die warme, würzige und komplexe Profile mögen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [
+      {
+        "field": "wanted",
+        "value": "Gewürze"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "grain-malt",
+    "cat": "Aromaprofil",
+    "title": "Getreide und Malz",
+    "short": "Eindrücke, die an Getreide, Brotkruste oder Malz erinnern.",
+    "meaning": "Getreidige und malzige Noten beschreiben Aromen, die an Getreideprodukte oder Malz erinnern.",
+    "how": "Sie können aus Rohkaffeeeigenschaften und Röstentwicklung entstehen. Sehr rohe oder unterentwickelte Noten können ähnlich wirken, sind aber anders zu bewerten.",
+    "effects": "Malz kann angenehm süßlich und brotig sein. Deutlich rohe, grasige oder strohige Noten können auf eine unausgewogene Entwicklung hinweisen.",
+    "forWho": "Für Menschen, die solche warmen, brotigen Eindrücke mögen; wer Getreidenoten nicht mag, kann sie gezielt meiden.",
+    "confidence": "Typische Tendenz",
+    "mappings": [
+      {
+        "field": "avoided",
+        "value": "Getreide"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "wood-tobacco",
+    "cat": "Aromaprofil",
+    "title": "Holz und Tabak",
+    "short": "Herbe, trockene oder holzige Aromaeindrücke.",
+    "meaning": "Diese Begriffe beschreiben Eindrücke, die an Holz, getrocknete Blätter oder Tabak erinnern.",
+    "how": "Sie können aus Herkunft, Lagerung, Aufbereitung und Röstung hervorgehen. Eine holzige Note kann je nach Intensität angenehm oder störend sein.",
+    "effects": "Leichte würzige Eindrücke können Komplexität geben; dominante trockene oder muffige Noten können auf Qualitäts- oder Lagerprobleme hinweisen.",
+    "forWho": "Für Menschen, die herbe und würzige Profile mögen oder solche Noten vermeiden möchten.",
+    "confidence": "Möglicher Einfluss",
+    "mappings": [
+      {
+        "field": "avoided",
+        "value": "Holz"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "citrus-acidity",
+    "cat": "Säure",
+    "title": "Zitrusartige Säure",
+    "short": "Frische, die an Zitrone, Limette oder Orange erinnert.",
+    "meaning": "Zitrusartige Säure ist ein sensorischer Eindruck, der an Zitrusfrüchte erinnert.",
+    "how": "Die Wahrnehmung entsteht aus dem Zusammenspiel von organischen Säuren und Aromastoffen.",
+    "effects": "Kann frisch und lebendig oder bei starker Ausprägung spitz wirken. Der Eindruck hängt auch von Süße und Körper ab.",
+    "forWho": "Für Menschen, die frische und zitrusartige Profile mögen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "winey-acidity",
+    "cat": "Säure",
+    "title": "Weinartige Säure",
+    "short": "Ein Säureeindruck, der an Wein oder vergorene Früchte erinnern kann.",
+    "meaning": "Weinartige Säure beschreibt einen sensorischen Eindruck, der an Wein, Trauben oder fermentierte Früchte erinnert.",
+    "how": "Fermentation, Fruchtzusammensetzung und Röstung können diesen Eindruck beeinflussen.",
+    "effects": "Kann komplex und angenehm wirken, aber auch ungewohnt intensiv sein. Nicht jeder fermentierte Kaffee ist weinartig.",
+    "forWho": "Für Menschen, die komplexe, lebendige und fermentierte Eindrücke mögen.",
+    "confidence": "Möglicher Einfluss",
+    "mappings": [],
+    "sources": [
+      "SCA",
+      "ITC"
+    ]
+  },
+  {
+    "id": "mild-acidity",
+    "cat": "Säure",
+    "title": "Milde und zurückhaltende Säure",
+    "short": "Ein weicher Säureeindruck, der nicht im Vordergrund steht.",
+    "meaning": "Milde Säure bedeutet, dass die Frische im Gesamtgeschmack eher zurückhaltend wahrgenommen wird.",
+    "how": "Rohkaffee, Röstgrad, Extraktion und die Balance mit Süße und Körper beeinflussen die Wahrnehmung.",
+    "effects": "Kann rund und weich wirken. Eine geringe Säure bedeutet nicht automatisch bessere Verträglichkeit oder höhere Qualität.",
+    "forWho": "Für Menschen, die wenig ausgeprägte Säure bevorzugen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [
+      {
+        "field": "acidity",
+        "value": "Gering"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "light-body",
+    "cat": "Körper",
+    "title": "Leichter Körper",
+    "short": "Der Kaffee wirkt im Mund eher dünn oder leicht.",
+    "meaning": "Ein leichter Körper beschreibt ein wenig vollmundiges, eher schlankes Mundgefühl.",
+    "how": "Filterung, Getränkekonzentration, gelöste Stoffe und Bohnenmerkmale beeinflussen den Körper.",
+    "effects": "Kann elegant und klar wirken, aber auch wässrig, wenn die Zubereitung nicht ausgewogen ist.",
+    "forWho": "Für Menschen, die leichte und klare Kaffees mögen.",
+    "confidence": "Gut belegt",
+    "mappings": [
+      {
+        "field": "body",
+        "value": "Leicht"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "full-body",
+    "cat": "Körper",
+    "title": "Voller Körper",
+    "short": "Der Kaffee fühlt sich dicht und präsent im Mund an.",
+    "meaning": "Voller Körper beschreibt ein kräftiges, gehaltvolles Mundgefühl.",
+    "how": "Öle, gelöste Stoffe, Schwebstoffe und Getränkekonzentration tragen dazu bei.",
+    "effects": "Kann cremig oder schwer wirken. Ein voller Körper ist nicht dasselbe wie hoher Koffeingehalt.",
+    "forWho": "Für Menschen, die kräftige und gehaltvolle Kaffees bevorzugen.",
+    "confidence": "Gut belegt",
+    "mappings": [
+      {
+        "field": "body",
+        "value": "Kräftig"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "creamy-body",
+    "cat": "Körper",
+    "title": "Cremiger Körper",
+    "short": "Ein weiches, dichtes Mundgefühl, das an Sahne erinnert.",
+    "meaning": "Cremig beschreibt die Textur des Kaffees, nicht den Zusatz von Milch oder Sahne.",
+    "how": "Getränkekonzentration, Öle, feine Partikel und Zubereitung beeinflussen die wahrgenommene Cremigkeit.",
+    "effects": "Kann weich und rund wirken. Espresso und ungefilterte Zubereitungen zeigen häufig mehr Textur.",
+    "forWho": "Für Menschen, die ein weiches und vollmundiges Mundgefühl mögen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "syrupy-body",
+    "cat": "Körper",
+    "title": "Sirupartiger Körper",
+    "short": "Ein besonders dichter, langsam wirkender Eindruck im Mund.",
+    "meaning": "Sirupartig beschreibt ein sehr dichtes und viskoses Mundgefühl.",
+    "how": "Hohe Getränkekonzentration und bestimmte gelöste Bestandteile können zu diesem Eindruck beitragen.",
+    "effects": "Kann sehr voll und anhaltend wirken. Das ist nicht automatisch ein Qualitätsmerkmal und hängt stark von der Zubereitung ab.",
+    "forWho": "Für Menschen, die sehr konzentrierte und körperreiche Kaffees mögen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "sweetness-not-sugar",
+    "cat": "Süße",
+    "title": "Wahrgenommene Süße ist nicht zugesetzter Zucker",
+    "short": "Süß wirkende Aromen entstehen nicht durch zugesetzten Haushaltszucker.",
+    "meaning": "Wenn ein Kaffee nach Honig, Karamell oder Milchschokolade schmeckt, bedeutet das nicht, dass diese Zutaten enthalten sind.",
+    "how": "Das Gehirn verbindet Aromastoffe und Geschmacksempfindungen mit bekannten Lebensmitteln. Säure und Bitterkeit beeinflussen die Wahrnehmung zusätzlich.",
+    "effects": "Ein Kaffee kann süß wirken, obwohl sein tatsächlicher Zuckergehalt sehr gering ist.",
+    "forWho": "Für alle, die Aromabeschreibungen auf Verpackungen richtig verstehen möchten.",
+    "confidence": "Gut belegt",
+    "mappings": [],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "balanced-bitterness",
+    "cat": "Bitterkeit",
+    "title": "Ausgewogene Bitterkeit",
+    "short": "Eine moderate Bitterkeit kann Schokolade und Röstaromen abrunden.",
+    "meaning": "Ausgewogene Bitterkeit ist wahrnehmbar, dominiert den Kaffee aber nicht unangenehm.",
+    "how": "Bitterkeit hängt von Rohkaffee, Röstung und Extraktion ab. Auch persönliche Gewöhnung beeinflusst die Bewertung.",
+    "effects": "Kann Struktur und Tiefe geben. Ob sie angenehm ist, entscheidet der persönliche Geschmack.",
+    "forWho": "Für Menschen, die kräftige, aber nicht harsche Kaffees mögen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [
+      {
+        "field": "bitterness",
+        "value": "Ausgewogen"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "harsh-bitterness",
+    "cat": "Bitterkeit",
+    "title": "Harsche oder verbrannte Bitterkeit",
+    "short": "Eine scharfe, trockene oder aschige Bitterkeit, die den Geschmack überlagert.",
+    "meaning": "Harsche Bitterkeit wirkt unangenehm und bleibt häufig trocken oder aschig im Mund zurück.",
+    "how": "Mögliche Ursachen sind sehr dunkle oder ungleichmäßige Röstung, schlechte Rohware oder eine unausgewogene Extraktion.",
+    "effects": "Sie sollte nicht mit angenehmen Kakao- oder Röstaromen verwechselt werden. Die Ursache lässt sich nur im Zusammenhang beurteilen.",
+    "forWho": "Für Menschen, die verbrannte oder aggressive Bitterkeit vermeiden möchten.",
+    "confidence": "Möglicher Einfluss",
+    "mappings": [
+      {
+        "field": "avoided",
+        "value": "Verbrannte Noten"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "mechanical-harvest",
+    "cat": "Ernte & Frische",
+    "title": "Maschinelle Ernte",
+    "short": "Kaffeekirschen werden mit Maschinen oder mechanischen Hilfsmitteln geerntet.",
+    "meaning": "Bei maschineller Ernte werden Früchte mechanisch von den Pflanzen gelöst. Je nach Technik können reife und unreife Kirschen gemeinsam geerntet werden.",
+    "how": "Die Ernte wird anschließend sortiert und aufbereitet. Moderne Verfahren können die Auswahl reifer Früchte verbessern.",
+    "effects": "Die Ernteart allein sagt nichts Sicheres über Qualität aus. Sortierung und Verarbeitung sind entscheidend.",
+    "forWho": "Als Hintergrundinformation zu Produktionsweise und Kosten hilfreich.",
+    "confidence": "Gut belegt",
+    "mappings": [],
+    "sources": [
+      "ITC"
+    ]
+  },
+  {
+    "id": "cherry-ripeness",
+    "cat": "Ernte & Frische",
+    "title": "Reifegrad der Kaffeekirschen",
+    "short": "Reife Kirschen sind wichtig für eine gleichmäßige und hochwertige Rohware.",
+    "meaning": "Der Reifegrad beschreibt, wie weit sich die Kaffeefrucht zum Erntezeitpunkt entwickelt hat.",
+    "how": "Kirschen ändern während der Reifung ihre Farbe und chemische Zusammensetzung. Produzenten sortieren je nach Verfahren nach Reifegrad.",
+    "effects": "Unreife oder überreife Früchte können unerwünschte Geschmacksnoten begünstigen. Sorgfältige Auswahl verbessert die Ausgangsqualität.",
+    "forWho": "Hilfreich, wenn Produzenten Angaben zur selektiven Ernte machen.",
+    "confidence": "Gut belegt",
+    "mappings": [],
+    "sources": [
+      "ITC"
+    ]
+  },
+  {
+    "id": "green-coffee-storage",
+    "cat": "Ernte & Frische",
+    "title": "Lagerung von Rohkaffee",
+    "short": "Auch ungeröstete Bohnen verändern sich während der Lagerung.",
+    "meaning": "Rohkaffee wird nach der Aufbereitung gelagert und transportiert, bevor er geröstet wird.",
+    "how": "Feuchtigkeit, Temperatur, Sauerstoff, Verpackung und Lagerdauer beeinflussen die Stabilität des Rohkaffees.",
+    "effects": "Ungünstige Bedingungen können zu muffigen oder papierartigen Noten und zum Verlust frischer Eigenschaften führen.",
+    "forWho": "Für alle, die Erntejahr und Rohkaffee-Frische besser einordnen möchten.",
+    "confidence": "Gut belegt",
+    "mappings": [],
+    "sources": [
+      "ITC"
+    ]
+  }
+]);
 const BA_LEXICON_SOURCES={WCR:{name:'World Coffee Research – Coffee Varieties Catalog',url:'https://varieties.worldcoffeeresearch.org/'},ITC:{name:'International Trade Centre – The Coffee Guide',url:'https://intracen.org/resources/publications/the-coffee-guide'},SCA:{name:'Specialty Coffee Association – Fachwissen und Sensorik',url:'https://sca.coffee/'} };
 let baLexiconReturn={view:'beanAdviser',topic:'',field:''}; let baLexiconPending=null;
 function baLexEsc(v){return esc(String(v??''));}
