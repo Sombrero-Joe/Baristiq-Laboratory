@@ -47,7 +47,7 @@ textarea{min-height:90px}.filelabel{font-size:16px;color:var(--fg);font-weight:6
 .component-entry-sticky [data-component-row]{margin:8px 0 0}
  .record-view-row{display:grid;grid-template-columns:minmax(115px,.8fr) minmax(0,1.2fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:13px}.record-view-row b{color:var(--mut);font-weight:600}.record-view-row span{white-space:pre-wrap;overflow-wrap:anywhere}.record-view .row{margin-top:14px;flex-wrap:wrap}
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.6.0 · BUILD 429 · LABORATORY</div><nav id="nav"></nav>
+<div id="version">1.6.0 · BUILD 430 · LABORATORY</div><nav id="nav"></nav>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','grinders','scales','brewers'];
 const T={
@@ -852,22 +852,28 @@ function intelligentRepeatedRecommendationPatterns(){
   const bean=String(item.bean||shotBeanData(shot)?.name||shot.snap?.beans||'').trim();
   if(!bean)return;
   const key=[item.goalKey,bean.toLocaleLowerCase('de-DE'),parameterKey].join('|');
-  if(!groups.has(key))groups.set(key,{goal:item.goal||'Geschmacksziel',bean,parameter:item.parameter?.label||'Parameter',unit:item.parameter?.unit||'',attempts:[]});
-  groups.get(key).attempts.push({assessment:item.userAssessment,date:item.assessedAt||item.linkedAt||item.createdAt||''});
+  if(!groups.has(key))groups.set(key,{goal:item.goal||'Geschmacksziel',bean,parameter:item.parameter?.label||'Parameter',parameterKey,unit:item.parameter?.unit||'',attempts:[]});
+  const actual=Number(shot[parameterKey]);
+  groups.get(key).attempts.push({assessment:item.userAssessment,actualValue:Number.isFinite(actual)&&actual>0?actual:null,suggestedValue:Number(item.parameter?.suggestedValue)>0?Number(item.parameter.suggestedValue):null,date:item.assessedAt||item.linkedAt||item.createdAt||''});
  });
  return [...groups.values()].filter(group=>group.attempts.length>=3).map(group=>{
   const positive=group.attempts.filter(item=>item.assessment==='improved').length,negative=group.attempts.filter(item=>item.assessment==='not-improved').length,unclear=group.attempts.filter(item=>item.assessment==='unclear').length,total=group.attempts.length;
   const repeatedPositive=positive/total>=0.75&&negative<=1,repeatedNegative=negative/total>=0.75&&positive<=1;
-  return {...group,positive,negative,unclear,total,result:repeatedPositive?'repeated-positive':repeatedNegative?'repeated-negative':'mixed'};
+  const successfulValues=group.attempts.filter(item=>item.assessment==='improved'&&item.actualValue!==null).map(item=>item.actualValue);
+  const mean=successfulValues.length?successfulValues.reduce((sum,value)=>sum+value,0)/successfulValues.length:null;
+  const min=successfulValues.length?Math.min(...successfulValues):null,max=successfulValues.length?Math.max(...successfulValues):null;
+  const spread=mean!==null&&mean>0?(max-min)/mean:null;
+  return {...group,positive,negative,unclear,total,result:repeatedPositive?'repeated-positive':repeatedNegative?'repeated-negative':'mixed',successfulValues,successfulMean:mean,successfulMin:min,successfulMax:max,successfulSpread:spread,hasReliableRange:repeatedPositive&&successfulValues.length>=2&&spread<=0.25};
  }).sort((a,b)=>b.total-a.total);
 }
 function intelligentRepeatedRecommendationPatternsHtml(){
  const patterns=intelligentRepeatedRecommendationPatterns();
- if(!patterns.length)return '<div class="c m">Noch kein wiederkehrendes Versuchsmuster erkennbar. Baristiq wartet auf mindestens drei abgeschlossene und persönlich beurteilte Versuche mit demselben Geschmacksziel, derselben Bohne und demselben getesteten Parameter.</div>';
- return '<div class="c"><b>Wiederholte Versuchsergebnisse</b><div class="m">Nur persönlich beurteilte, zugeordnete Extraktionen werden berücksichtigt. Mindestens drei Versuche je vergleichbarer Kombination sind erforderlich.</div>'+patterns.map(pattern=>{
+ if(!patterns.length)return '<div class="c m">Noch keine persönliche Erfahrungsregel ableitbar. Baristiq benötigt mindestens drei abgeschlossene und persönlich beurteilte Versuche mit derselben Bohne, demselben Geschmacksziel und demselben Parameter.</div>';
+ return '<div class="c"><b>Persönliche Erfahrungsbasis</b><div class="m">Diese Hinweise entstehen ausschließlich aus deinen zugeordneten und persönlich beurteilten Extraktionen. Sie gelten nur für die angezeigte Bohne und das jeweilige Geschmacksziel.</div>'+patterns.map(pattern=>{
   const title=pattern.result==='repeated-positive'?'Wiederholt positive Rückmeldung':pattern.result==='repeated-negative'?'Wiederholt negative Rückmeldung':'Noch kein einheitliches Ergebnis';
-  const detail=pattern.result==='repeated-positive'?'Die persönliche Bewertung war bei mindestens 75 % der Versuche positiv; höchstens ein Versuch wurde negativ bewertet.':pattern.result==='repeated-negative'?'Die persönliche Bewertung war bei mindestens 75 % der Versuche negativ; höchstens ein Versuch wurde positiv bewertet.':'Die Rückmeldungen sind unterschiedlich. Baristiq leitet daraus keine verlässliche Richtung ab.';
-  return '<div class="c"><b>'+esc(pattern.goal)+' · '+esc(pattern.bean)+'</b><div>'+esc(pattern.parameter)+' · '+pattern.total+' abgeschlossene Versuche</div><div class="m">'+pattern.positive+' verbessert · '+pattern.negative+' nicht verbessert · '+pattern.unclear+' uneindeutig</div><div><b>'+title+'</b></div><div class="m">'+detail+'</div></div>';
+  const detail=pattern.result==='repeated-positive'?'Mindestens 75 % der Rückmeldungen waren positiv; höchstens ein Versuch war negativ.':pattern.result==='repeated-negative'?'Mindestens 75 % der Rückmeldungen waren negativ; höchstens ein Versuch war positiv.':'Die Rückmeldungen sind unterschiedlich. Daraus wird keine persönliche Parameterregel abgeleitet.';
+  const range=pattern.result==='repeated-positive'?(pattern.hasReliableRange?'Bei den positiv beurteilten Versuchen lag der tatsächlich dokumentierte Wert zwischen '+nf(pattern.successfulMin,2)+' und '+nf(pattern.successfulMax,2)+' '+esc(pattern.unit)+' (Mittel '+nf(pattern.successfulMean,2)+' '+esc(pattern.unit)+').':'Die tatsächlich verwendeten Parameterwerte streuen zu stark oder sind nicht vollständig dokumentiert. Ein verlässlicher persönlicher Wertebereich wird deshalb noch nicht angegeben.'):'';
+  return '<div class="c"><b>'+esc(pattern.goal)+' · '+esc(pattern.bean)+'</b><div>'+esc(pattern.parameter)+' · '+pattern.total+' abgeschlossene Versuche</div><div class="m">'+pattern.positive+' verbessert · '+pattern.negative+' nicht verbessert · '+pattern.unclear+' uneindeutig</div><div><b>'+title+'</b></div><div class="m">'+detail+'</div>'+(range?'<div class="m">'+range+'</div>':'')+'<div class="m">Die Erfahrungsbasis beschreibt beobachtete persönliche Ergebnisse, keine bewiesene Ursache und keine allgemeingültige Empfehlung.</div></div>';
  }).join('')+'</div>';
 }
 function intelligentRecommendationHistoryHtml(){
@@ -2275,7 +2281,7 @@ document.addEventListener('focusin',event=>{
 
 render();
 </script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="./bean-import.js?v=429"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="./bean-import.js?v=430"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
