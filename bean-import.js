@@ -132,9 +132,13 @@
         console.error('Baristiq Bohnenimport: Angaben erkennen fehlgeschlagen', error);
         recognized = {};
         importValidation = {state:'uncertain',message:'Die Angaben konnten nicht ausgewertet werden. Bitte prüfe den Text und versuche es erneut.'};
+        analysisMessage = 'Die Angaben konnten nicht ausgewertet werden. Bitte prüfe den Text und versuche es erneut.';
         renderPreview(method);
-        status('Prüfung abgeschlossen.', method);
-        $('#beanImportWarning')?.scrollIntoView({block:'nearest',behavior:'smooth'});
+        if (method === 'ocr') status('Texterkennung abgeschlossen.', 'ocr');
+        else {
+          status('Prüfung abgeschlossen.', method);
+          $('#beanImportWarning')?.scrollIntoView({block:'nearest',behavior:'smooth'});
+        }
       }
     });
     $('#beanImportText', modal).addEventListener('input', () => {
@@ -312,6 +316,10 @@
     const summaryMarkup = method === 'ocr' && analysisMessage
       ? '<div class="m" style="margin-bottom:8px">' + esc(analysisMessage) + '</div>'
       : '';
+    const textField = $('#beanImportText');
+    if (method === 'ocr' && textField && box.previousElementSibling !== textField) {
+      textField.insertAdjacentElement('afterend', box);
+    }
     box.hidden = false;
     document.querySelectorAll('[data-bean-import-warning]').forEach(node => { node.innerHTML = ''; });
     const warningStates = importValidation.state !== 'coffee';
@@ -376,7 +384,11 @@
   }
 
   function analyzeText(method) {
-    const report = message => { analysisMessage = message; if (method !== 'ocr') status(message, method); };
+    const report = message => {
+      analysisMessage = message;
+      if (method === 'ocr') status('Texterkennung abgeschlossen.', 'ocr');
+      else status(message, method);
+    };
     if (!method) method = currentImportMethod();
     lastAnalyzedMethod = method;
     const raw = $('#beanImportText')?.value || '';
