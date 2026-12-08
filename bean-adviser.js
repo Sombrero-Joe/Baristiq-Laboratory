@@ -19,7 +19,7 @@ function beanAdviserView(){
    (result.summary?'<p>'+baEsc(result.summary)+'</p>':'')+
    (result.mustMatches?.length?'<div class="m">Muss-Kriterien bestätigt: '+result.mustMatches.map(baEsc).join(', ')+'</div>':'')+
    (result.mustUnconfirmed?.length?'<div class="m">Muss-Kriterien nicht belegt: '+result.mustUnconfirmed.map(baEsc).join(', ')+'</div>':'')+
-   (result.matches?.length?'<div class="m">Wunsch-Kriterien erfüllt: '+result.matches.map(baEsc).join(', ')+'</div>':'')
+   (result.matches?.length?'<div class="m">Wunsch-Kriterien erfüllt: '+result.matches.map(baEsc).join(', ')+'</div>':'')+
    (result.conflicts?.length?'<div class="m">Mögliche Abweichungen: '+result.conflicts.map(baEsc).join(', ')+'</div>':'')+
    (result.unknowns?.length?'<div class="m">Nicht angegeben / einzuordnen: '+result.unknowns.map(baEsc).join(', ')+'</div>':'')+
    (result.observations?.length?'<div class="m">Fachliche Hinweise: '+result.observations.map(baEsc).join(' · ')+'</div>':'')+
