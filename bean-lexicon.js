@@ -1438,7 +1438,7 @@ BA_LEXICON_ENTRIES.push(...[
     "cat": "Varietät",
     "title": "Conilon",
     "short": "Eine wichtige brasilianische Canephora-Gruppe, die häufig als Robusta-Typ bezeichnet wird.",
-    "meaning": "Conilon bezeichnet in Brasilien verbreitete Canephora-Populationen und Selektionen.",
+    "meaning": "Conilon ist in Brasilien eine verbreitete regionale Bezeichnung für Canephora-Kaffee. Sie bezeichnet nicht zwingend eine einzelne genetisch klar abgegrenzte Sorte.",
     "how": "Die Pflanzen werden vor allem in warmen Anbaugebieten Brasiliens kultiviert. Züchtung und Klonselektion spielen eine wichtige Rolle.",
     "effects": "Kann kräftige, würzige und körperreiche Kaffees ergeben. Die Qualität variiert stark nach Genetik, Anbau und Verarbeitung.",
     "forWho": "Für Menschen, die Robusta- und Canephora-Kaffees besser verstehen möchten.",
@@ -1454,7 +1454,7 @@ BA_LEXICON_ENTRIES.push(...[
     "cat": "Varietät",
     "title": "Kouillou",
     "short": "Eine historische Canephora-Gruppe, die in Teilen West- und Zentralafrikas verbreitet ist.",
-    "meaning": "Kouillou, auch Kouilou geschrieben, bezeichnet eine Gruppe von Coffea-canephora-Pflanzen.",
+    "meaning": "Kouillou (auch Kouilou oder Quillou) ist eine regionale Bezeichnung innerhalb von Coffea canephora. Der Name muss nicht für eine genetisch einheitliche Sorte stehen.",
     "how": "Die Gruppe ist Teil der genetischen Vielfalt von Canephora. Handelsbezeichnungen sind nicht immer genetisch präzise.",
     "effects": "Aus dem Namen allein lässt sich kein verlässliches Geschmacksprofil ableiten.",
     "forWho": "Als Hintergrundwissen zur Vielfalt von Robusta/Canephora interessant.",
@@ -1469,7 +1469,7 @@ BA_LEXICON_ENTRIES.push(...[
     "cat": "Varietät",
     "title": "Nganda",
     "short": "Eine traditionelle Canephora-Gruppe aus Zentralafrika.",
-    "meaning": "Nganda ist eine Bezeichnung für eine Gruppe von Canephora-Populationen, die sich von anderen traditionellen Gruppen unterscheiden.",
+    "meaning": "Nganda ist eine traditionelle regionale Bezeichnung für Canephora-Pflanzen. Wie bei Conilon und Kouillou ist der Handelsname nicht automatisch eine präzise genetische Sortenbezeichnung.",
     "how": "Die Einordnung beschreibt genetische und botanische Vielfalt innerhalb von Coffea canephora.",
     "effects": "Ein bestimmtes Aroma kann daraus nicht zuverlässig vorhergesagt werden.",
     "forWho": "Für Nutzer, die die Vielfalt der Robusta-Kaffees kennenlernen möchten.",
@@ -1484,7 +1484,7 @@ BA_LEXICON_ENTRIES.push(...[
     "cat": "Varietät",
     "title": "Apoatã",
     "short": "Eine brasilianische Canephora-Selektion, die auch als Unterlage im Kaffeeanbau genutzt wird.",
-    "meaning": "Apoatã ist eine Canephora-Selektion aus Brasilien, die unter anderem wegen ihrer Resistenz gegen bestimmte Bodenkrankheiten verwendet wird.",
+    "meaning": "Apoatã ist eine brasilianische Canephora-Selektion, die als Unterlage im Kaffeeanbau genutzt werden kann. Sie ist nicht automatisch eine Bezeichnung für eine im Handel angebotene geröstete Bohnencharge.",
     "how": "Sie wird in Züchtung und Anbau eingesetzt; nicht jede Nennung bezeichnet eine kommerzielle Bohnenvarietät im engeren Sinn.",
     "effects": "Keine belastbare direkte Geschmacksprognose aus dem Namen allein.",
     "forWho": "Für fortgeschrittene Interessierte, die Robusta-Züchtungen und Anbau verstehen möchten.",
@@ -1497,7 +1497,7 @@ BA_LEXICON_ENTRIES.push(...[
 ]);
 const BA_LEXICON_CATEGORIES=[...new Set(BA_LEXICON_ENTRIES.map(x=>x.cat))];
 const BA_LEXICON_META={version:'1.0',updatedAt:'08.12.2026',editorialStatus:'Redaktionelle Erstfassung; fachliche Quellen je Eintrag dokumentiert.'};
-const BA_LEXICON_SOURCES={WCR:{name:'World Coffee Research – Coffee Varieties Catalog',url:'https://varieties.worldcoffeeresearch.org/'},ITC:{name:'International Trade Centre – The Coffee Guide',url:'https://intracen.org/resources/publications/the-coffee-guide'},SCA:{name:'Specialty Coffee Association – Fachwissen und Sensorik',url:'https://sca.coffee/'} };
+const BA_LEXICON_SOURCES={WCR:{name:'World Coffee Research – Coffee Varieties Catalog',url:'https://worldcoffeeresearch.org/resources/coffee-varieties-catalog'},ITC:{name:'International Trade Centre – The Coffee Guide',url:'https://www.intracen.org/resources/publications/the-coffee-guide'},SCA:{name:'Specialty Coffee Association – Fachwissen und Sensorik',url:'https://sca.coffee/'} };
 let baLexiconReturn={view:'beanAdviser',topic:'',field:''}; let baLexiconPending=null;
 function baLexEsc(v){return esc(String(v??''));}
 function baLexiconView(){const q=(document.getElementById('baLexSearch')?.value||'').trim().toLocaleLowerCase('de-DE');const cat=document.getElementById('baLexCategory')?.value||'';const list=BA_LEXICON_ENTRIES.filter(x=>(!cat||x.cat===cat)&&(!q||[x.title,x.cat,x.short,x.meaning,x.effects].join(' ').toLocaleLowerCase('de-DE').includes(q)));const selected=BA_LEXICON_ENTRIES.find(x=>x.id===baLexiconReturn.topic)||null;return '<h1>Kaffeewissen & Lexikon</h1><p class="m">Verständliches Kaffeewissen für deinen persönlichen Bohnen-Einkaufsberater. Die Einträge erklären mögliche Zusammenhänge – sie versprechen keinen bestimmten Geschmack.</p><div class="c"><label>Begriff suchen<input id="baLexSearch" type="search" placeholder="z. B. Natural, Robusta, Säure" oninput="baLexiconRefreshList()"></label><label>Wissensbereich<select id="baLexCategory" onchange="baLexiconRefreshList()"><option value="">Alle Wissensbereiche</option>'+BA_LEXICON_CATEGORIES.map(c=>'<option>'+baLexEsc(c)+'</option>').join('')+'</select></label></div><div id="baLexList">'+baLexiconList(list)+'</div>'+(selected?baLexiconDetail(selected):'')+(baLexiconPending?baLexiconConflictDialog():'')+'<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zum Einkaufsberater</button></div><div class="c m"><b>Redaktioneller Hinweis</b><br>Die Wissensbasis ist lokal in Baristiq gespeichert und offline nutzbar. Redaktionelle Fassung '+baLexEsc(BA_LEXICON_META.version)+' · Stand '+baLexEsc(BA_LEXICON_META.updatedAt)+'. Die Aussagekraft ist bei jedem Eintrag gekennzeichnet. Quellen dienen als fachliche Grundlage; die Formulierungen sind bewusst vereinfacht.</div>';}
