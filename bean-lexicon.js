@@ -1543,6 +1543,208 @@ BA_LEXICON_ENTRIES.push(...[
   }
 ]);
 BA_LEXICON_ENTRIES.push({"id":"coffee-type-overview","cat":"Kaffeeart","title":"Kaffeearten und Mischungen","short":"Arabica und Canephora (Robusta) sind unterschiedliche Kaffeearten; Mischungen verbinden ihre Eigenschaften.","meaning":"Die beiden wichtigsten Kaffeearten im Handel sind Coffea arabica und Coffea canephora, die häufig Robusta genannt wird. Eine Mischung kombiniert Bohnen beider Arten oder unterschiedlicher Herkünfte.","how":"Röstereien wählen Arten und Anteile passend zum gewünschten Produkt. Mischungen können vor oder nach dem Rösten zusammengestellt werden.","effects":"Arabica enthält im Allgemeinen weniger Koffein als Canephora. Canephora kann kräftigen Körper und Würze beitragen. Das Verhältnis allein garantiert keinen bestimmten Geschmack.","forWho":"Für alle, die Prozentangaben wie 80 % Arabica und 20 % Robusta verstehen möchten.","confidence":"Gut belegt","mappings":[],"sources":["WCR","ITC"]});
+BA_LEXICON_ENTRIES.push(...[
+  {
+    "id": "milk-chocolate",
+    "cat": "Aromaprofil",
+    "title": "Milchschokolade",
+    "short": "Ein milder, runder Schokoladeneindruck mit süßlich-cremiger Anmutung.",
+    "meaning": "Milchschokolade ist eine Aromabeschreibung. Sie bedeutet nicht, dass Milch oder Schokolade zugesetzt wurden.",
+    "how": "Der Eindruck entsteht aus dem Zusammenspiel von Aromastoffen, Süßewahrnehmung, Körper und Röstentwicklung.",
+    "effects": "Wirkt meist milder und süßer als Zartbitterschokolade. Die Wahrnehmung hängt von der Balance des Kaffees ab.",
+    "forWho": "Für Menschen, die milde, runde und schokoladig-süße Kaffees mögen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [
+      {
+        "field": "wanted",
+        "value": "Milchschokolade"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "dark-chocolate",
+    "cat": "Aromaprofil",
+    "title": "Zartbitterschokolade",
+    "short": "Ein kräftiger, kakaohaltiger Eindruck mit herber oder leicht bitterer Note.",
+    "meaning": "Zartbitterschokolade beschreibt einen dunklen, herben Schokoladeneindruck ohne zugesetzte Schokolade.",
+    "how": "Der Eindruck kann aus dem Rohkaffee und aus Röstreaktionen entstehen.",
+    "effects": "Kann mit Kakao, Röstaromen und moderater Bitterkeit verbunden sein. Harsche oder verbrannte Bitterkeit ist davon zu unterscheiden.",
+    "forWho": "Für Menschen, die kräftige, dunkle und wenig fruchtige Aromen bevorzugen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [
+      {
+        "field": "wanted",
+        "value": "Zartbitterschokolade"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "nougat",
+    "cat": "Aromaprofil",
+    "title": "Nougat",
+    "short": "Eine Kombination aus nussigen und schokoladig-süßen Eindrücken.",
+    "meaning": "Nougat ist eine sensorische Beschreibung, die an eine Mischung aus gerösteten Nüssen und Schokolade erinnert.",
+    "how": "Der Eindruck entsteht aus mehreren Aromastoffen und wird durch Süße, Körper und Röstung mitgeprägt.",
+    "effects": "Wirkt häufig rund, warm und süßlich. Der Kaffee enthält dadurch nicht automatisch Nougat oder Zucker.",
+    "forWho": "Für Menschen, die nussige und schokoladig-süße Profile mögen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [
+      {
+        "field": "wanted",
+        "value": "Nougat"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "almond",
+    "cat": "Aromaprofil",
+    "title": "Mandel",
+    "short": "Ein milder, leicht süßlicher Nusseindruck.",
+    "meaning": "Mandel beschreibt ein Aroma, das an rohe oder geröstete Mandeln erinnert.",
+    "how": "Wie andere Nussaromen entsteht der Eindruck aus dem Zusammenspiel vieler Aromastoffe.",
+    "effects": "Kann mild, marzipanartig oder leicht röstig wirken. Die Beschreibung sagt nichts über zugesetzte Zutaten aus.",
+    "forWho": "Für Menschen, die milde, nussige Aromen bevorzugen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [
+      {
+        "field": "wanted",
+        "value": "Mandel"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "vanilla",
+    "cat": "Aromaprofil",
+    "title": "Vanille",
+    "short": "Ein weicher, süßlich-duftiger Eindruck, der an Vanille erinnert.",
+    "meaning": "Vanille ist eine Aromabeschreibung und bedeutet nicht, dass Vanille zugesetzt wurde.",
+    "how": "Vanilleartige Eindrücke können aus der Aromazusammensetzung des Kaffees und aus der Röstentwicklung hervorgehen.",
+    "effects": "Wirkt häufig weich, süßlich und rund. Die Intensität kann sehr unterschiedlich sein.",
+    "forWho": "Für Menschen, die weiche, süßlich wirkende Aromen mögen.",
+    "confidence": "Möglicher Einfluss",
+    "mappings": [
+      {
+        "field": "wanted",
+        "value": "Vanille"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "berries",
+    "cat": "Aromaprofil",
+    "title": "Beeren",
+    "short": "Aromen, die an Erdbeeren, Himbeeren, Blaubeeren oder Johannisbeeren erinnern.",
+    "meaning": "Beerenaromen umfassen unterschiedliche süße, säuerliche und manchmal intensive Fruchteindrücke.",
+    "how": "Rohkaffee, Reife, Varietät, Aufbereitung und Röstung beeinflussen die Wahrnehmung.",
+    "effects": "Kann von süß und reif bis frisch und säuerlich reichen. Beerenaroma ist nicht automatisch ein Zeichen für hohe Säure.",
+    "forWho": "Für Menschen, die fruchtige und lebendige Profile mögen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [
+      {
+        "field": "wanted",
+        "value": "Beeren"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "stone-fruit",
+    "cat": "Aromaprofil",
+    "title": "Steinobst",
+    "short": "Eindrücke, die an Pfirsich, Aprikose oder Pflaume erinnern.",
+    "meaning": "Steinobst beschreibt fruchtige Aromen, die an Früchte mit einem harten Kern erinnern.",
+    "how": "Die Aromawahrnehmung wird von Rohkaffee, Reife, Aufbereitung und Röstung beeinflusst.",
+    "effects": "Kann saftig, süß, reif oder leicht säuerlich wirken. Die Beschreibung ist kein Versprechen für eine bestimmte Frucht.",
+    "forWho": "Für Menschen, die reife, fruchtige und süße Eindrücke schätzen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [
+      {
+        "field": "wanted",
+        "value": "Steinobst"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "citrus-aromas",
+    "cat": "Aromaprofil",
+    "title": "Zitrusfrüchte",
+    "short": "Aromen, die an Zitrone, Limette, Orange oder Grapefruit erinnern.",
+    "meaning": "Zitrusaromen sind Duft- und Geschmackseindrücke, die an Zitrusfrüchte erinnern.",
+    "how": "Sie entstehen aus flüchtigen Aromastoffen und können zusammen mit einer frischen Säure wahrgenommen werden.",
+    "effects": "Kann spritzig, frisch, süßlich oder herb wirken. Zitrusaroma und Säureintensität sind nicht dasselbe.",
+    "forWho": "Für Menschen, die frische und zitrusartige Kaffees mögen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [
+      {
+        "field": "wanted",
+        "value": "Zitrusfrüchte"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "honey-aroma",
+    "cat": "Aromaprofil",
+    "title": "Honig",
+    "short": "Ein süßlich-blumiger oder karamellartiger Eindruck, der an Honig erinnert.",
+    "meaning": "Honig ist eine sensorische Beschreibung. Sie bedeutet nicht, dass Honig zugesetzt wurde.",
+    "how": "Der Eindruck kann aus Aromastoffen und dem Zusammenspiel von Süße, Säure und Körper entstehen.",
+    "effects": "Kann blumig, mild, karamellig oder fruchtig wirken. Der Eindruck ist von Kaffee zu Kaffee verschieden.",
+    "forWho": "Für Menschen, die süßlich und weich wirkende Profile bevorzugen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [
+      {
+        "field": "wanted",
+        "value": "Honig"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  },
+  {
+    "id": "tobacco",
+    "cat": "Aromaprofil",
+    "title": "Tabak",
+    "short": "Ein trockener, würziger und manchmal leicht süßlicher Aromaeindruck.",
+    "meaning": "Tabak beschreibt einen Geruchseindruck, der an getrocknete Tabakblätter erinnert. Er bedeutet nicht, dass Tabak enthalten ist.",
+    "how": "Der Eindruck kann durch Rohkaffeeeigenschaften, Lagerung und Röstentwicklung beeinflusst werden.",
+    "effects": "Kann dezent würzig und komplex wirken oder bei starker Ausprägung trocken und herb erscheinen.",
+    "forWho": "Für Menschen, die herbe und würzige Aromen mögen; andere bevorzugen möglicherweise weniger davon.",
+    "confidence": "Möglicher Einfluss",
+    "mappings": [
+      {
+        "field": "avoided",
+        "value": "Tabak"
+      }
+    ],
+    "sources": [
+      "SCA"
+    ]
+  }
+]);
 const BA_LEXICON_CATEGORIES=[...new Set(BA_LEXICON_ENTRIES.map(x=>x.cat))];
 const BA_LEXICON_META={version:'1.0',updatedAt:'08.12.2026',editorialStatus:'Redaktionelle Erstfassung; fachliche Quellen je Eintrag dokumentiert.'};
 const BA_LEXICON_SOURCES={WCR:{name:'World Coffee Research – Coffee Varieties Catalog',url:'https://worldcoffeeresearch.org/resources/coffee-varieties-catalog'},ITC:{name:'International Trade Centre – The Coffee Guide',url:'https://www.intracen.org/resources/publications/the-coffee-guide'},SCA:{name:'Specialty Coffee Association – Fachwissen und Sensorik',url:'https://sca.coffee/'} };
