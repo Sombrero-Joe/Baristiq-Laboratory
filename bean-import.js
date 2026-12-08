@@ -96,7 +96,7 @@
       '</div>' +
       '<style>#beanImportDialog #beanImportImages{font:inherit;font-size:inherit;max-width:100%}#beanImportDialog #beanImportImages::file-selector-button{font:inherit;min-height:44px;padding:8px 12px;margin-right:10px}</style>' +
       '<div class="c"><b>3. Fotos oder Bilddateien erfassen</b>' +
-      '<label>Ein oder mehrere Fotos und Bilddateien hinzufügen<input id="beanImportImages" type="file" accept="image/*" multiple></label>' +
+      '<label>Ein oder mehrere Fotos oder Bilddateien hinzufügen<input id="beanImportImages" type="file" accept="image/*" multiple></label>' +
       '<div class="m">Du kannst mehrere Ansichten nacheinander hinzufügen, zum Beispiel Vorderseite, Rückseite und Seitenansicht. Die Erkennung startet erst, wenn du sie ausdrücklich auslöst.</div>' +
       '<div id="beanImportFileSelection" hidden style="margin-top:10px"><div id="beanImportFileNames" style="display:grid;gap:7px"></div></div>' +
       '<div class="m">Die Texterkennung läuft lokal im Browser. Die Bilder werden nicht an einen KI-Dienst oder OCR-Server übertragen. Beim ersten Einsatz wird die OCR-Programmbibliothek samt Sprachdaten aus dem Internet geladen.</div>' +
