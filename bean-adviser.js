@@ -42,12 +42,12 @@ function beanAdviserView(){
  '<h2><span>2. Einen Kaffee beurteilen</span></h2>'+
  '<form id="ba-coffee" class="c">'+
  '<label>Name / Bezeichnung<input name="name" required placeholder="z. B. Espresso-Mischung"></label>'+
- '<div class="g"><label>Arabica-Anteil (%)<input name="ara" type="number" min="0" max="100" step="1" placeholder="z. B. 70"></label><label>Robusta-Anteil (%)<input name="rob" type="number" min="0" max="100" step="1" placeholder="z. B. 30"></label></div>'+
- '<div class="g"><label>Herkunftsland<input name="country" placeholder="z. B. Brasilien"></label><button type="button" data-a="ba-lexicon-help" data-topic="origin-overview" data-field="country">Kaffeewissen: Herkunft</button><label>Region<input name="region" placeholder="Optional"></label></div>'+
+ '<div class="g"><label>Arabica-Anteil (%)<input name="ara" type="number" min="0" max="100" step="1" placeholder="z. B. 70"></label><label>Robusta-Anteil (%)<input name="rob" type="number" min="0" max="100" step="1" placeholder="z. B. 30"></label></div><button type="button" data-a="ba-lexicon-help" data-topic="coffee-type-overview" data-field="ara">Kaffeewissen: Kaffeearten & Mischungen</button>'+
+ '<div class="g"><label>Herkunftsland<input name="country" placeholder="z. B. Brasilien"></label><button type="button" data-a="ba-lexicon-help" data-topic="origin-overview" data-field="country">Kaffeewissen: Herkunft</button><label>Region<input name="region" placeholder="Optional"></label><button type="button" data-a="ba-lexicon-help" data-topic="origin-overview" data-field="region">Kaffeewissen: Anbauregion</button></div>'+
  '<label>Anbauhöhe<input name="altitude" placeholder="z. B. 1.000–1.400 m"></label><button type="button" data-a="ba-lexicon-help" data-topic="altitude" data-field="altitude">Kaffeewissen: Anbauhöhe</button>'+
  '<label>Varietät<input name="variety" placeholder="z. B. Bourbon, Caturra"></label><button type="button" data-a="ba-lexicon-help" data-topic="variety-overview" data-field="variety">Kaffeewissen: Varietäten</button>'+
  '<label>Aufbereitung<input name="processing" placeholder="z. B. washed, natural, honey"></label><button type="button" data-a="ba-lexicon-help" data-topic="processing-overview" data-field="processing">Kaffeewissen: Aufbereitung</button>'+
- baSelect('roast','Röstgrad',['Hell','Mittel','Dunkel'])+'<button type="button" data-a="ba-lexicon-help" data-topic="roast-level" data-field="roast">Kaffeewissen: Röstung</button>'+
+ baSelect('roast','Röstgrad',['Sehr hell','Hell','Mittel','Mitteldunkel','Dunkel','Sehr dunkel'])+'<button type="button" data-a="ba-lexicon-help" data-topic="roast-level" data-field="roast">Kaffeewissen: Röstung</button>'+
  '<label>Geschmacksbeschreibung auf der Packung / Produktseite<textarea name="notes" rows="3" placeholder="z. B. dunkle Schokolade, Haselnuss, wenig Säure"></textarea></label>'+
  '<label>Röstdatum<input name="roastDate" type="date"></label>'+
  '<div class="row"><button class="p" type="button" data-a="ba-assess">Kaffee mit meinem Profil vergleichen</button></div>'+
@@ -71,7 +71,7 @@ function baAssess(coffee,profile){
  else if(conflicts.length&&!matches.length)summary='Die Beschreibung enthält Aromen, die du vermeiden möchtest. Prüfe, ob diese Hinweise für dich ein Ausschlusskriterium sind.';
  else if(matches.length&&conflicts.length)summary='Die Beschreibung enthält sowohl gewünschte als auch unerwünschte Aromen. Entscheidend ist, welche davon für dich stärker gewichtet werden.';
  else if(!mustHave.length&&!wanted.length&&!avoided.length)summary='Du hast noch keine konkreten Aromawünsche hinterlegt. Ergänze dein Geschmacksprofil für eine persönliche Einschätzung.';
- if(coffee.roast==='Dunkel')observations.push('Dunkle Röstung verstärkt häufig Röstaromen; sie beweist aber weder geringe Säure noch einen kräftigen Körper.');
+ if(/dunkel/i.test(coffee.roast||''))observations.push('Dunkle Röstung verstärkt häufig Röstaromen; sie beweist aber weder geringe Säure noch einen kräftigen Körper.');
  if(coffee.ara!==''&&coffee.rob!==''){
   const a=Number(coffee.ara),r=Number(coffee.rob),sum=a+r;
   if(Number.isFinite(a)&&Number.isFinite(r)&&Math.abs(sum-100)>2)observations.push('Arabica und Robusta ergeben zusammen '+sum+' %. Prüfe die Prozentangaben.');
