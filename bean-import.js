@@ -590,7 +590,7 @@
     if (target.id === 'beanImportBarcodeLookup') { lookupBarcode(); return; }
     if (target.id === 'beanImportManualBarcodeToggle') { const entry=$('#beanImportManualBarcodeEntry'); if(entry){ await stopCamera(); entry.hidden=!entry.hidden; if(!entry.hidden) $('#beanImportBarcode')?.focus(); } return; }
     if (target.id === 'beanImportScan') { startCameraScan(); return; }
-    if (target.id === 'beanImportCameraBack') { await stopCamera(); status('Kamera beendet. Du kannst einen anderen Importweg wählen.'); return; }
+    if (target.id === 'beanImportCameraBack') { await stopCamera(); return; }
     if (target.id === 'beanImportFetch') { fetchWebsite(); return; }
     if (target.id === 'beanImportWebsiteBack') {
       const url = $('#beanImportUrl');
