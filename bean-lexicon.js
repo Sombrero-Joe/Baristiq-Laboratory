@@ -1372,6 +1372,129 @@ BA_LEXICON_ENTRIES.push(...[
     ]
   }
 ]);
+BA_LEXICON_ENTRIES.push(...[
+  {
+    "id": "costa-rica",
+    "cat": "Herkunft",
+    "title": "Costa Rica",
+    "short": "Kaffee aus unterschiedlichen Höhenlagen und sorgfältig kontrollierten Aufbereitungen.",
+    "meaning": "Costa Rica produziert vor allem Arabica in mehreren Regionen und Höhenlagen.",
+    "how": "Kleine und mittlere Betriebe nutzen unterschiedliche Varietäten und Aufbereitungen. Honey-Verfahren sind im Land besonders bekannt geworden.",
+    "effects": "Häufig werden klare Süße, Karamell, Frucht und ausgewogene Säure beschrieben; die Region und Verarbeitung entscheiden.",
+    "forWho": "Für Menschen, die ausgewogene, süße und klare Profile suchen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [],
+    "sources": [
+      "ITC"
+    ]
+  },
+  {
+    "id": "honduras",
+    "cat": "Herkunft",
+    "title": "Honduras",
+    "short": "Ein bedeutendes mittelamerikanisches Anbauland mit vielfältigen Regionen.",
+    "meaning": "Honduras produziert Kaffee in mehreren Gebirgsregionen mit unterschiedlichen Mikroklimata.",
+    "how": "Höhenlage, Varietäten, Ernteauswahl und Aufbereitung prägen die einzelnen Lots.",
+    "effects": "Häufig werden Schokolade, Nuss, Karamell und Frucht beschrieben. Das Spektrum ist breit.",
+    "forWho": "Für Menschen, die ausgewogene und süß wirkende Kaffees mögen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [],
+    "sources": [
+      "ITC"
+    ]
+  },
+  {
+    "id": "peru",
+    "cat": "Herkunft",
+    "title": "Peru",
+    "short": "Arabica aus vielen kleinbäuerlichen Anbaugebieten der Anden und des Amazonasgebiets.",
+    "meaning": "Peru produziert überwiegend Arabica in unterschiedlichen Höhenlagen und Regionen.",
+    "how": "Viele Betriebe arbeiten kleinbäuerlich; Klima, Schattenanbau, Varietäten und Aufbereitung variieren.",
+    "effects": "Häufig werden milde, ausgewogene, nussige oder schokoladige Profile beschrieben; auch fruchtige Kaffees kommen vor.",
+    "forWho": "Für Menschen, die eher ausgewogene und zugängliche Profile suchen.",
+    "confidence": "Typische Tendenz",
+    "mappings": [],
+    "sources": [
+      "ITC"
+    ]
+  },
+  {
+    "id": "vietnam",
+    "cat": "Herkunft",
+    "title": "Vietnam",
+    "short": "Weltweit bedeutender Produzent von Canephora/Robusta, daneben auch Arabica.",
+    "meaning": "Vietnam ist besonders für die Produktion von Canephora bekannt. Arabica wird ebenfalls in geeigneten Hochlandregionen angebaut.",
+    "how": "Anbauformen, Ernte und Aufbereitung unterscheiden sich nach Region und Betrieb. Der Markt umfasst sowohl große Mengenware als auch sorgfältig verarbeitete Kaffees.",
+    "effects": "Robusta aus Vietnam kann kräftig, würzig und körperreich wirken. Das ist keine pauschale Aussage über jede Bohne.",
+    "forWho": "Für Menschen, die Robusta und kräftige Mischungen besser kennenlernen möchten.",
+    "confidence": "Typische Tendenz",
+    "mappings": [],
+    "sources": [
+      "ITC"
+    ]
+  },
+  {
+    "id": "conilon",
+    "cat": "Varietät",
+    "title": "Conilon",
+    "short": "Eine wichtige brasilianische Canephora-Gruppe, die häufig als Robusta-Typ bezeichnet wird.",
+    "meaning": "Conilon bezeichnet in Brasilien verbreitete Canephora-Populationen und Selektionen.",
+    "how": "Die Pflanzen werden vor allem in warmen Anbaugebieten Brasiliens kultiviert. Züchtung und Klonselektion spielen eine wichtige Rolle.",
+    "effects": "Kann kräftige, würzige und körperreiche Kaffees ergeben. Die Qualität variiert stark nach Genetik, Anbau und Verarbeitung.",
+    "forWho": "Für Menschen, die Robusta- und Canephora-Kaffees besser verstehen möchten.",
+    "confidence": "Gut belegt",
+    "mappings": [],
+    "sources": [
+      "WCR",
+      "ITC"
+    ]
+  },
+  {
+    "id": "kouillou",
+    "cat": "Varietät",
+    "title": "Kouillou",
+    "short": "Eine historische Canephora-Gruppe, die in Teilen West- und Zentralafrikas verbreitet ist.",
+    "meaning": "Kouillou, auch Kouilou geschrieben, bezeichnet eine Gruppe von Coffea-canephora-Pflanzen.",
+    "how": "Die Gruppe ist Teil der genetischen Vielfalt von Canephora. Handelsbezeichnungen sind nicht immer genetisch präzise.",
+    "effects": "Aus dem Namen allein lässt sich kein verlässliches Geschmacksprofil ableiten.",
+    "forWho": "Als Hintergrundwissen zur Vielfalt von Robusta/Canephora interessant.",
+    "confidence": "Möglicher Einfluss",
+    "mappings": [],
+    "sources": [
+      "WCR"
+    ]
+  },
+  {
+    "id": "nganda",
+    "cat": "Varietät",
+    "title": "Nganda",
+    "short": "Eine traditionelle Canephora-Gruppe aus Zentralafrika.",
+    "meaning": "Nganda ist eine Bezeichnung für eine Gruppe von Canephora-Populationen, die sich von anderen traditionellen Gruppen unterscheiden.",
+    "how": "Die Einordnung beschreibt genetische und botanische Vielfalt innerhalb von Coffea canephora.",
+    "effects": "Ein bestimmtes Aroma kann daraus nicht zuverlässig vorhergesagt werden.",
+    "forWho": "Für Nutzer, die die Vielfalt der Robusta-Kaffees kennenlernen möchten.",
+    "confidence": "Möglicher Einfluss",
+    "mappings": [],
+    "sources": [
+      "WCR"
+    ]
+  },
+  {
+    "id": "apoata",
+    "cat": "Varietät",
+    "title": "Apoatã",
+    "short": "Eine brasilianische Canephora-Selektion, die auch als Unterlage im Kaffeeanbau genutzt wird.",
+    "meaning": "Apoatã ist eine Canephora-Selektion aus Brasilien, die unter anderem wegen ihrer Resistenz gegen bestimmte Bodenkrankheiten verwendet wird.",
+    "how": "Sie wird in Züchtung und Anbau eingesetzt; nicht jede Nennung bezeichnet eine kommerzielle Bohnenvarietät im engeren Sinn.",
+    "effects": "Keine belastbare direkte Geschmacksprognose aus dem Namen allein.",
+    "forWho": "Für fortgeschrittene Interessierte, die Robusta-Züchtungen und Anbau verstehen möchten.",
+    "confidence": "Gut belegt",
+    "mappings": [],
+    "sources": [
+      "WCR"
+    ]
+  }
+]);
 const BA_LEXICON_CATEGORIES=[...new Set(BA_LEXICON_ENTRIES.map(x=>x.cat))];
 const BA_LEXICON_META={version:'1.0',updatedAt:'08.12.2026',editorialStatus:'Redaktionelle Erstfassung; fachliche Quellen je Eintrag dokumentiert.'};
 const BA_LEXICON_SOURCES={WCR:{name:'World Coffee Research – Coffee Varieties Catalog',url:'https://varieties.worldcoffeeresearch.org/'},ITC:{name:'International Trade Centre – The Coffee Guide',url:'https://intracen.org/resources/publications/the-coffee-guide'},SCA:{name:'Specialty Coffee Association – Fachwissen und Sensorik',url:'https://sca.coffee/'} };
