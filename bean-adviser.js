@@ -20,6 +20,7 @@ function beanAdviserView(){
    (result.matches?.length?'<div class="m">Passende Hinweise: '+result.matches.map(baEsc).join(', ')+'</div>':'')+
    (result.conflicts?.length?'<div class="m">Mögliche Abweichungen: '+result.conflicts.map(baEsc).join(', ')+'</div>':'')+
    (result.unknowns?.length?'<div class="m">Nicht angegeben / einzuordnen: '+result.unknowns.map(baEsc).join(', ')+'</div>':'')+
+   (result.observations?.length?'<div class="m">Fachliche Hinweise: '+result.observations.map(baEsc).join(' · ')+'</div>':'')+
    (c.beanId?'<div class="m">Bereits in „Meine Kaffeebohnen“ übernommen.</div>':'<div class="row"><button type="button" data-a="ba-transfer" data-id="'+baEsc(c.id)+'">In Bohnenverwaltung übernehmen</button></div>')+
    '<div class="row"><button type="button" data-a="ba-delete" data-id="'+baEsc(c.id)+'">Eintrag löschen</button></div></div>';
  }).join('');
@@ -57,16 +58,26 @@ function baAssess(coffee,profile){
  const notes=String(coffee.notes||'').toLocaleLowerCase('de-DE');
  const wanted=baTokens(profile.wanted),avoided=baTokens(profile.avoided);
  const matches=wanted.filter(x=>notes.includes(x)),conflicts=avoided.filter(x=>notes.includes(x));
- const unknowns=[];
+ const unknowns=[],observations=[];
  [['Arabica-/Robusta-Anteil',coffee.ara===''&&coffee.rob===''],['Herkunft',!coffee.country],['Anbauhöhe',!coffee.altitude],['Varietät',!coffee.variety],['Aufbereitung',!coffee.processing],['Röstgrad',!coffee.roast],['Geschmacksbeschreibung',!coffee.notes],['Röstdatum',!coffee.roastDate]].forEach(([label,missing])=>{if(missing)unknowns.push(label)});
  let summary='Die Angaben reichen für eine erste Orientierung. Eine sichere Vorhersage des späteren Geschmacks ist nicht möglich.';
  if(matches.length&&!conflicts.length)summary='Die Produktbeschreibung enthält mehrere deiner gewünschten Aromahinweise. Das ist eine positive Übereinstimmung, aber noch keine Garantie für das Geschmacksergebnis.';
  else if(conflicts.length&&!matches.length)summary='Die Beschreibung enthält Aromen, die du vermeiden möchtest. Prüfe, ob diese Hinweise für dich ein Ausschlusskriterium sind.';
  else if(matches.length&&conflicts.length)summary='Die Beschreibung enthält sowohl gewünschte als auch unerwünschte Aromen. Entscheidend ist, welche davon für dich stärker gewichtet werden.';
  else if(!wanted.length&&!avoided.length)summary='Du hast noch keine konkreten Aromawünsche hinterlegt. Ergänze dein Geschmacksprofil für eine persönliche Einschätzung.';
- if(coffee.roast==='Dunkel')unknowns.push('Ein dunkler Röstgrad allein belegt weder geringe Säure noch einen kräftigen Körper');
+ if(coffee.roast==='Dunkel')observations.push('Dunkle Röstung verstärkt häufig Röstaromen; sie beweist aber weder geringe Säure noch einen kräftigen Körper.');
+ if(coffee.ara!==''&&coffee.rob!==''){
+  const a=Number(coffee.ara),r=Number(coffee.rob),sum=a+r;
+  if(Number.isFinite(a)&&Number.isFinite(r)&&Math.abs(sum-100)>2)observations.push('Arabica und Robusta ergeben zusammen '+sum+' %. Prüfe die Prozentangaben.');
+  if(Number.isFinite(r)&&r>0)observations.push('Robusta kann Körper, Crema und Koffeingehalt erhöhen und kräftigere Bitterkeit beitragen; das Ergebnis hängt von Bohne und Röstung ab.');
+  if(Number.isFinite(a)&&a>0)observations.push('Arabica-Anteil ist kein automatisches Qualitätsurteil; Sorte, Anbau, Verarbeitung und Röstung bleiben entscheidend.');
+ }
+ if(/natural|dry|honey|anaerob/i.test(coffee.processing||''))observations.push('Natural-, Honey- oder Fermentationsverfahren können fruchtige und süße Eindrücke fördern, garantieren sie aber nicht.');
+ if(/washed|gewaschen/i.test(coffee.processing||''))observations.push('Gewaschene Aufbereitung wird häufig mit klareren, transparenteren Aromen verbunden; sie garantiert keinen bestimmten Säureeindruck.');
+ if(coffee.country)observations.push('Herkunft '+coffee.country+(coffee.region?' / '+coffee.region:'')+' ist ein Orientierungshinweis, keine sichere Geschmacksprognose.');
+ ['acidity','body','sweetness','bitterness'].forEach(key=>{if(profile[key])observations.push('Dein Wunsch zu '+({acidity:'Säure',body:'Körper',sweetness:'Süße',bitterness:'Bitterkeit'}[key])+' („'+profile[key]+'“) lässt sich aus einer Packungsbeschreibung allein nicht zuverlässig messen.')});
  if(coffee.processing)unknowns.push('Aufbereitung ist nur ein Tendenzhinweis, keine Geschmackszusage');
- return {matches,conflicts,unknowns,summary};
+ return {matches,conflicts,unknowns,observations,summary};
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a^="ba-"]');if(!b)return;
