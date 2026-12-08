@@ -53,7 +53,9 @@
     const starting = cameraStartPromise;
     cameraScanner = null;
     const reader = $('#beanImportReader');
+    const cameraBack = $('#beanImportCameraBack');
     if (reader) reader.style.display = 'none';
+    if (cameraBack) cameraBack.hidden = true;
     if (scanner) {
       if (starting) { try { await starting; } catch (error) {} }
       try { if (scanner.isScanning) await scanner.stop(); } catch (error) {}
@@ -80,6 +82,7 @@
       '<div class="row bean-import-code-actions"><button type="button" id="beanImportScan" class="p">Code mit Kamera scannen</button><button type="button" id="beanImportManualBarcodeToggle">Barcode manuell eingeben</button></div>' +
       '<div id="beanImportManualBarcodeEntry" hidden><label>Barcode (EAN/GTIN)<input id="beanImportBarcode" inputmode="numeric" autocomplete="off" placeholder="Barcode-Ziffern eingeben"></label><div class="row"><button type="button" id="beanImportBarcodeLookup">Produktdaten suchen</button></div></div>' +
       '<div id="beanImportReader" style="display:none;width:100%;max-width:520px;margin:12px auto;overflow:hidden;border-radius:8px"></div>' +
+      '<button type="button" id="beanImportCameraBack" hidden style="margin:8px 0 10px;padding:10px 16px;min-height:44px">Zurück</button>' +
       '<div id="beanImportStatus" data-bean-import-status role="status" aria-live="polite" style="display:block;margin:10px 0;padding:12px 14px;border:1px solid var(--bd,#999);border-radius:9px;background:var(--card,#fff);color:var(--fg,#222);font-size:16px;font-weight:700;line-height:1.45;min-height:24px"></div>' +
       '' +
       '<div class="m">Die Kamera erkennt automatisch, ob es sich um einen QR-Code oder einen Strichcode handelt. QR-Codes werden ausschließlich mit der Kamera gelesen.</div></div>' +
@@ -91,8 +94,9 @@
       '<label>Alternativ: Text von der Webseite hier einfügen<textarea id="beanImportPastedText" rows="4" placeholder="Produktbeschreibung kopieren und hier einfügen"></textarea></label>' +
       '<button type="button" id="beanImportPastedAnalyze">Eingefügten Webseitentext prüfen</button>' +
       '</div>' +
+      '<style>#beanImportDialog #beanImportImages{font:inherit;font-size:inherit;max-width:100%}#beanImportDialog #beanImportImages::file-selector-button{font:inherit;min-height:44px;padding:8px 12px;margin-right:10px}</style>' +
       '<div class="c"><b>3. Fotos oder Bilddateien erfassen</b>' +
-      '<label>Fotos oder Bilddateien hinzufügen<input id="beanImportImages" type="file" accept="image/*" multiple></label>' +
+      '<label>Ein oder mehrere Fotos und Bilddateien hinzufügen<input id="beanImportImages" type="file" accept="image/*" multiple></label>' +
       '<div class="m">Du kannst mehrere Ansichten nacheinander hinzufügen, zum Beispiel Vorderseite, Rückseite und Seitenansicht. Die Erkennung startet erst, wenn du sie ausdrücklich auslöst.</div>' +
       '<div id="beanImportFileSelection" hidden style="margin-top:10px"><div id="beanImportFileNames" style="display:grid;gap:7px"></div></div>' +
       '<div class="m">Die Texterkennung läuft lokal im Browser. Die Bilder werden nicht an einen KI-Dienst oder OCR-Server übertragen. Beim ersten Einsatz wird die OCR-Programmbibliothek samt Sprachdaten aus dem Internet geladen.</div>' +
@@ -345,6 +349,11 @@
       '<div class="m">Es wurden noch keine eindeutig zuordenbaren Bohnenangaben erkannt. Du kannst den Text ergänzen oder die Bohne manuell erfassen.</div>') +
       '<div class="m">Die Erkennung ist eine Lesehilfe. Werte werden nicht automatisch ergänzt oder geraten.</div>' + warningMarkup;
     apply.disabled = !keys.length;
+    if (method === 'ocr') {
+      requestAnimationFrame(() => {
+        if (box.isConnected && !box.hidden) box.scrollIntoView({block:'end',behavior:'smooth'});
+      });
+    }
   }
   async function lookupBarcode() {
     const code = ($('#beanImportBarcode')?.value || '').replace(/\D/g, '');
@@ -503,6 +512,8 @@
     const reader = $('#beanImportReader');
     if (!reader) { status('Der Kamera-Bereich wurde nicht gefunden.'); return; }
     reader.style.display = 'block';
+    const cameraBack = $('#beanImportCameraBack');
+    if (cameraBack) cameraBack.hidden = false;
     status('Bitte den Kamerazugriff erlauben. Danach den Code in den Rahmen halten …');
     try {
       if (cameraScanner) await stopCamera();
@@ -579,6 +590,7 @@
     if (target.id === 'beanImportBarcodeLookup') { lookupBarcode(); return; }
     if (target.id === 'beanImportManualBarcodeToggle') { const entry=$('#beanImportManualBarcodeEntry'); if(entry){ await stopCamera(); entry.hidden=!entry.hidden; if(!entry.hidden) $('#beanImportBarcode')?.focus(); } return; }
     if (target.id === 'beanImportScan') { startCameraScan(); return; }
+    if (target.id === 'beanImportCameraBack') { await stopCamera(); status('Kamera beendet. Du kannst einen anderen Importweg wählen.'); return; }
     if (target.id === 'beanImportFetch') { fetchWebsite(); return; }
     if (target.id === 'beanImportWebsiteBack') {
       const url = $('#beanImportUrl');
