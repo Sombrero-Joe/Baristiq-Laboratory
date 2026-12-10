@@ -1794,7 +1794,8 @@ function baLexiconContent(){
   if(!group)return '';
   return '<h2><span>'+baLexEsc(group.title)+'</span></h2><p class="m">'+baLexEsc(group.description)+'</p>'+group.categories.filter(cat=>BA_LEXICON_ENTRIES.some(x=>x.cat===cat)).map(baLexiconCategoryCard).join('')+'<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zur Wissensübersicht</button></div>';
  }
- return '<h2><span>Wissensbereiche</span></h2>'+BA_LEXICON_GROUPS.map(baLexiconGroupCard).join('');
+ return '<h2><span>Wissensbereiche</span></h2>'+BA_LEXICON_GROUPS.map(baLexiconGroupCard).join('')+
+  '<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zum vorherigen Dialog</button></div>';
 }
 function baLexiconView(){
  const intro='<h1>Kaffeewissen & Lexikon</h1><p class="m">Verständliches, fachlich eingeordnetes Kaffeewissen. Die Einträge erklären mögliche Zusammenhänge – sie versprechen keinen bestimmten Geschmack.</p>';
@@ -1816,9 +1817,10 @@ function baLexiconRefreshList(){
  baLexiconFilter.q=document.getElementById('baLexSearch')?.value||'';
  const el=document.getElementById('baLexContent');if(el)el.innerHTML=baLexiconContent();
 }
-function baLexiconOpen(topic,field){
+function baLexiconOpen(topic,field,trigger){
  const returnView=v==='beanLexicon'?baLexiconReturn.view:v;
- baLexiconReturn={view:returnView||'beanHub',topic:topic||'',field:field||'',scrollY:window.scrollY};
+ const triggerTop=trigger?.getBoundingClientRect?.().top;
+ baLexiconReturn={view:returnView||'beanHub',topic:topic||'',field:field||'',scrollY:window.scrollY,returnTop:Number.isFinite(triggerTop)?window.scrollY+triggerTop:null};
  baLexiconFilter={q:'',cat:'',group:''};
  const entry=BA_LEXICON_ENTRIES.find(x=>x.id===topic);
  if(entry){baLexiconFilter.cat=entry.cat;baLexiconFilter.group=baLexiconGroupForCategory(entry.cat)?.id||'';}
@@ -1846,11 +1848,11 @@ document.addEventListener('click',e=>{
   if(baLexiconFilter.cat){baLexiconFilter.cat='';render();return;}
   if(baLexiconFilter.group){baLexiconFilter.group='';render();return;}
   const back=baLexiconReturn;baLexiconPending=null;v=back.view||'beanHub';render();
-  setTimeout(()=>{window.scrollTo(0,back.scrollY||0);if(back.field&&v==='beanAdviser')document.querySelector('[name="'+CSS.escape(back.field)+'"]')?.focus({preventScroll:true});},0);return;
+  setTimeout(()=>{const target=Number.isFinite(back.returnTop)?Math.max(0,back.returnTop-18):(back.scrollY||0);window.scrollTo(0,target);if(back.field&&v==='beanAdviser')document.querySelector('[name="'+CSS.escape(back.field)+'"]')?.focus({preventScroll:true});},0);return;
  }
  if(a==='ba-lexicon-apply'){const x=BA_LEXICON_ENTRIES.find(x=>x.id===b.dataset.entry);const m=x?.mappings?.[Number(b.dataset.index)];if(m)baLexiconApply(m);render();return;}
  if(a==='ba-lexicon-apply-option'){const value=b.dataset.value||'';if(value&&baLexiconReturn.field)baLexiconApply({field:baLexiconReturn.field,value});render();return;}
  if(a==='ba-lexicon-confirm'){if(baLexiconPending){const d=ensureBeanAdviserData();d.profile[baLexiconPending.field]=baLexiconPending.value;save();}baLexiconPending=null;render();return;}
  if(a==='ba-lexicon-cancel'){baLexiconPending=null;render();return;}
 });
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a="ba-lexicon-help"]');if(!b)return;baLexiconOpen(b.dataset.topic,b.dataset.field);});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a="ba-lexicon-help"]');if(!b)return;baLexiconOpen(b.dataset.topic,b.dataset.field,b);});
