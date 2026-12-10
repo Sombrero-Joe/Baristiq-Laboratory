@@ -1782,8 +1782,11 @@ function baLexiconProfileOptions(x){
  const introText=isAroma?'Wähle ein Aromaprofil aus, um es in das aufgerufene Geschmacksprofil zu übernehmen.':'Wähle einen passenden Profilwert aus, um ihn in das aufgerufene Geschmacksprofil zu übernehmen.';
  return '<section class="c" id="baLexProfileOptions"><h3>'+heading+'</h3><p class="m">'+introText+'</p>'+options.map(o=>'<div class="row" style="align-items:center;justify-content:space-between"><div style="min-width:0"><b>'+baLexEsc(o.value)+'</b><div class="m">'+baLexEsc(o.source.title)+'</div></div><button type="button" data-a="ba-lexicon-apply-option" data-value="'+baLexEsc(o.value)+'">Übernehmen</button></div>').join('')+'</section>';
 }
+function baLexiconHasProfileOrigin(){
+ return ['mustHave','wanted','avoided','acidity','body','sweetness','bitterness'].includes(baLexiconReturn.field);
+}
 function baLexiconProfileReturnButton(){
- if(baLexiconReturn.view!=='beanAdviser')return '';
+ if(baLexiconReturn.view!=='beanAdviser'&&!baLexiconHasProfileOrigin())return '';
  return '<div class="row"><button type="button" class="p" data-a="ba-lexicon-return-profile">Zurück zur Auswahl im Geschmacksprofil</button></div>';
 }
 function baLexiconContent(){
@@ -1802,7 +1805,7 @@ function baLexiconContent(){
 }
 function baLexiconView(){
  const intro='<h1>Kaffeewissen & Lexikon</h1><p class="m">Verständliches, fachlich eingeordnetes Kaffeewissen. Die Einträge erklären mögliche Zusammenhänge – sie versprechen keinen bestimmten Geschmack.</p>';
- const profileReturn=baLexiconReturn.view==='beanAdviser'?'<div class="row"><button type="button" class="p" data-a="ba-lexicon-return-profile">Zurück zur Auswahl im Geschmacksprofil</button></div>':'';
+ const profileReturn=(baLexiconReturn.view==='beanAdviser'||baLexiconHasProfileOrigin())?'<div class="row"><button type="button" class="p" data-a="ba-lexicon-return-profile">Zurück zur Auswahl im Geschmacksprofil</button></div>':'';
  const selectionHint=baLexiconReturn.view==='beanAdviser'&&['mustHave','wanted','avoided'].includes(baLexiconReturn.field)?'<p class="m">Ein oder mehrere Aromaprofile auswählen.</p>':'';
  const search='<div class="c"><label>Begriff suchen<input id="baLexSearch" type="search" value="'+baLexEsc(baLexiconFilter.q)+'" placeholder="z. B. Natural, Robusta, Säure" oninput="baLexiconRefreshList()"></label></div>';
  const note='<div class="c m"><b>Redaktioneller Hinweis</b><br>Die Wissensbasis ist lokal in Baristiq gespeichert und offline nutzbar. Redaktionelle Fassung '+baLexEsc(BA_LEXICON_META.version)+' · Stand '+baLexEsc(BA_LEXICON_META.updatedAt)+'. Die Aussagekraft ist bei jedem Eintrag gekennzeichnet. Quellen dienen als fachliche Grundlage; die Formulierungen sind bewusst vereinfacht.</div>';
@@ -1847,7 +1850,7 @@ document.addEventListener('click',e=>{
  if(a==='ba-lexicon-open-group'){baLexiconFilter.group=b.dataset.group||'';baLexiconFilter.cat='';baLexiconFilter.q='';baLexiconReturn.topic='';render();return;}
  if(a==='ba-lexicon-open-category'){baLexiconFilter.cat=b.dataset.category||'';baLexiconFilter.q='';baLexiconReturn.topic='';render();return;}
  if(a==='ba-lexicon-open-entry'){baLexiconReturn.topic=b.dataset.id||'';render();window.scrollTo(0,0);return;}
- if(a==='ba-lexicon-return-profile'&&baLexiconReturn.view==='beanAdviser'){
+ if(a==='ba-lexicon-return-profile'&&(baLexiconReturn.view==='beanAdviser'||baLexiconHasProfileOrigin())){
   const back=baLexiconReturn;baLexiconPending=null;v='beanAdviser';render();
   setTimeout(()=>{window.scrollTo(0,back.scrollY||0);if(back.field)document.querySelector('[name="'+CSS.escape(back.field)+'"]')?.focus({preventScroll:true});},0);
   return;
