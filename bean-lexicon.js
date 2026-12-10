@@ -1798,9 +1798,10 @@ function baLexiconContent(){
 }
 function baLexiconView(){
  const intro='<h1>Kaffeewissen & Lexikon</h1><p class="m">Verständliches, fachlich eingeordnetes Kaffeewissen. Die Einträge erklären mögliche Zusammenhänge – sie versprechen keinen bestimmten Geschmack.</p>';
+ const profileReturn=baLexiconReturn.view==='beanAdviser'?'<div class="row"><button type="button" class="p" data-a="ba-lexicon-return-profile">Zurück zum Geschmacksprofil</button></div>':'';
  const search='<div class="c"><label>Begriff suchen<input id="baLexSearch" type="search" value="'+baLexEsc(baLexiconFilter.q)+'" placeholder="z. B. Natural, Robusta, Säure" oninput="baLexiconRefreshList()"></label></div>';
  const note='<div class="c m"><b>Redaktioneller Hinweis</b><br>Die Wissensbasis ist lokal in Baristiq gespeichert und offline nutzbar. Redaktionelle Fassung '+baLexEsc(BA_LEXICON_META.version)+' · Stand '+baLexEsc(BA_LEXICON_META.updatedAt)+'. Die Aussagekraft ist bei jedem Eintrag gekennzeichnet. Quellen dienen als fachliche Grundlage; die Formulierungen sind bewusst vereinfacht.</div>';
- return intro+search+'<div id="baLexContent">'+baLexiconContent()+'</div>'+note;
+ return intro+profileReturn+search+'<div id="baLexContent">'+baLexiconContent()+'</div>'+note;
 }
 function baLexiconList(list){
  if(!list.length)return '<div class="c m">Keine passenden Einträge gefunden.</div>';
@@ -1841,6 +1842,11 @@ document.addEventListener('click',e=>{
  if(a==='ba-lexicon-open-group'){baLexiconFilter.group=b.dataset.group||'';baLexiconFilter.cat='';baLexiconFilter.q='';baLexiconReturn.topic='';render();return;}
  if(a==='ba-lexicon-open-category'){baLexiconFilter.cat=b.dataset.category||'';baLexiconFilter.q='';baLexiconReturn.topic='';render();return;}
  if(a==='ba-lexicon-open-entry'){baLexiconReturn.topic=b.dataset.id||'';render();window.scrollTo(0,0);return;}
+ if(a==='ba-lexicon-return-profile'&&baLexiconReturn.view==='beanAdviser'){
+  const back=baLexiconReturn;baLexiconPending=null;v='beanAdviser';render();
+  setTimeout(()=>{window.scrollTo(0,back.scrollY||0);if(back.field)document.querySelector('[name="'+CSS.escape(back.field)+'"]')?.focus({preventScroll:true});},0);
+  return;
+ }
  if(a==='ba-lexicon-back'){
   if(baLexiconReturn.topic){baLexiconReturn.topic='';baLexiconPending=null;render();return;}
   if(baLexiconFilter.cat){baLexiconFilter.cat='';render();return;}
