@@ -1771,7 +1771,7 @@ function baLexiconContent(){
  const selected=BA_LEXICON_ENTRIES.find(x=>x.id===baLexiconReturn.topic)||null;
  if(selected)return baLexiconOverview(selected)+baLexiconDetail(selected)+(baLexiconPending?baLexiconConflictDialog():'')+'<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zur Eintragsliste</button></div>'+baLexiconProfileOptions(selected);
  let list=BA_LEXICON_ENTRIES.filter(x=>(!baLexiconFilter.group||baLexiconGroupForCategory(x.cat)?.id===baLexiconFilter.group)&&(!baLexiconFilter.cat||x.cat===baLexiconFilter.cat)&&(!q||[x.title,x.cat,x.short,x.meaning,x.effects].join(' ').toLocaleLowerCase('de-DE').includes(q)));
- if(q)return baLexiconList(list);
+ if(q)return baLexiconList(list)+((baLexiconFilter.cat||baLexiconFilter.group)?'<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zur Themenübersicht</button></div>':'');
  if(baLexiconFilter.cat)return '<div class="m">Themenbereich: <b>'+baLexEsc(baLexiconFilter.cat)+'</b></div>'+baLexiconList(list)+'<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zu den Unterthemen</button></div>';
  if(baLexiconFilter.group){
   const group=BA_LEXICON_GROUPS.find(g=>g.id===baLexiconFilter.group);
@@ -1812,7 +1812,7 @@ function baLexiconConflictDialog(){return '<div class="c" role="dialog" aria-mod
 function baLexiconApply(mapping){
  const d=ensureBeanAdviserData();if(!d.profile)d.profile={};const old=String(d.profile[mapping.field]||'');
  if(['mustHave','wanted','avoided'].includes(mapping.field)){
-  const vals=old.split(/[;,\\n]+/).map(x=>x.trim()).filter(Boolean);
+  const vals=old.split(/[;,\n]+/).map(x=>x.trim()).filter(Boolean);
   if(vals.some(x=>x.toLocaleLowerCase('de-DE')===mapping.value.toLocaleLowerCase('de-DE')))return;
   d.profile[mapping.field]=old?old+', '+mapping.value:mapping.value;save();return;
  }
