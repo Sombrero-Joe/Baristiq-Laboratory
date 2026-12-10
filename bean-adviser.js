@@ -40,7 +40,8 @@ function beanAdviserView(){
    (c.beanId?'<div class="m">Bereits in „Meine Kaffeebohnen“ übernommen.</div>':'<div class="row"><button type="button" data-a="ba-transfer" data-id="'+baEsc(c.id)+'">In Bohnenverwaltung übernehmen</button></div>')+
    '<div class="row"><button type="button" data-a="ba-delete" data-id="'+baEsc(c.id)+'">Eintrag löschen</button></div></div>';
  }).join('');
- return '<h1>Mein persönlicher Einkaufsberater</h1>'+
+ return '<div class="row"><button type="button" data-a="ba-return-hub">Zurück zu Einkaufsberater & Kaffeewissen</button></div>'+
+ '<h1>Mein persönlicher Einkaufsberater</h1>'+
  '<p class="m">Finde Kaffeebohnen, deren Eigenschaften zu deinem Geschmack passen. Baristiq bewertet die Angaben, die du auf einer Verpackung oder Produktseite findest – herstellerunabhängig und vollständig lokal.</p>'+
  '<h2><span>1. Mein Geschmacksprofil</span></h2>'+
  '<form id="ba-profile" class="c">'+
@@ -67,7 +68,8 @@ function beanAdviserView(){
  '</form>'+
  '<h2><span>3. Meine beurteilten Kaffees</span></h2>'+
  (coffeeRows||'<div class="c m">Noch keine Kaffees beurteilt. Erfasse oben die Angaben einer Verpackung oder Produktseite.</div>')+
- '<div class="c m"><b>So arbeitet die Bewertung</b><br>Baristiq gleicht deine gewünschten und zu vermeidenden Aromabegriffe mit der Produktbeschreibung ab. Weitere Angaben wie Röstgrad, Herkunft, Varietät und Aufbereitung liefern fachliche Orientierung, aber keine sicheren Geschmacksversprechen. Fehlende Informationen werden ausdrücklich als unbekannt behandelt.</div>';
+ '<div class="c m"><b>So arbeitet die Bewertung</b><br>Baristiq gleicht deine gewünschten und zu vermeidenden Aromabegriffe mit der Produktbeschreibung ab. Weitere Angaben wie Röstgrad, Herkunft, Varietät und Aufbereitung liefern fachliche Orientierung, aber keine sicheren Geschmacksversprechen. Fehlende Informationen werden ausdrücklich als unbekannt behandelt.</div>'+
+ '<div class="row"><button type="button" data-a="ba-return-hub">Zurück zu Einkaufsberater & Kaffeewissen</button></div>';
 }
 function baReadForm(form){const out={};new FormData(form).forEach((value,key)=>out[key]=String(value).trim());return out;}
 function baTokens(text){return String(text||'').toLocaleLowerCase('de-DE').split(/[;,\n/|]+/).map(x=>x.trim()).filter(Boolean);}
@@ -101,6 +103,7 @@ function baAssess(coffee,profile){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a^="ba-"]');if(!b)return;
  const action=b.dataset.a,id=b.dataset.id,data=ensureBeanAdviserData();
+ if(action==='ba-return-hub'){v='beanHub';render();window.scrollTo(0,0);return;}
  if(action==='ba-remove-criterion'){
   const field=String(b.dataset.field||''),index=Number(b.dataset.index);
   if(!['mustHave','wanted'].includes(field)||!Number.isInteger(index))return;
