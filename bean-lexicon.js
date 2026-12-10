@@ -1779,7 +1779,7 @@ function baLexiconProfileOptions(x){
  });
  if(!options.length)return '';
  const heading=isAroma?'Aromaprofile zur Auswahl':'Passende Profilwerte';
- const introText=isAroma?'Wähle ein Aromaprofil aus, um es in das aufgerufene Geschmacksprofil zu übernehmen.':'Wähle einen passenden Profilwert aus, um ihn in das aufgerufene Geschmacksprofil zu übernehmen.';
+ const introText=isAroma?'Wähle ein oder mehrere Aromaprofile der Liste aus.':'Wähle einen passenden Profilwert aus, um ihn in das aufgerufene Geschmacksprofil zu übernehmen.';
  return '<section class="c" id="baLexProfileOptions"><h3>'+heading+'</h3><p class="m">'+introText+'</p>'+options.map(o=>'<div class="row" style="align-items:center;justify-content:space-between"><div style="min-width:0"><b>'+baLexEsc(o.value)+'</b><div class="m">'+baLexEsc(o.source.title)+'</div></div><button type="button" data-a="ba-lexicon-apply-option" data-value="'+baLexEsc(o.value)+'">Übernehmen</button></div>').join('')+'</section>';
 }
 function baLexiconHasProfileOrigin(){
