@@ -1811,7 +1811,7 @@ function baLexiconView(){
  const search='<div class="c"><label>Begriff suchen<input id="baLexSearch" type="search" value="'+baLexEsc(baLexiconFilter.q)+'" placeholder="z. B. Natural, Robusta, Säure" oninput="baLexiconRefreshList()"></label></div>';
  const note='<div class="c m"><b>Redaktioneller Hinweis</b><br>Die Wissensbasis ist lokal in Baristiq gespeichert und offline nutzbar. Redaktionelle Fassung '+baLexEsc(BA_LEXICON_META.version)+' · Stand '+baLexEsc(BA_LEXICON_META.updatedAt)+'. Die Aussagekraft ist bei jedem Eintrag gekennzeichnet. Quellen dienen als fachliche Grundlage; die Formulierungen sind bewusst vereinfacht.</div>';
  const content=baLexiconContent();
- return intro+(isSelected?content+search+selectionHint:profileReturn+search+selectionHint+content)+note;
+ return intro+(isSelected?content:profileReturn+search+selectionHint+content)+note;
 }
 
 function baLexiconList(list){
