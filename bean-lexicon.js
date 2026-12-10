@@ -1766,6 +1766,22 @@ function baLexiconCategoryCard(cat){
  const count=BA_LEXICON_ENTRIES.filter(x=>x.cat===cat).length;
  return '<button type="button" class="c" style="display:block;width:100%;text-align:left;margin:8px 0" data-a="ba-lexicon-open-category" data-category="'+baLexEsc(cat)+'"><b>'+baLexEsc(cat)+'</b><div class="m">'+count+' Einträge</div></button>';
 }
+function baLexiconProfileOptions(x){
+ const field=baLexiconReturn.field||'';
+ const isAroma=x.cat==='Aromaprofil'&&['mustHave','wanted','avoided'].includes(field);
+ if(!field)return '';
+ const options=[];
+ BA_LEXICON_ENTRIES.filter(e=>e.cat===x.cat).forEach(e=>{
+  (e.mappings||[]).forEach(m=>{
+   const relevant=isAroma?['wanted','avoided'].includes(m.field):m.field===field;
+   if(relevant&&!options.some(o=>o.value===m.value))options.push({value:m.value,source:e});
+  });
+ });
+ if(!options.length)return '';
+ const heading=isAroma?'Aromaprofile zur Auswahl':'Passende Profilwerte';
+ const introText=isAroma?'Wähle ein Aromaprofil aus, um es in das aufgerufene Geschmacksprofil zu übernehmen.':'Wähle einen passenden Profilwert aus, um ihn in das aufgerufene Geschmacksprofil zu übernehmen.';
+ return '<section class="c" id="baLexProfileOptions"><h3>'+heading+'</h3><p class="m">'+introText+'</p>'+options.map(o=>'<div class="row" style="align-items:center;justify-content:space-between"><div style="min-width:0"><b>'+baLexEsc(o.value)+'</b><div class="m">'+baLexEsc(o.source.title)+'</div></div><button type="button" data-a="ba-lexicon-apply-option" data-value="'+baLexEsc(o.value)+'">Übernehmen</button></div>').join('')+'</section>';
+}
 function baLexiconContent(){
  const q=baLexiconFilter.q.trim().toLocaleLowerCase('de-DE');
  const selected=BA_LEXICON_ENTRIES.find(x=>x.id===baLexiconReturn.topic)||null;
