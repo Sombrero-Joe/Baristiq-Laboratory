@@ -1751,7 +1751,7 @@ const BA_LEXICON_GROUPS=[
  {id:'bean',title:'Vom Rohkaffee zur Bohne',description:'Ernte und Frische, Aufbereitung und Röstung.',categories:['Ernte & Frische','Aufbereitung','Röstung']},
  {id:'sensory',title:'Geschmack & Sensorik',description:'Aromen, Säure, Körper, Süße und Bitterkeit.',categories:['Aromaprofil','Säure','Körper','Süße','Bitterkeit']}
 ];
-const BA_LEXICON_META={version:'1.1',updatedAt:'10.12.2026',editorialStatus:'Redaktionelle Fassung; fachliche Quellen je Eintrag dokumentiert.'};
+const BA_LEXICON_META={version:'1.0',updatedAt:'08.12.2026',editorialStatus:'Redaktionelle Fassung; fachliche Quellen je Eintrag dokumentiert.'};
 const BA_LEXICON_SOURCES={WCR:{name:'World Coffee Research – Coffee Varieties Catalog',url:'https://worldcoffeeresearch.org/resources/coffee-varieties-catalog'},ITC:{name:'International Trade Centre – The Coffee Guide',url:'https://www.intracen.org/resources/publications/the-coffee-guide'},SCA:{name:'Specialty Coffee Association – Fachwissen und Sensorik',url:'https://sca.coffee/'}};
 let baLexiconReturn={view:'beanHub',topic:'',field:'',scrollY:0};
 let baLexiconPending=null;
