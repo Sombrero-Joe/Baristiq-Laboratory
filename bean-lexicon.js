@@ -1792,7 +1792,7 @@ function baLexiconProfileReturnButton(){
 function baLexiconContent(){
  const q=baLexiconFilter.q.trim().toLocaleLowerCase('de-DE');
  const selected=BA_LEXICON_ENTRIES.find(x=>x.id===baLexiconReturn.topic)||null;
- if(selected)return baLexiconOverview(selected)+baLexiconDetail(selected)+(baLexiconPending?baLexiconConflictDialog():'')+'<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zur Eintragsliste</button></div>'+baLexiconProfileOptions(selected)+baLexiconProfileReturnButton();
+ if(selected)return baLexiconOverview(selected)+baLexiconDetail(selected)+(baLexiconPending?baLexiconConflictDialog():'')+baLexiconProfileOptions(selected)+baLexiconProfileReturnButton();
  let list=BA_LEXICON_ENTRIES.filter(x=>(!baLexiconFilter.group||baLexiconGroupForCategory(x.cat)?.id===baLexiconFilter.group)&&(!baLexiconFilter.cat||x.cat===baLexiconFilter.cat)&&(!q||[x.title,x.cat,x.short,x.meaning,x.effects].join(' ').toLocaleLowerCase('de-DE').includes(q)));
  if(q)return baLexiconList(list)+((baLexiconFilter.cat||baLexiconFilter.group)?'<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zur Themenübersicht</button></div>':'')+baLexiconProfileReturnButton();
  if(baLexiconFilter.cat)return '<div class="m">Themenbereich: <b>'+baLexEsc(baLexiconFilter.cat)+'</b></div>'+baLexiconList(list)+'<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zu den Unterthemen</button></div>'+baLexiconProfileReturnButton();
