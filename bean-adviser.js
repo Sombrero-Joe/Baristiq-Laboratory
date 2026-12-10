@@ -69,7 +69,7 @@ function beanAdviserView(){
  '<div class="c m"><b>So arbeitet die Bewertung</b><br>Baristiq gleicht deine gewünschten und zu vermeidenden Aromabegriffe mit der Produktbeschreibung ab. Weitere Angaben wie Röstgrad, Herkunft, Varietät und Aufbereitung liefern fachliche Orientierung, aber keine sicheren Geschmacksversprechen. Fehlende Informationen werden ausdrücklich als unbekannt behandelt.</div>';
 }
 function baReadForm(form){const out={};new FormData(form).forEach((value,key)=>out[key]=String(value).trim());return out;}
-function baTokens(text){return String(text||'').toLocaleLowerCase('de-DE').split(/[;,/|]+/).map(x=>x.trim()).filter(Boolean);}
+function baTokens(text){return String(text||'').toLocaleLowerCase('de-DE').split(/[;,\n/|]+/).map(x=>x.trim()).filter(Boolean);}
 function baAssess(coffee,profile){
  const notes=String(coffee.notes||'').toLocaleLowerCase('de-DE');
  const mustHave=baTokens(profile.mustHave),wanted=baTokens(profile.wanted),avoided=baTokens(profile.avoided);
