@@ -10,6 +10,19 @@ function baEsc(value){return esc(String(value??''));}
 function baSelect(name,label,options,value=''){
  return '<label>'+label+'<select name="'+name+'"><option value="">Bitte auswählen</option>'+options.map(x=>'<option value="'+baEsc(x)+'"'+(value===x?' selected':'')+'>'+baEsc(x)+'</option>').join('')+'</select></label>';
 }
+function beanHubView(){
+ return '<h1>Einkaufsberater & Kaffeewissen</h1>'+
+ '<p class="m">Wähle, womit du dich beschäftigen möchtest. Beide Bereiche sind eigenständig nutzbar und bleiben lokal in Baristiq verfügbar.</p>'+
+ '<section class="c"><h2><span>Mein persönlicher Einkaufsberater</span></h2><p>Lege dein Geschmacksprofil fest, bewerte konkrete Kaffeebohnen und vergleiche ihre Angaben mit deinen persönlichen Muss- und Wunsch-Kriterien.</p><div class="row"><button type="button" class="p" data-a="tab" data-v="beanAdviser">Persönlichen Einkaufsberater öffnen</button></div></section>'+
+ '<section class="c"><h2><span>Kaffeewissen & Lexikon</span></h2><p>Entdecke fundiertes, thematisch gegliedertes Kaffeewissen. Die Inhalte sind lokal gespeichert und auch offline nutzbar.</p><div class="row"><button type="button" class="p" data-a="ba-lexicon-hub-open">Kaffeewissen & Lexikon öffnen</button></div></section>';
+}
+function baCriterionControls(field,value){
+ const items=baTokens(value);
+ if(!items.length)return '';
+ return '<div class="ba-criterion-list" style="display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 2px">'+items.map((item,index)=>
+  '<span style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:18px;padding:4px 8px;font-size:13px;background:var(--bg)">'+baEsc(item)+' <button type="button" style="padding:2px 6px;font-size:12px" data-a="ba-remove-criterion" data-field="'+field+'" data-index="'+index+'" aria-label="Kriterium '+baEsc(item)+' entfernen">Entfernen</button></span>'
+ ).join('')+'</div>';
+}
 function beanAdviserView(){
  const data=ensureBeanAdviserData(),p=data.profile;
  const coffeeRows=data.coffees.slice().reverse().map(c=>{
@@ -26,13 +39,12 @@ function beanAdviserView(){
    (c.beanId?'<div class="m">Bereits in „Meine Kaffeebohnen“ übernommen.</div>':'<div class="row"><button type="button" data-a="ba-transfer" data-id="'+baEsc(c.id)+'">In Bohnenverwaltung übernehmen</button></div>')+
    '<div class="row"><button type="button" data-a="ba-delete" data-id="'+baEsc(c.id)+'">Eintrag löschen</button></div></div>';
  }).join('');
- return '<h1>Mein persönlicher Bohnen-Einkaufsberater</h1>'+
- '<div class="c"><b>Kaffeewissen & Lexikon</b><p class="m">Verstehe Kaffeeangaben und lerne, was sie für deinen Geschmack bedeuten. Das Lexikon ist direkt mit deinem Geschmacksprofil verbunden.</p><div class="row"><button type="button" class="p" data-a="ba-lexicon-help" data-topic="" data-field="">Kaffeewissen & Lexikon öffnen</button></div></div>'+
+ return '<h1>Mein persönlicher Einkaufsberater</h1>'+
  '<p class="m">Finde Kaffeebohnen, deren Eigenschaften zu deinem Geschmack passen. Baristiq bewertet die Angaben, die du auf einer Verpackung oder Produktseite findest – herstellerunabhängig und vollständig lokal.</p>'+
  '<h2><span>1. Mein Geschmacksprofil</span></h2>'+
  '<form id="ba-profile" class="c">'+
- '<label>Unbedingt erwünschte Aromen (Muss-Kriterien)<br><button type="button" style="display:block;margin:4px 0 6px" data-a="ba-lexicon-help" data-topic="aroma" data-field="mustHave">Kaffeewissen</button><textarea name="mustHave" rows="2" placeholder="Was sollte unbedingt erkennbar sein">'+baEsc(p.mustHave||'')+'</textarea></label>'+
- '<label>Weitere erwünschte Aromen (Wunsch-Kriterien)<br><button type="button" style="display:block;margin:4px 0 6px" data-a="ba-lexicon-help" data-topic="aroma" data-field="wanted">Kaffeewissen</button><textarea name="wanted" rows="2" placeholder="Meine bevorzugten Aromen">'+baEsc(p.wanted||'')+'</textarea></label>'+
+ '<label>Unbedingt erwünschte Aromen (Muss-Kriterien)<br><button type="button" style="display:block;margin:4px 0 6px" data-a="ba-lexicon-help" data-topic="aroma" data-field="mustHave">Kaffeewissen</button><textarea name="mustHave" rows="2" placeholder="Was sollte unbedingt erkennbar sein">'+baEsc(p.mustHave||'')+'</textarea>'+baCriterionControls('mustHave',p.mustHave)+'</label>'+
+ '<label>Weitere erwünschte Aromen (Wunsch-Kriterien)<br><button type="button" style="display:block;margin:4px 0 6px" data-a="ba-lexicon-help" data-topic="aroma" data-field="wanted">Kaffeewissen</button><textarea name="wanted" rows="2" placeholder="Meine bevorzugten Aromen">'+baEsc(p.wanted||'')+'</textarea>'+baCriterionControls('wanted',p.wanted)+'</label>'+
  '<label>Diese Aromen möchte ich möglichst vermeiden (z. B. starke Fruchtigkeit, florale Noten) <button type="button" data-a="ba-lexicon-help" data-topic="aroma" data-field="avoided">Kaffeewissen</button><textarea name="avoided" rows="2" placeholder="Was ich eher nicht mag">'+baEsc(p.avoided||'')+'</textarea></label>'+
  baSelect('acidity','Bevorzugte Säure',['Sehr gering','Gering','Ausgewogen','Deutlich'],p.acidity||'')+'<button type="button" data-a="ba-lexicon-help" data-topic="acidity" data-field="acidity">Kaffeewissen: Säure</button>'+
  baSelect('body','Bevorzugter Körper',['Leicht','Mittel','Kräftig','Sehr kräftig'],p.body||'')+'<button type="button" data-a="ba-lexicon-help" data-topic="body" data-field="body">Kaffeewissen: Körper</button>'+
@@ -88,6 +100,16 @@ function baAssess(coffee,profile){
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a^="ba-"]');if(!b)return;
  const action=b.dataset.a,id=b.dataset.id,data=ensureBeanAdviserData();
+ if(action==='ba-remove-criterion'){
+  const field=String(b.dataset.field||''),index=Number(b.dataset.index);
+  if(!['mustHave','wanted'].includes(field)||!Number.isInteger(index))return;
+  const items=baTokens(data.profile[field]||''),target=items[index];if(target===undefined)return;
+  showDeleteDialog('Kriterium entfernen','Möchtest du das einzelne Kriterium „'+target+'“ wirklich aus deinem Geschmacksprofil entfernen?',[],()=>{
+   const current=baTokens(data.profile[field]||'');if(current[index]!==target)return;
+   current.splice(index,1);data.profile[field]=current.join(', ');save();render();
+  });
+  return;
+ }
  if(action==='ba-save-profile'){
   const form=document.getElementById('ba-profile');if(!form)return;
   data.profile=baReadForm(form);save();render();return;
