@@ -1807,7 +1807,7 @@ function baLexiconView(){
  const intro='<h1>Kaffeewissen & Lexikon</h1><p class="m">Verständliches, fachlich eingeordnetes Kaffeewissen. Die Einträge erklären mögliche Zusammenhänge – sie versprechen keinen bestimmten Geschmack.</p>';
  const isSelected=!!BA_LEXICON_ENTRIES.find(x=>x.id===baLexiconReturn.topic);
  const profileReturn=(baLexiconReturn.view==='beanAdviser'||baLexiconHasProfileOrigin())?'<div class="row"><button type="button" class="p" data-a="ba-lexicon-return-profile">Zurück zur Auswahl im Geschmacksprofil</button></div>':'';
- const selectionHint=baLexiconReturn.view==='beanAdviser'&&['mustHave','wanted','avoided'].includes(baLexiconReturn.field)?'<p class="m">Ein oder mehrere Aromaprofile auswählen.</p>':'';
+ const selectionHint=baLexiconReturn.view==='beanAdviser'&&['mustHave','wanted','avoided'].includes(baLexiconReturn.field)?'<p class="m">Wähle ein oder mehrere Aromaprofile der Liste aus.</p>':'';
  const search='<div class="c"><label>Begriff suchen<input id="baLexSearch" type="search" value="'+baLexEsc(baLexiconFilter.q)+'" placeholder="z. B. Natural, Robusta, Säure" oninput="baLexiconRefreshList()"></label></div>';
  const note='<div class="c m"><b>Redaktioneller Hinweis</b><br>Die Wissensbasis ist lokal in Baristiq gespeichert und offline nutzbar. Redaktionelle Fassung '+baLexEsc(BA_LEXICON_META.version)+' · Stand '+baLexEsc(BA_LEXICON_META.updatedAt)+'. Die Aussagekraft ist bei jedem Eintrag gekennzeichnet. Quellen dienen als fachliche Grundlage; die Formulierungen sind bewusst vereinfacht.</div>';
  const content=baLexiconContent();
