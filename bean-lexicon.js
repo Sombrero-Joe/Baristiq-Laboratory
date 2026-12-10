@@ -1809,7 +1809,7 @@ function baLexiconView(){
  const selectionHint=baLexiconReturn.view==='beanAdviser'&&['mustHave','wanted','avoided'].includes(baLexiconReturn.field)?'<p class="m">Ein oder mehrere Aromaprofile auswählen.</p>':'';
  const search='<div class="c"><label>Begriff suchen<input id="baLexSearch" type="search" value="'+baLexEsc(baLexiconFilter.q)+'" placeholder="z. B. Natural, Robusta, Säure" oninput="baLexiconRefreshList()"></label></div>';
  const note='<div class="c m"><b>Redaktioneller Hinweis</b><br>Die Wissensbasis ist lokal in Baristiq gespeichert und offline nutzbar. Redaktionelle Fassung '+baLexEsc(BA_LEXICON_META.version)+' · Stand '+baLexEsc(BA_LEXICON_META.updatedAt)+'. Die Aussagekraft ist bei jedem Eintrag gekennzeichnet. Quellen dienen als fachliche Grundlage; die Formulierungen sind bewusst vereinfacht.</div>';
- return intro+profileReturn+search+selectionHint+'<div id="baLexContent">'+baLexiconContent()+'</div>'+note;
+ return intro+profileReturn+selectionHint+search+'<div id="baLexContent">'+baLexiconContent()+'</div>'+note;
 }
 function baLexiconList(list){
  if(!list.length)return '<div class="c m">Keine passenden Einträge gefunden.</div>';
