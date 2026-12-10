@@ -1782,26 +1782,30 @@ function baLexiconProfileOptions(x){
  const introText=isAroma?'Wähle ein Aromaprofil aus, um es in das aufgerufene Geschmacksprofil zu übernehmen.':'Wähle einen passenden Profilwert aus, um ihn in das aufgerufene Geschmacksprofil zu übernehmen.';
  return '<section class="c" id="baLexProfileOptions"><h3>'+heading+'</h3><p class="m">'+introText+'</p>'+options.map(o=>'<div class="row" style="align-items:center;justify-content:space-between"><div style="min-width:0"><b>'+baLexEsc(o.value)+'</b><div class="m">'+baLexEsc(o.source.title)+'</div></div><button type="button" data-a="ba-lexicon-apply-option" data-value="'+baLexEsc(o.value)+'">Übernehmen</button></div>').join('')+'</section>';
 }
+function baLexiconProfileReturnButton(){
+ if(baLexiconReturn.view!=='beanAdviser')return '';
+ return '<div class="row"><button type="button" class="p" data-a="ba-lexicon-return-profile">Zurück zur Auswahl im Geschmacksprofil</button></div>';
+}
 function baLexiconContent(){
  const q=baLexiconFilter.q.trim().toLocaleLowerCase('de-DE');
  const selected=BA_LEXICON_ENTRIES.find(x=>x.id===baLexiconReturn.topic)||null;
- if(selected)return baLexiconOverview(selected)+baLexiconDetail(selected)+(baLexiconPending?baLexiconConflictDialog():'')+'<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zur Eintragsliste</button></div>'+baLexiconProfileOptions(selected);
+ if(selected)return baLexiconOverview(selected)+baLexiconDetail(selected)+(baLexiconPending?baLexiconConflictDialog():'')+'<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zur Eintragsliste</button></div>'+baLexiconProfileOptions(selected)+baLexiconProfileReturnButton();
  let list=BA_LEXICON_ENTRIES.filter(x=>(!baLexiconFilter.group||baLexiconGroupForCategory(x.cat)?.id===baLexiconFilter.group)&&(!baLexiconFilter.cat||x.cat===baLexiconFilter.cat)&&(!q||[x.title,x.cat,x.short,x.meaning,x.effects].join(' ').toLocaleLowerCase('de-DE').includes(q)));
- if(q)return baLexiconList(list)+((baLexiconFilter.cat||baLexiconFilter.group)?'<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zur Themenübersicht</button></div>':'');
- if(baLexiconFilter.cat)return '<div class="m">Themenbereich: <b>'+baLexEsc(baLexiconFilter.cat)+'</b></div>'+baLexiconList(list)+'<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zu den Unterthemen</button></div>';
+ if(q)return baLexiconList(list)+((baLexiconFilter.cat||baLexiconFilter.group)?'<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zur Themenübersicht</button></div>':'')+baLexiconProfileReturnButton();
+ if(baLexiconFilter.cat)return '<div class="m">Themenbereich: <b>'+baLexEsc(baLexiconFilter.cat)+'</b></div>'+baLexiconList(list)+'<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zu den Unterthemen</button></div>'+baLexiconProfileReturnButton();
  if(baLexiconFilter.group){
   const group=BA_LEXICON_GROUPS.find(g=>g.id===baLexiconFilter.group);
   if(!group)return '';
-  return '<h2><span>'+baLexEsc(group.title)+'</span></h2><p class="m">'+baLexEsc(group.description)+'</p>'+group.categories.filter(cat=>BA_LEXICON_ENTRIES.some(x=>x.cat===cat)).map(baLexiconCategoryCard).join('')+'<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zur Wissensübersicht</button></div>';
+  return '<h2><span>'+baLexEsc(group.title)+'</span></h2><p class="m">'+baLexEsc(group.description)+'</p>'+group.categories.filter(cat=>BA_LEXICON_ENTRIES.some(x=>x.cat===cat)).map(baLexiconCategoryCard).join('')+'<div class="row"><button type="button" data-a="ba-lexicon-back">Zurück zur Wissensübersicht</button></div>'+baLexiconProfileReturnButton();
  }
- return '<h2><span>Wissensbereiche</span></h2>'+BA_LEXICON_GROUPS.map(baLexiconGroupCard).join('');
+ return '<h2><span>Wissensbereiche</span></h2>'+BA_LEXICON_GROUPS.map(baLexiconGroupCard).join('')+baLexiconProfileReturnButton();
 }
 function baLexiconView(){
  const intro='<h1>Kaffeewissen & Lexikon</h1><p class="m">Verständliches, fachlich eingeordnetes Kaffeewissen. Die Einträge erklären mögliche Zusammenhänge – sie versprechen keinen bestimmten Geschmack.</p>';
- const profileReturn=baLexiconReturn.view==='beanAdviser'?'<div class="row"><button type="button" class="p" data-a="ba-lexicon-return-profile">Zurück zum Geschmacksprofil</button></div>':'';
- const search='<div class="c"><label>Begriff suchen<input id="baLexSearch" type="search" value="'+baLexEsc(baLexiconFilter.q)+'" placeholder="z. B. Natural, Robusta, Säure" oninput="baLexiconRefreshList()"></label></div>';
+ const profileReturn=baLexiconReturn.view==='beanAdviser'?'<div class="row"><button type="button" class="p" data-a="ba-lexicon-return-profile">Zurück zur Auswahl im Geschmacksprofil</button></div>':'';
+ const selectionHint=baLexiconReturn.view==='beanAdviser'&&['mustHave','wanted','avoided'].includes(baLexiconReturn.field)?'<p class="m">Ein oder mehrere Aromaprofile auswählen.</p>':'';\n const search='<div class="c"><label>Begriff suchen<input id="baLexSearch" type="search" value="'+baLexEsc(baLexiconFilter.q)+'" placeholder="z. B. Natural, Robusta, Säure" oninput="baLexiconRefreshList()"></label></div>';
  const note='<div class="c m"><b>Redaktioneller Hinweis</b><br>Die Wissensbasis ist lokal in Baristiq gespeichert und offline nutzbar. Redaktionelle Fassung '+baLexEsc(BA_LEXICON_META.version)+' · Stand '+baLexEsc(BA_LEXICON_META.updatedAt)+'. Die Aussagekraft ist bei jedem Eintrag gekennzeichnet. Quellen dienen als fachliche Grundlage; die Formulierungen sind bewusst vereinfacht.</div>';
- return intro+profileReturn+search+'<div id="baLexContent">'+baLexiconContent()+'</div>'+note;
+ return intro+profileReturn+selectionHint+search+'<div id="baLexContent">'+baLexiconContent()+'</div>'+note;
 }
 function baLexiconList(list){
  if(!list.length)return '<div class="c m">Keine passenden Einträge gefunden.</div>';
