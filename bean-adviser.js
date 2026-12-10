@@ -16,8 +16,9 @@ function beanHubView(){
  '<section class="c"><h2><span>Mein persönlicher Einkaufsberater</span></h2><p>Lege dein Geschmacksprofil fest, bewerte konkrete Kaffeebohnen und vergleiche ihre Angaben mit deinen persönlichen Muss- und Wunsch-Kriterien.</p><div class="row"><button type="button" class="p" data-a="tab" data-v="beanAdviser">Persönlichen Einkaufsberater öffnen</button></div></section>'+
  '<section class="c"><h2><span>Kaffeewissen & Lexikon</span></h2><p>Entdecke fundiertes, thematisch gegliedertes Kaffeewissen. Die Inhalte sind lokal gespeichert und auch offline nutzbar.</p><div class="row"><button type="button" class="p" data-a="ba-lexicon-hub-open">Kaffeewissen & Lexikon öffnen</button></div></section>';
 }
+function baCriterionTokens(value){return String(value||'').split(/[;,\n/|]+/).map(x=>x.trim()).filter(Boolean);}
 function baCriterionControls(field,value){
- const items=baTokens(value);
+ const items=baCriterionTokens(value);
  if(!items.length)return '';
  return '<div class="ba-criterion-list" style="display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 2px">'+items.map((item,index)=>
   '<span style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:18px;padding:4px 8px;font-size:13px;background:var(--bg)">'+baEsc(item)+' <button type="button" style="padding:2px 6px;font-size:12px" data-a="ba-remove-criterion" data-field="'+field+'" data-index="'+index+'" aria-label="Kriterium '+baEsc(item)+' entfernen">Entfernen</button></span>'
@@ -103,9 +104,9 @@ document.addEventListener('click',e=>{
  if(action==='ba-remove-criterion'){
   const field=String(b.dataset.field||''),index=Number(b.dataset.index);
   if(!['mustHave','wanted'].includes(field)||!Number.isInteger(index))return;
-  const items=baTokens(data.profile[field]||''),target=items[index];if(target===undefined)return;
+  const items=baCriterionTokens(data.profile[field]||''),target=items[index];if(target===undefined)return;
   showDeleteDialog('Kriterium entfernen','Möchtest du das einzelne Kriterium „'+target+'“ wirklich aus deinem Geschmacksprofil entfernen?',[],()=>{
-   const current=baTokens(data.profile[field]||'');if(current[index]!==target)return;
+   const current=baCriterionTokens(data.profile[field]||'');if(current[index]!==target)return;
    current.splice(index,1);data.profile[field]=current.join(', ');save();render();
   });
   return;
