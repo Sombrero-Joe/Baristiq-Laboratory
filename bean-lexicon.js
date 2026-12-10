@@ -1768,6 +1768,9 @@ function baLexiconCategoryCard(cat){
 }
 function baLexiconProfileOptions(x){
  const field=baLexiconReturn.field||'';
+ // Säure, Körper, Süße und Bitterkeit werden im Kaffeewissen ausschließlich erklärt.
+ // Die eigentliche Präferenz-Auswahl bleibt im persönlichen Einkaufsberater.
+ if(['acidity','body','sweetness','bitterness'].includes(field)||['Säure','Körper','Süße','Bitterkeit'].includes(x.cat))return '';
  const isAroma=x.cat==='Aromaprofil'&&['mustHave','wanted','avoided'].includes(field);
  if(!field)return '';
  const options=[];
@@ -1820,8 +1823,9 @@ function baLexiconList(list){
 }
 function baLexiconOverview(x){const compact=x.cat==='Aromaprofil'?' style="padding:6px 12px;margin:6px 0"':'';return '<section class="c" id="baLexOverview"'+compact+'><h2'+(compact?' style="margin:4px 0"':'')+'><span>'+baLexEsc(x.title)+'</span></h2><div class="m">'+baLexEsc(x.cat)+' · Aussagekraft: <b>'+baLexEsc(x.confidence)+'</b></div><p'+(compact?' style="margin:6px 0 2px"':'')+'>'+baLexEsc(x.short)+'</p></section>';}
 function baLexiconDetail(x){
+ const informationOnly=['Säure','Körper','Süße','Bitterkeit'].includes(x.cat)||['acidity','body','sweetness','bitterness'].includes(baLexiconReturn.field);
  return '<details class="c" id="baLexDetail"><summary><b>'+(x.cat==='Aromaprofil'?'Weitere Informationen zum Aromaprofil':'Weitere Informationen')+'</b></summary><div style="padding-top:10px"><p><b>Was bedeutet das?</b><br>'+baLexEsc(x.meaning)+'</p><p><b>Wie entsteht das?</b><br>'+baLexEsc(x.how)+'</p><p><b>Welche Auswirkungen sind möglich?</b><br>'+baLexEsc(x.effects)+'</p><p><b>Für wen könnte das interessant sein?</b><br>'+baLexEsc(x.forWho)+'</p>'+
- (x.mappings?.length?'<div><b>Passende Auswahlmöglichkeiten</b><div class="m">Du kannst einzelne Vorschläge in dein Geschmacksprofil übernehmen. Bestehende Angaben werden nicht still überschrieben.</div>'+x.mappings.map((m,i)=>'<div class="row" style="align-items:center;justify-content:space-between"><span>'+baLexEsc(({mustHave:'Muss-Aromen',wanted:'Wunsch-Aromen',avoided:'Zu vermeidende Aromen',acidity:'Bevorzugte Säure',body:'Bevorzugter Körper',sweetness:'Bevorzugte Süße',bitterness:'Bevorzugte Bitterkeit'})[m.field]||m.field)+': '+baLexEsc(m.value)+'</span><button type="button" data-a="ba-lexicon-apply" data-entry="'+x.id+'" data-index="'+i+'">Übernehmen</button></div>').join('')+'</div>':'<div class="m">Dieser Eintrag dient zur fachlichen Orientierung und verändert dein Geschmacksprofil nicht automatisch.</div>')+
+ (informationOnly?'<div class="m">Dieser Wissensbereich dient der Information. Deine persönliche Präferenz legst du im persönlichen Einkaufsberater fest.</div>':x.mappings?.length?'<div><b>Passende Auswahlmöglichkeiten</b><div class="m">Du kannst einzelne Vorschläge in dein Geschmacksprofil übernehmen. Bestehende Angaben werden nicht still überschrieben.</div>'+x.mappings.map((m,i)=>'<div class="row" style="align-items:center;justify-content:space-between"><span>'+baLexEsc(({mustHave:'Muss-Aromen',wanted:'Wunsch-Aromen',avoided:'Zu vermeidende Aromen',acidity:'Bevorzugte Säure',body:'Bevorzugter Körper',sweetness:'Bevorzugte Süße',bitterness:'Bevorzugte Bitterkeit'})[m.field]||m.field)+': '+baLexEsc(m.value)+'</span><button type="button" data-a="ba-lexicon-apply" data-entry="'+x.id+'" data-index="'+i+'">Übernehmen</button></div>').join('')+'</div>':'<div class="m">Dieser Eintrag dient zur fachlichen Orientierung und verändert dein Geschmacksprofil nicht automatisch.</div>')+
  '<div class="m"><b>Fachliche Grundlagen</b><br>'+x.sources.map(k=>'<a href="'+baLexEsc(BA_LEXICON_SOURCES[k].url)+'" target="_blank" rel="noopener">'+baLexEsc(BA_LEXICON_SOURCES[k].name)+'</a>').join('<br>')+'</div></div></details>';
 }
 function baLexiconRefreshList(){
