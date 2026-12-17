@@ -1970,16 +1970,57 @@ function recipeTargetData(r){if(!r)return {};const t=r.targets&&typeof r.targets
 function updateRecipePourCount(form){const total=Number(String(form?.elements?.targetWater?.value||'').trim().replace(',','.')),per=Number(String(form?.elements?.targetWaterPerPour?.value||'').trim().replace(',','.')),field=form?.elements?.targetPours;if(!field)return;field.value=Number.isFinite(total)&&total>0&&Number.isFinite(per)&&per>0?nf(total/per,1):''}
 function updateRecipeBasketRecommendation(form){
  const select=form?.querySelector('#targetBasketId'),box=form?.querySelector('#recipeBasketRecommendation');if(!select||!box)return;
- const dose=Number(String(form.elements.targetDose?.value||'').trim().replace(',','.'));
- if(!(dose>0)){box.textContent='Kaffeemenge eintragen, um eine erste Sieb-Empfehlung anhand der Hersteller-Dosisbereiche zu erhalten.';return;}
- const known=db.baskets.filter(b=>Number(b.recommendedDoseMin)>0||Number(b.recommendedDoseMax)>0);
- if(!known.length){box.textContent='Für die gespeicherten Siebe sind noch keine Hersteller-Dosisbereiche hinterlegt. Eine Empfehlung ist deshalb nicht möglich.';return;}
- const suitable=known.filter(b=>(!(Number(b.recommendedDoseMin)>0)||dose>=Number(b.recommendedDoseMin))&&(!(Number(b.recommendedDoseMax)>0)||dose<=Number(b.recommendedDoseMax)));
- if(suitable.length){suitable.sort((a,b)=>{const aw=Number(a.recommendedDoseMax)>0&&Number(a.recommendedDoseMin)>0?Number(a.recommendedDoseMax)-Number(a.recommendedDoseMin):Infinity;const bw=Number(b.recommendedDoseMax)>0&&Number(b.recommendedDoseMin)>0?Number(b.recommendedDoseMax)-Number(b.recommendedDoseMin):Infinity;return aw-bw;});const best=suitable[0];if(select.dataset.autoRecommendation==='1')select.value=best.id;box.textContent='Erste Orientierung: '+(best.manufacturer?best.manufacturer+' ':'')+(best.name||'Siebeinsatz')+' ('+(best.recommendedDoseMin?nf(best.recommendedDoseMin,1):'offen')+'–'+(best.recommendedDoseMax?nf(best.recommendedDoseMax,1):'offen')+' g). Bitte Auswahl prüfen. Die geometrische Freiraumprüfung ist damit noch nicht ersetzt.';return;}
- const tooSmall=known.every(b=>Number(b.recommendedDoseMax)>0&&dose>Number(b.recommendedDoseMax)),tooLarge=known.every(b=>Number(b.recommendedDoseMin)>0&&dose<Number(b.recommendedDoseMin));
- if(select.dataset.autoRecommendation==='1')select.value='';box.textContent=tooSmall?'Keines der gespeicherten Siebe deckt diese Dosis ab; die dokumentierten Herstellerbereiche sprechen dafür, dass die Siebe zu klein sind.':tooLarge?'Keines der gespeicherten Siebe deckt diese Dosis ab; die dokumentierten Herstellerbereiche sprechen dafür, dass die Siebe zu groß sind.':'Keines der gespeicherten Siebe deckt diese Dosis laut den vorhandenen Herstellerangaben eindeutig ab. Bitte Siebwahl manuell prüfen.';
-}
-function syncRecipeFields(form){
+ const num=x=>{const n=Number(String(x??'').trim().replace(',','.'));return Number.isFinite(n)?n:0};
+ const dose=num(form.elements.targetDose?.value);
+ if(!(dose>0)){box.textContent='Kaffeemenge eintragen, um eine erste Sieb-Orientierung zu erhalten.';return;}
+ const machine=find('machines',form.elements.targetMachineId?.value||'');
+ const screenUsed=!!form.elements.targetPuckScreenUsed?.checked;
+ const screen=find('puckScreens',form.elements.targetPuckScreenId?.value||'');
+ const screenThickness=screenUsed?num(form.elements.targetPuckScreenThickness?.value||screen?.thickness):0;
+ const density=0.58; // Vorläufiger Modellwert für verdichteten Kaffeepuck, ausdrücklich nur Näherung.
+ const assess=b=>{
+  const lo=num(b.recommendedDoseMin),hi=num(b.recommendedDoseMax);
+  const doseMatch=(!(lo>0)||dose>=lo)&&(!(hi>0)||dose<=hi);
+  const d1=num(b.lowerDiameter),d2=num(b.upperDiameter),fallback=num(b.dia);
+  const diameter=d1>0&&d2>0?(d1+d2)/2:d2>0?d2:d1>0?d1:fallback;
+  const depth=num(b.usableDepth),immersion=num(machine?.groupImmersionDepth);
+  const geometryComplete=diameter>0&&depth>0&&immersion>0;
+  let estimatedPuckHeight=null,availableHeight=null,clearance=null,geometryFit=null;
+  if(geometryComplete){
+   const area=Math.PI*Math.pow(diameter/20,2);
+   estimatedPuckHeight=(dose/(density*area))*10;
+   availableHeight=depth-immersion-screenThickness;
+   clearance=availableHeight-estimatedPuckHeight;
+   geometryFit=clearance>0;
+  }
+  return {basket:b,doseMatch,geometryComplete,geometryFit,clearance,estimatedPuckHeight,hasDoseRange:lo>0||hi>0};
+ };
+ const assessed=db.baskets.map(assess);
+ const candidates=assessed.filter(x=>x.doseMatch&&(x.geometryFit!==false));
+ candidates.sort((a,b)=>{
+  const aFull=a.geometryComplete&&a.geometryFit===true?0:1,bFull=b.geometryComplete&&b.geometryFit===true?0:1;
+  if(aFull!==bFull)return aFull-bFull;
+  const aWidth=a.hasDoseRange&&num(a.basket.recommendedDoseMin)>0&&num(a.basket.recommendedDoseMax)>0?num(a.basket.recommendedDoseMax)-num(a.basket.recommendedDoseMin):Infinity;
+  const bWidth=b.hasDoseRange&&num(b.basket.recommendedDoseMin)>0&&num(b.basket.recommendedDoseMax)>0?num(b.basket.recommendedDoseMax)-num(b.basket.recommendedDoseMin):Infinity;
+  return aWidth-bWidth;
+ });
+ if(candidates.length){
+  const best=candidates[0];
+  if(select.dataset.autoRecommendation==='1')select.value=best.basket.id;
+  const label=(best.basket.manufacturer?best.basket.manufacturer+' ':'')+(best.basket.name||'Siebeinsatz');
+  let detail='Erste Orientierung: '+label+'. ';
+  if(best.hasDoseRange)detail+='Hersteller-Dosisbereich: '+(best.basket.recommendedDoseMin?nf(best.basket.recommendedDoseMin,1):'offen')+'–'+(best.basket.recommendedDoseMax?nf(best.basket.recommendedDoseMax,1):'offen')+' g. ';
+  if(best.geometryComplete)detail+='Die überschlägige Geometrieprüfung ergibt Freiraum. ';
+  else detail+='Die geometrische Freiraumprüfung ist mangels vollständiger Sieb- oder Maschinendaten nicht möglich. ';
+  detail+='Die Puck-Höhe ist nur eine grobe Modellschätzung (vorläufig 0,58 g/cm³); der Mahlgrad ist mangels einheitlicher Skala nicht rechnerisch berücksichtigt. Bitte Siebwahl praktisch prüfen.';
+  box.textContent=detail;return;
+ }
+ if(select.dataset.autoRecommendation==='1')select.value='';
+ const geometric=assessed.filter(x=>x.geometryComplete);
+ const allGeomTooTight=geometric.length===assessed.length&&geometric.length>0&&geometric.every(x=>x.geometryFit===false);
+ const rangeTooLow=assessed.length>0&&assessed.every(x=>num(x.basket.recommendedDoseMax)>0&&dose>num(x.basket.recommendedDoseMax));
+ box.textContent=allGeomTooTight?'Keines der gespeicherten Siebe bietet nach der groben Modellschätzung ausreichend Freiraum. Bitte Siebwahl und Messdaten prüfen.':rangeTooLow?'Keines der gespeicherten Siebe deckt diese Dosis laut den hinterlegten Herstellerbereichen ab. Ein größeres Sieb könnte sinnvoll sein.':'Keines der gespeicherten Siebe passt eindeutig zu den vorhandenen Angaben. Bitte Siebwahl manuell prüfen oder ein passendes Sieb in den Stammdaten ergänzen.';
+}function syncRecipeFields(form){
  if(!form)return;
  const method=canonicalMethod(form.elements.method.value),espresso=method==='Siebträgermaschine',moka=method==='Mokkakanne',container=form.querySelector('[data-recipe-target-fields]'),old={};
  ['ratio','dose','yield','water','time','temp','tds','bar','grind','grinderId','machineId','basketId','puckScreenUsed','puckScreenId','puckScreenThickness','preinfusion','steepTime','pressTime','pours','waterPerPour','pourPlan'].forEach(k=>{const el=form.elements['target'+k[0].toUpperCase()+k.slice(1)];if(el)old[k]=el.value});
@@ -1997,7 +2038,7 @@ function syncRecipeFields(form){
   const espressoTdsField=espresso?'<div data-espresso-slot="tds" style="display:contents">'+number('tds','TDS Soll (%)')+'</div>':'';
   const generalFields=espresso?number('time','Extraktionszeit (s)')+number('temp','Brühtemperatur (°C)')+number('bar','Druck (bar)'):(method==='Handfilter'?'<div class="m" data-phase-ratio>Brew Ratio aus Phasenmengen / Kaffeemenge: –</div>':(!moka?number('ratio','Brew Ratio (1 : x)'):''))+number('dose','Kaffeemenge (g)')+number('water','Soll-Gesamtmenge (optional, ml)')+number('time',moka?'Durchlaufzeit (s)':method.startsWith('AeroPress')?'Gesamtzubereitungszeit (s)':'Gesamtbrühzeit (s)')+number('temp','Brühtemperatur (°C)')+number('tds','TDS Soll (%)');
   let h='<div class="g">'+machineField+basketField+grinderField+grindNote+particleGuide+grindAdapt+profileField+(espresso?'<div data-espresso-standard-summary style="display:contents">'+espressoCommonFields+number('time','Extraktionszeit (s)')+number('temp','Brühtemperatur (°C)')+espressoTdsField+number('bar','Druck (bar)')+number('preinfusion','Vorbrühzeit (s)')+'</div>':'')+(espresso?'':generalFields)+puckScreenFields+grindInfo+renderRecipePhaseEditor(v.phases,method)+'</div>';
-  container.innerHTML=h;form.dataset.targets=JSON.stringify(v);const screenSelect=container.querySelector('[name="targetPuckScreenId"]');if(screenSelect)screenSelect.addEventListener('change',()=>{const screen=find('puckScreens',screenSelect.value),thickness=form.elements.targetPuckScreenThickness;if(screen&&thickness&&!thickness.value)thickness.value=screen.thickness??'';});const basketSelect=container.querySelector('#targetBasketId');if(basketSelect)basketSelect.addEventListener('change',()=>{basketSelect.dataset.autoRecommendation='0'});form.querySelector('[name="targetDose"]')?.addEventListener('input',()=>updateRecipeBasketRecommendation(form));syncEspressoProfileMode(form);updateRecipeBasketRecommendation(form);updateRecipeGrindInfo(form);updateRecipeParticleGuide(form);updateRecipePourCount(form);updateRecipePhaseTotals(form);showRecipeGrindAdaptPrompt(form);
+  container.innerHTML=h;form.dataset.targets=JSON.stringify(v);const screenSelect=container.querySelector('[name="targetPuckScreenId"]');if(screenSelect)screenSelect.addEventListener('change',()=>{const screen=find('puckScreens',screenSelect.value),thickness=form.elements.targetPuckScreenThickness;if(screen&&thickness&&!thickness.value)thickness.value=screen.thickness??'';});const basketSelect=container.querySelector('#targetBasketId');if(basketSelect)basketSelect.addEventListener('change',()=>{basketSelect.dataset.autoRecommendation='0'});['targetDose','targetMachineId','targetPuckScreenUsed','targetPuckScreenId','targetPuckScreenThickness'].forEach(name=>form.elements[name]?.addEventListener('input',()=>updateRecipeBasketRecommendation(form)));['targetMachineId','targetPuckScreenId','targetPuckScreenUsed'].forEach(name=>form.elements[name]?.addEventListener('change',()=>updateRecipeBasketRecommendation(form)));syncEspressoProfileMode(form);updateRecipeBasketRecommendation(form);updateRecipeGrindInfo(form);updateRecipeParticleGuide(form);updateRecipePourCount(form);updateRecipePhaseTotals(form);showRecipeGrindAdaptPrompt(form);
  }
 }
 
