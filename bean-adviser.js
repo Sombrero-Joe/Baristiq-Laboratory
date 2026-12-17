@@ -14,7 +14,8 @@ function beanHubView(){
  return '<h1>Einkaufsberater & Kaffeewissen</h1>'+
  '<p class="m">Wähle, womit du dich beschäftigen möchtest. Beide Bereiche sind eigenständig nutzbar und bleiben lokal in Baristiq verfügbar.</p>'+
  '<section class="c"><h2><span>Mein persönlicher Einkaufsberater</span></h2><p>Lege dein Geschmacksprofil fest, bewerte konkrete Kaffeebohnen und vergleiche ihre Angaben mit deinen persönlichen Muss- und Wunsch-Kriterien.</p><div class="row"><button type="button" class="p" data-a="tab" data-v="beanAdviser">Persönlichen Einkaufsberater öffnen</button></div></section>'+
- '<section class="c"><h2><span>Kaffeewissen & Lexikon</span></h2><p>Entdecke fundiertes, thematisch gegliedertes Kaffeewissen. Die Inhalte sind lokal gespeichert und auch offline nutzbar.</p><div class="row"><button type="button" class="p" data-a="ba-lexicon-hub-open">Kaffeewissen & Lexikon öffnen</button></div></section>';
+ '<section class="c"><h2><span>Kaffeewissen & Lexikon</span></h2><p>Entdecke fundiertes, thematisch gegliedertes Kaffeewissen. Die Inhalte sind lokal gespeichert und auch offline nutzbar.</p><div class="row"><button type="button" class="p" data-a="ba-lexicon-hub-open">Kaffeewissen & Lexikon öffnen</button></div></section>'+
+ '<section class="c"><h2><span>Technische Berechnungsgrundlagen</span></h2><p>Hier findest du die Modellwerte und Annahmen, die Baristiq für technische Schätzungen und Empfehlungen verwendet – transparent dokumentiert.</p><div class="row"><button type="button" class="p" data-a="tab" data-v="calcBasics">Berechnungsgrundlagen anzeigen</button></div></section>';
 }
 function baCriterionTokens(value){return String(value||'').split(/[;,\n/|]+/).map(x=>x.trim()).filter(Boolean);}
 function baCriterionControls(field,value){
