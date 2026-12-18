@@ -1977,9 +1977,13 @@ function syncBeanRoasterRecommendation(form,changedName){
  const dose=Number(doseField.value),output=Number(yieldField.value),ratio=Number(ratioField.value);
  const positive=value=>Number.isFinite(value)&&value>0;
  const setCalculated=(field,value)=>{if(Number.isFinite(value)&&value>0)field.value=String(Math.round((value+Number.EPSILON)*100)/100);};
- // Dose + Output determine the ratio. Ratio + either amount determine the missing amount.
- if(changedName==='roasterDose'||changedName==='roasterYield'){
-  if(positive(dose)&&positive(output))setCalculated(ratioField,output/dose);
+ // Dose + Output determine the ratio; Ratio + one amount determine the other amount.
+ if(changedName==='roasterDose'){
+  if(positive(dose)&&positive(ratio)&&!positive(output))setCalculated(yieldField,dose*ratio);
+  else if(positive(dose)&&positive(output))setCalculated(ratioField,output/dose);
+ }else if(changedName==='roasterYield'){
+  if(positive(output)&&positive(ratio)&&!positive(dose))setCalculated(doseField,output/ratio);
+  else if(positive(dose)&&positive(output))setCalculated(ratioField,output/dose);
  }else if(changedName==='roasterRatio'&&positive(ratio)){
   if(positive(dose))setCalculated(yieldField,dose*ratio);
   else if(positive(output))setCalculated(doseField,output/ratio);
