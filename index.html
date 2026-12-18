@@ -409,7 +409,7 @@ function recordView(k,id){
    pressTime:'Pressdauer (s)',waterPerPour:'Wassermenge pro Aufguss (ml)',
    pours:'Anzahl der Aufgüsse',pourPlan:'Aufgussfolge / Gießweise',brewNote:'Hinweis zur Zubereitung'
   };
-  Object.entries(labels).forEach(([key,label])=>add(label,t[key]!==''&&t[key]!==null&&t[key]!==undefined?t[key]:'Nicht hinterlegt'));
+  const espressoRecipe=canonicalMethod(o.method)==='Siebträgermaschine',visibleRecipeTargetKeys=espressoRecipe?new Set(['ratio','dose','yield','time','temp','tds','bar','grind','roasterGrind','preinfusion']):new Set(['ratio','dose','water','time','temp','tds','steepTime','pressTime','waterPerPour','pours','pourPlan','brewNote']);Object.entries(labels).filter(([key])=>visibleRecipeTargetKeys.has(key)).forEach(([key,label])=>add(label,t[key]!==''&&t[key]!==null&&t[key]!==undefined?t[key]:'Nicht hinterlegt'));
   const recipePhases=normalizeRecipePhases(Array.isArray(t.phases)&&t.phases.length?t.phases:brewPhaseDefaults(o.method||'Handfilter'),o.method||'Handfilter');
   if(recipePhases.length){
    rows.push('<div class="record-view-section"><b>Brühphasen – Sollwerte</b></div>');
@@ -419,8 +419,7 @@ function recordView(k,id){
    });
    const waterSum=phaseWaterSummary(recipePhases,null,'target');if(waterSum.sum!==null)rows.push('<div class="record-view-row"><b>Summe der Phasen-Wassermengen</b><span>'+esc(nf(waterSum.sum,1)+' ml'+(waterSum.complete?'':' · unvollständig'))+'</span></div>');
   }
-  {const grinder=find('grinders',t.grinderId);add('Mühle',grinder?lbl('grinders',grinder):'Nicht hinterlegt')}
-  {const machine=find('machines',t.machineId);add('Siebträgermaschine',machine?lbl('machines',machine):'Nicht hinterlegt')}
+  if(espressoRecipe){const grinder=find('grinders',t.grinderId);add('Mühle',grinder?lbl('grinders',grinder):'Nicht hinterlegt');const machine=find('machines',t.machineId);add('Siebträgermaschine',machine?lbl('machines',machine):'Nicht hinterlegt')}
   const preferredWater=(db.waters||[]).find(w=>String(w.id)===String(o.preferredWaterId||''))||(db.waters||[]).find(w=>String(w.name||'').trim().toLocaleLowerCase('de-DE')===String(o.preferredWaterName||'').trim().toLocaleLowerCase('de-DE'));if(o.preferredWaterId||o.preferredWaterName){rows.push('<div class="record-view-section"><b>Empfohlenes Wasser</b></div>');add('Wasserprofil',preferredWater?.name||o.preferredWaterName||'Nicht mehr vorhanden');if(preferredWater){rows.push(waterValuesHtml(preferredWater))}else{['Gesamthärte (°dH)','Hydrogencarbonat (mg/l)','Calcium (mg/l)','Magnesium (mg/l)'].forEach(label=>add(label,'Nicht hinterlegt'))}}
  }else if(k==='preps'){
   add('Getränkeart',drinkTypeDisplayName(o.drink||''));
