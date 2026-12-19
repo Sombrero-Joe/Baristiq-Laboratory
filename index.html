@@ -2108,35 +2108,48 @@ function updateRecipeBasketRecommendation(form){
 }
 function updateRecipeBrewValues(form,changedName){
  if(!form||canonicalMethod(form.elements.method?.value||'')!=='Siebträgermaschine')return;
- const dose=form.elements.targetDose,ratio=form.elements.targetRatio,output=form.elements.targetYield;
- if(!dose||!ratio||!output)return;
+ const names=['targetDose','targetRatio','targetYield'];
+ const fields=Object.fromEntries(names.map(name=>[name,form.elements.namedItem(name)]));
+ if(names.some(name=>!fields[name]))return;
+ const changed=fields[changedName];
+ if(!changed||!names.includes(changedName))return;
  const value=field=>Number(String(field.value??'').trim().replace(',','.'));
- const d=value(dose),r=value(ratio),o=value(output),positive=n=>Number.isFinite(n)&&n>0;
- // Merkt sich, welches Feld zuletzt automatisch berechnet wurde. So wird ein
- // Zwischenwert (z. B. bei der Eingabe von "12" zunächst "1") nicht als
- // manuelle Eingabe missverstanden.
- let derived=form.dataset.brewDerivedField||'';
- if(changedName===derived){derived='';form.dataset.brewDerivedField='';}
- const set=(field,n)=>{
-  if(!Number.isFinite(n)||n<=0)return;
-  field.value=(Math.round((n+Number.EPSILON)*100)/100).toFixed(2).replace('.',',');
-  form.dataset.brewDerivedField=field.name;
- };
- // Leeren ist eine bewusste Eingabe: keine Berechnung mit alten Zwischenwerten.
- const changed=form.elements.namedItem(changedName);
- if(changed&&String(changed.value??'').trim()==='')return;
- if(changedName==='targetDose'&&positive(d)){
-  if(derived==='targetYield'&&positive(r))set(output,d*r);
-  else if(positive(o))set(ratio,o/d);
-  else if(positive(r))set(output,d*r);
- }else if(changedName==='targetYield'&&positive(o)){
-  if(derived==='targetDose'&&positive(r))set(dose,o/r);
-  else if(positive(d))set(ratio,o/d);
-  else if(positive(r))set(dose,o/r);
- }else if(changedName==='targetRatio'&&positive(r)){
-  if(positive(d))set(output,d*r);
-  else if(positive(o))set(dose,o/r);
+ const positive=n=>Number.isFinite(n)&&n>0;
+ const parse=()=>{try{const a=JSON.parse(form.dataset.brewManualFields||'[]');return Array.isArray(a)?a.filter(name=>names.includes(name)):[];}catch{return [];}};
+ let manual=parse();
+ const derived=form.dataset.brewDerivedField||'';
+ // Beim Leeren wird die bisherige Zuordnung aufgehoben. Bereits manuell
+ // gesetzte, weiterhin gefüllte Anker bleiben erhalten.
+ if(String(changed.value??'').trim()===''){
+  manual=manual.filter(name=>name!==changedName);
+  form.dataset.brewManualFields=JSON.stringify(manual);
+  if(derived===changedName)delete form.dataset.brewDerivedField;
+  return;
  }
+ // Falls ein älterer Datensatz bereits alle drei Werte enthält, ist die
+ // ursprüngliche Eingabereihenfolge nicht rekonstruierbar. In diesem Fall
+ // beginnen wir mit dem geänderten Feld und einem stabilen zweiten Anker.
+ if(!manual.length){
+  const other=names.find(name=>name!==changedName&&String(fields[name].value??'').trim()!==''&&positive(value(fields[name])));
+  manual=other?[other]:[];
+ }
+ manual=manual.filter(name=>name!==changedName);
+ manual.push(changedName);
+ // Die zwei zuletzt manuell bearbeiteten Felder sind die Anker.
+ if(manual.length>2)manual=manual.slice(-2);
+ form.dataset.brewManualFields=JSON.stringify(manual);
+ const derivedName=names.find(name=>!manual.includes(name));
+ if(!derivedName)return;
+ const a=fields[manual[0]],b=fields[manual[1]];
+ const av=value(a),bv=value(b);
+ if(!positive(av)||!positive(bv))return;
+ let result;
+ if(manual.includes('targetDose')&&manual.includes('targetRatio'))result=av*bv;
+ else if(manual.includes('targetDose')&&manual.includes('targetYield'))result=bv/av;
+ else if(manual.includes('targetRatio')&&manual.includes('targetYield'))result=bv/av;
+ if(!positive(result))return;
+ fields[derivedName].value=(Math.round((result+Number.EPSILON)*100)/100).toFixed(2).replace('.',',');
+ form.dataset.brewDerivedField=derivedName;
 }
 function syncRecipeFields(form){
  if(!form)return;
@@ -2156,7 +2169,7 @@ function syncRecipeFields(form){
   const espressoTdsField=espresso?'<div data-espresso-slot="tds" style="display:contents">'+number('tds','TDS Soll (%)')+'</div>':'';
   const generalFields=espresso?number('time','Extraktionszeit (s)')+number('temp','Brühtemperatur (°C)')+number('bar','Druck (bar)'):(method==='Handfilter'?'<div class="m" data-phase-ratio>Brew Ratio aus Phasenmengen / Kaffeemenge: –</div>':(!moka?number('ratio','Brew Ratio (1 : x)'):''))+number('dose','Kaffeemenge (g)')+number('water','Soll-Gesamtmenge (optional, ml)')+number('time',moka?'Durchlaufzeit (s)':method.startsWith('AeroPress')?'Gesamtzubereitungszeit (s)':'Gesamtbrühzeit (s)')+number('temp','Brühtemperatur (°C)')+number('tds','TDS Soll (%)');
   let h='<div class="g">'+machineField+basketField+grinderField+roasterGrindField+puckDensityBandField+grindNote+particleGuide+grindAdapt+profileField+(espresso?'<div data-espresso-standard-summary style="display:contents">'+espressoCommonFields+'<button type="button" data-a="recipe-brew-values-reset" style="grid-column:1/-1">Werte zurücksetzen</button>'+number('time','Extraktionszeit (s)')+number('temp','Brühtemperatur (°C)')+espressoTdsField+number('bar','Druck (bar)')+number('preinfusion','Vorbrühzeit (s)')+'</div>':'')+(espresso?'':generalFields)+puckScreenFields+grindInfo+renderRecipePhaseEditor(v.phases,method)+'</div>';
-  container.innerHTML=h;form.dataset.targets=JSON.stringify(v);const resetBrewValues=container.querySelector('[data-a="recipe-brew-values-reset"]');if(resetBrewValues)resetBrewValues.addEventListener('click',()=>{delete form.dataset.brewDerivedField;['targetDose','targetRatio','targetYield'].forEach(name=>{const field=form.elements[name];if(field)field.value='';});const targets=JSON.parse(form.dataset.targets||'{}');targets.dose='';targets.ratio='';targets.yield='';form.dataset.targets=JSON.stringify(targets);form.elements.targetDose?.focus();updateRecipePhaseTotals(form);updateRecipeBasketRecommendation(form);});const screenSelect=container.querySelector('[name="targetPuckScreenId"]');if(screenSelect)screenSelect.addEventListener('change',()=>{const screen=find('puckScreens',screenSelect.value),thickness=form.elements.targetPuckScreenThickness;if(screen&&thickness&&!thickness.value)thickness.value=screen.thickness??'';});const basketSelect=container.querySelector('#targetBasketId');if(basketSelect)basketSelect.addEventListener('change',()=>{basketSelect.dataset.autoRecommendation='0'});['targetDose','targetMachineId','targetPuckScreenUsed','targetPuckScreenId','targetPuckScreenThickness'].forEach(name=>form.elements[name]?.addEventListener('input',()=>updateRecipeBasketRecommendation(form)));['targetMachineId','targetPuckScreenId','targetPuckScreenUsed','targetPuckDensityBand'].forEach(name=>form.elements[name]?.addEventListener('change',()=>updateRecipeBasketRecommendation(form)));syncEspressoProfileMode(form);updateRecipeBasketRecommendation(form);updateRecipeGrindInfo(form);updateRecipeParticleGuide(form);updateRecipePourCount(form);updateRecipePhaseTotals(form);showRecipeGrindAdaptPrompt(form);
+  container.innerHTML=h;form.dataset.targets=JSON.stringify(v);const resetBrewValues=container.querySelector('[data-a="recipe-brew-values-reset"]');if(resetBrewValues)resetBrewValues.addEventListener('click',()=>{delete form.dataset.brewDerivedField;delete form.dataset.brewManualFields;['targetDose','targetRatio','targetYield'].forEach(name=>{const field=form.elements[name];if(field)field.value='';});const targets=JSON.parse(form.dataset.targets||'{}');targets.dose='';targets.ratio='';targets.yield='';form.dataset.targets=JSON.stringify(targets);form.elements.targetDose?.focus();updateRecipePhaseTotals(form);updateRecipeBasketRecommendation(form);});const screenSelect=container.querySelector('[name="targetPuckScreenId"]');if(screenSelect)screenSelect.addEventListener('change',()=>{const screen=find('puckScreens',screenSelect.value),thickness=form.elements.targetPuckScreenThickness;if(screen&&thickness&&!thickness.value)thickness.value=screen.thickness??'';});const basketSelect=container.querySelector('#targetBasketId');if(basketSelect)basketSelect.addEventListener('change',()=>{basketSelect.dataset.autoRecommendation='0'});['targetDose','targetMachineId','targetPuckScreenUsed','targetPuckScreenId','targetPuckScreenThickness'].forEach(name=>form.elements[name]?.addEventListener('input',()=>updateRecipeBasketRecommendation(form)));['targetMachineId','targetPuckScreenId','targetPuckScreenUsed','targetPuckDensityBand'].forEach(name=>form.elements[name]?.addEventListener('change',()=>updateRecipeBasketRecommendation(form)));syncEspressoProfileMode(form);updateRecipeBasketRecommendation(form);updateRecipeGrindInfo(form);updateRecipeParticleGuide(form);updateRecipePourCount(form);updateRecipePhaseTotals(form);showRecipeGrindAdaptPrompt(form);
  }
 }
 
