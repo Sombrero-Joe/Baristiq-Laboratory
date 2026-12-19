@@ -84,7 +84,7 @@ details[open]>summary::before{transform:rotate(90deg)}
 .date-text-input{font-variant-numeric:tabular-nums}
 
 </style></head><body><main id="app"></main><div id="pageFormHead"><div class="form-head-inner"><button type="button" data-a="page-back">‹ Zurück</button><span id="pageFormHeadTitle">Bearbeitung</span></div></div><div id="ov" hidden></div><div id="ovHead"><div class="form-head-inner"><button type="button" data-a="close">‹ Zurück</button><span id="ovHeadTitle">Bearbeitung</span></div></div>
-<div id="version">1.6.0 · BUILD 504 · LABORATORY</div><nav id="nav"></nav><div id="guidelinesFooter"><button type="button" data-a="tab" data-v="guidelines">Baristiq – Leitlinien</button><span class="footer-divider" aria-hidden="true"></span><button type="button" data-a="tab" data-v="beanHub">Einkaufsberater &amp; Kaffeewissen</button></div>
+<div id="version">1.6.0 · BUILD 505 · LABORATORY</div><nav id="nav"></nav><div id="guidelinesFooter"><button type="button" data-a="tab" data-v="guidelines">Baristiq – Leitlinien</button><span class="footer-divider" aria-hidden="true"></span><button type="button" data-a="tab" data-v="beanHub">Einkaufsberater &amp; Kaffeewissen</button></div>
 <script>
 const K='baristiq_lab_espresso-v1',EQ=['machines','portafilters','baskets','puckScreens','grinders','scales','brewers'];
 const GRIND_LEVELS=['Sehr grob','Grob','Mittel','Fein','Sehr fein'];
@@ -2605,6 +2605,7 @@ function bqEnhanceSelect(select){
  }
  trigger.addEventListener('click',()=>{
   if(trigger.disabled)return;
+  bqSelectSync(select);
   const opening=panel.hidden;
   document.querySelectorAll('.bq-select-panel:not([hidden])').forEach(p=>{p.hidden=true;p.parentElement?.querySelector('.bq-select-trigger')?.setAttribute('aria-expanded','false')});
   panel.hidden=!opening;trigger.setAttribute('aria-expanded',String(opening));
@@ -2649,7 +2650,7 @@ document.addEventListener('submit',event=>{
 
 render();
 </script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="./bean-import.js?v=476"></script><script src="./bean-adviser.js?v=476"></script><script src="./bean-lexicon.js?v=476"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script><script src="./bean-import.js?v=476"></script><script src="./bean-adviser.js?v=505"></script><script src="./bean-lexicon.js?v=476"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
