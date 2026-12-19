@@ -2144,9 +2144,10 @@ function updateRecipeBrewValues(form,changedName){
  const av=value(a),bv=value(b);
  if(!positive(av)||!positive(bv))return;
  let result;
- if(manual.includes('targetDose')&&manual.includes('targetRatio'))result=av*bv;
- else if(manual.includes('targetDose')&&manual.includes('targetYield'))result=bv/av;
- else if(manual.includes('targetRatio')&&manual.includes('targetYield'))result=bv/av;
+ const d=value(fields.targetDose),r=value(fields.targetRatio),o=value(fields.targetYield);
+ if(manual.includes('targetDose')&&manual.includes('targetRatio'))result=d*r;
+ else if(manual.includes('targetDose')&&manual.includes('targetYield'))result=o/d;
+ else if(manual.includes('targetRatio')&&manual.includes('targetYield'))result=o/r;
  if(!positive(result))return;
  fields[derivedName].value=(Math.round((result+Number.EPSILON)*100)/100).toFixed(2).replace('.',',');
  form.dataset.brewDerivedField=derivedName;
