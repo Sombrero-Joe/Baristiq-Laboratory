@@ -63,14 +63,18 @@ function beanAdviserView(){
  '<label>Aufbereitung<input name="processing" placeholder="z. B. washed, natural, honey"></label><button type="button" data-a="ba-lexicon-help" data-topic="processing-overview" data-field="processing">Kaffeewissen: Aufbereitung</button>'+
  baSelect('roast','Röstgrad',['Sehr hell','Hell','Mittel','Mitteldunkel','Dunkel','Sehr dunkel'])+'<button type="button" data-a="ba-lexicon-help" data-topic="roast-level" data-field="roast">Kaffeewissen: Röstung</button>'+
  '<label>Geschmacksbeschreibung auf der Packung / Produktseite<textarea name="notes" rows="3" placeholder="z. B. dunkle Schokolade, Haselnuss, wenig Säure"></textarea></label>'+
- '<label>Röstdatum<input name="roastDate" type="date"></label>'+
+ '<label>Röstdatum<input name="roastDate" type="text" class="date-text-input" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="TT.MM.JJJJ"></label>'+
  '<div class="row"><button class="p" type="button" data-a="ba-assess">Kaffee mit meinem Profil vergleichen</button></div>'+
  '</form>'+
  '<h2><span>3. Meine beurteilten Kaffees</span></h2>'+
  (coffeeRows||'<div class="c m">Noch keine Kaffees beurteilt. Erfasse oben die Angaben einer Verpackung oder Produktseite.</div>')+
  '<div class="c m"><b>So arbeitet die Bewertung</b><br>Baristiq gleicht deine gewünschten und zu vermeidenden Aromabegriffe mit der Produktbeschreibung ab. Weitere Angaben wie Röstgrad, Herkunft, Varietät und Aufbereitung liefern fachliche Orientierung, aber keine sicheren Geschmacksversprechen. Fehlende Informationen werden ausdrücklich als unbekannt behandelt.</div>';
 }
-function baReadForm(form){const out={};new FormData(form).forEach((value,key)=>out[key]=String(value).trim());return out;}
+function baReadForm(form){const out={};new FormData(form).forEach((value,key)=>out[key]=String(value).trim());if(out.roastDate)out.roastDate=baDateToISO(out.roastDate)||out.roastDate;return out;}
+function baDateParts(value){const m=String(value||'').trim().match(/^(\d{2})\.(\d{2})\.(\d{4})$/);if(!m)return null;const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]);const d=new Date(year,month-1,day);if(d.getFullYear()!==year||d.getMonth()!==month-1||d.getDate()!==day)return null;return {day,month,year};}
+function baDateToISO(value){const p=baDateParts(value);return p?String(p.year).padStart(4,'0')+'-'+String(p.month).padStart(2,'0')+'-'+String(p.day).padStart(2,'0'):'';}
+function baFormatDateInput(value){const digits=String(value||'').replace(/\D/g,'').slice(0,8);return digits.length>4?digits.slice(0,2)+'.'+digits.slice(2,4)+'.'+digits.slice(4):digits.length>2?digits.slice(0,2)+'.'+digits.slice(2):digits;}
+document.addEventListener('input',event=>{const field=event.target;if(!field.matches?.('#ba-coffee input[name="roastDate"]'))return;field.value=baFormatDateInput(field.value);field.removeAttribute('aria-invalid');});
 function baTokens(text){return String(text||'').toLocaleLowerCase('de-DE').split(/[;,\n/|]+/).map(x=>x.trim()).filter(Boolean);}
 function baAssess(coffee,profile){
  const notes=String(coffee.notes||'').toLocaleLowerCase('de-DE');
@@ -118,7 +122,7 @@ document.addEventListener('click',e=>{
  }
  if(action==='ba-assess'){
   const form=document.getElementById('ba-coffee');if(!form)return;
-  const coffee=baReadForm(form);if(!coffee.name){form.elements.name.focus();return;}
+  const dateField=form.elements.roastDate;if(dateField?.value.trim()&&!baDateToISO(dateField.value)){dateField.setAttribute('aria-invalid','true');dateField.focus();return;}const coffee=baReadForm(form);if(!coffee.name){form.elements.name.focus();return;}
   coffee.id=uid();coffee.createdAt=new Date().toISOString();coffee.assessment=baAssess(coffee,data.profile);data.coffees.push(coffee);save();render();return;
  }
  if(action==='ba-transfer'){
